@@ -2,19 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Mic, PauseCircle, PenLine, Plus, Star, Trash2, UserRound } from 'lucide-react'
+import { Calculator as CalculatorIcon, Mic, PauseCircle, PenLine, Plus, Star, Trash2, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { billTotals, lineAmount } from '@/lib/core'
 import { completeSale, roundsBill, type CartLine, type Tender } from '@/lib/actions'
 import { db, type Customer, type Product } from '@/lib/db'
 import { priceUnit, qtyForAmount, qtyLabel, rupees, toPaise } from '@/lib/money'
 import { productFields, search } from '@/lib/search'
+import { canRoute } from '@/lib/permissions'
 import { useShop } from '@/lib/sync'
 import { parseVoice, speak } from '@/lib/voice'
 import { cn } from '@/lib/utils'
 import { Check, Chips, CustomerPicker, Empty, More, Pic, Row, Rs, SearchBox, Text, useListen, useProducts, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { Calculator } from '../pos/calculator'
 import { QuantitySheet } from '../pos/quantity-sheet'
 import { Receipt } from '../pos/receipt'
 import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
@@ -22,10 +24,10 @@ import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 type Cart = { lines: CartLine[]; customerUuid?: string; discount: string }
 const EMPTY: Cart = { lines: [], discount: '' }
 
-export function PosScreen({ say }: { say?: string }) {
+export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
   const products = useProducts()
   const shop = useShop()
-  const { can } = useMe()
+  const { me, can } = useMe()
   const { go } = useNav()
   const held = useLiveQuery(() => db.carts.where('id').notEqual('now').reverse().sortBy('at'), [])
   const [cart, setCartState] = useState<Cart>(EMPTY)
@@ -33,7 +35,7 @@ export function PosScreen({ say }: { say?: string }) {
   const [category, setCategory] = useState('सब')
   const [picked, setPicked] = useState<Product | null>(null)
   const [choices, setChoices] = useState<{ list: Product[]; then: (p: Product) => void } | null>(null)
-  const [open, setOpen] = useState<'cart' | 'pay' | 'misc' | 'held' | null>(null)
+  const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | null>(calc ? 'calc' : null)
   const [editing, setEditing] = useState<CartLine | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const customer = useLiveQuery(async () => (cart.customerUuid ? db.customers.get(cart.customerUuid) : undefined), [cart.customerUuid])
@@ -47,14 +49,20 @@ export function PosScreen({ say }: { say?: string }) {
   const categories = useMemo(() => ['सब', 'पसंद', ...(shop?.categories ?? []).filter((c) => products?.some((p) => p.category === c))], [products, shop])
   const visible = useMemo(() => search((products ?? []).filter((p) => query || category === 'सब' || (category === 'पसंद' ? p.favorite : p.category === category)).sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.soldCount - a.soldCount), query, productFields), [products, query, category])
 
-  const add = (p: Product, qtyBase: number, byAmount = false) => {
+  const add = (p: Product, qtyBase: number, byAmount = false, quiet = false) => {
     const same = cart.lines.find((l) => l.productUuid === p.uuid && !l.byAmount && !byAmount && !l.discountPaise && !l.free && l.unitPricePaise === priceFor(p, customer))
     const q = qtyBase + (same?.qtyBase ?? 0)
     const line: CartLine = { key: same?.key ?? crypto.randomUUID(), productUuid: p.uuid, name: p.nameHi, mode: p.mode, qtyBase: q, qtyLabel: qtyLabel(p, q), byAmount, unitPricePaise: priceFor(p, customer), discountPaise: 0, free: false }
     setCart({ ...cart, lines: same ? cart.lines.map((l) => (l === same ? line : l)) : [...cart.lines, line] })
     setPicked(null)
     setQuery('')
-    toast.success(`${p.nameHi} जुड़ गया`, { duration: 1200 })
+    if (!quiet) toast.success(`${p.nameHi} जुड़ गया`, { duration: 1200 })
+  }
+  /** From the calculator: this item's quantity becomes `qtyBase`; nothing left takes it off the bill. */
+  const setQty = (p: Product, qtyBase: number) => {
+    const old = cart.lines.find((l) => l.productUuid === p.uuid)
+    if (!old) return add(p, qtyBase, false, true)
+    setCart({ ...cart, lines: qtyBase <= 0 ? cart.lines.filter((l) => l !== old) : cart.lines.map((l) => (l === old ? { ...l, qtyBase, qtyLabel: qtyLabel(p, qtyBase), byAmount: false } : l)) })
   }
   const hear = (text: string) => {
     const v = parseVoice(text, products ?? [])
@@ -93,6 +101,7 @@ export function PosScreen({ say }: { say?: string }) {
           <BigButton variant={listening ? 'danger' : 'accent'} onClick={listen}><Mic className="size-6" aria-hidden="true" />{listening ? 'सुन रहे हैं…' : 'बोलकर जोड़ें'}</BigButton>
           <BigButton variant="outline" onClick={() => setOpen('misc')}><PenLine className="size-6" aria-hidden="true" />बिना सूची का</BigButton>
         </div>
+        <BigButton variant="outline" onClick={() => setOpen('calc')}><CalculatorIcon className="size-6" aria-hidden="true" />कैलकुलेटर</BigButton>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <More list={visible} step={40}>{(p) => (
             <button key={p.uuid} type="button" onClick={() => setPicked(p)} className="relative flex flex-col gap-2 rounded-3xl bg-card p-3 text-left shadow-sm active:scale-[0.98]">
@@ -123,6 +132,10 @@ export function PosScreen({ say }: { say?: string }) {
         </div>
       </Sheet>
 
+      <Sheet open={open === 'calc'} onClose={() => setOpen(null)} title="कैलकुलेटर">
+        <Calculator products={products ?? []} lines={cart.lines} total={t.total} priceFor={(p) => priceFor(p, customer)} onQty={setQty} onStock={me && canRoute(me, { name: 'stock' }) ? () => go({ name: 'stock' }) : undefined} onEdit={setEditing} onClear={() => setCart(EMPTY)} onBill={() => setOpen('cart')} onPay={() => setOpen('pay')}
+          onOther={(paise) => setCart({ ...cart, lines: [...cart.lines, { key: crypto.randomUUID(), name: 'अन्य सामान', mode: 'packed', qtyBase: 1, qtyLabel: '1 पीस', unitPricePaise: paise, discountPaise: 0, free: false, costPaise: null }] })} />
+      </Sheet>
       <Sheet open={open === 'cart'} onClose={() => setOpen(null)} title="बिल">
         <div className="flex flex-col gap-3">
           {cart.lines.map((l) => (

@@ -12,6 +12,7 @@ import { setPrefs, usePrefs } from '@/lib/prefs'
 import { forgetDevice, getJson, post, useShop } from '@/lib/sync'
 import { Card, Check, Chips, Confirm, Empty, Mobile, Note, Page, PhotoButton, Pic, Row, Rs, Text, useRun } from '../kit'
 import { InstallPage } from '../install'
+import { MyPhoto } from '../my-photo'
 import { useMe } from '../me'
 import { BigButton, ScreenHeader } from '../shared'
 
@@ -27,7 +28,7 @@ export function SettingsScreen() {
     ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['install', 'ऐप का शॉर्टकट लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
   ]
   const t = list.find((x) => x[0] === tab)
-  if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page>{me && <MyPhoto name={me.name} role={me.roleHi} email={me.email} photo={me.photo} />}{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
+  if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page><MyCard />{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
   const back = () => setTab(null)
   return (
     <div>
@@ -122,10 +123,10 @@ function Safety() {
     </>
   )
 }
-function MyPhoto({ name, role, email, photo }: { name: string; role: string; email?: string; photo?: string }) {
-  const [src, setSrc] = useState(photo)
-  const { refresh } = useRouter()
-  return <Card><div className="flex items-center gap-4"><Pic src={src} alt={name} className="size-20 rounded-full" /><p className="min-w-0 flex-1"><span className="block font-heading text-2xl font-bold">{name}</span><span className="text-lg">{role}</span>{email && <span className="block break-all text-muted-foreground">{email}</span>}</p><PhotoButton kind="person" label={src ? 'फोटो बदलें' : 'फोटो लगाएँ'} onDone={(f) => { setSrc(f.url); refresh() }} /></div></Card>
+function MyCard() {
+  const { me } = useMe()
+  if (!me) return null
+  return <Card><div className="flex items-center gap-4"><MyPhoto big /><p className="min-w-0 flex-1"><span className="block font-heading text-2xl font-bold">{me.name}</span><span className="text-lg">{me.roleHi}</span>{me.email && <span className="block break-all text-muted-foreground">{me.email}</span>}</p></div></Card>
 }
 function Backup() {
   const [list, setList] = useState<{ id: number; type: string; size: number; encrypted: number; status: string; at: string }[] | null>(null)

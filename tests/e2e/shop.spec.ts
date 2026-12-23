@@ -109,6 +109,7 @@ test('every screen opens on a phone without an error or sideways scroll', async 
     const small = await page.evaluate(() => [...document.querySelectorAll('main button, nav button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height < 44 }).map((b) => b.textContent))
     expect(small, `${n}: touch size`).toEqual([])
     await shot(page, `s${String(i).padStart(2, '0')}`)
+    if (n === 'कैलकुलेटर') await page.keyboard.press('Escape')
   }
   for (const s of ['दुकान की जानकारी', 'रसीद', 'हिसाब के नियम', 'दिखावट', 'PIN और पासवर्ड', 'बैकअप', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'ऐप का शॉर्टकट लगाएँ', 'बाहर निकलें']) {
     await more()

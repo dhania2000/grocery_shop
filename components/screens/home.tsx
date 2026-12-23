@@ -8,8 +8,9 @@ import { usePrefs } from '@/lib/prefs'
 import { sync, useShop, useSync } from '@/lib/sync'
 import { useTodaySummary } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
-import { Pic, SearchBox } from '../kit'
+import { SearchBox } from '../kit'
 import { InstallCard } from '../install'
+import { MyPhoto } from '../my-photo'
 import { useMe } from '../me'
 import { useNav, type Route } from '../nav'
 import { ScreenHeader } from '../shared'
@@ -18,6 +19,7 @@ import { Results } from './search'
 type Tile = { label: string; hint: string; icon: LucideIcon; img?: string; to: Route; tone?: string; more?: boolean }
 export const TILES: Tile[] = [
   { label: 'सामान बेचें', img: 'sell', hint: 'बिल बनाएँ', icon: ShoppingBasket, to: { name: 'pos' }, tone: 'bg-accent text-accent-foreground' },
+  { label: 'कैलकुलेटर', hint: 'सामान चुनें, कुल अपने-आप', icon: Calculator, to: { name: 'pos', calc: true } },
   { label: 'उधार लिखें', img: 'khata', hint: 'किसने उधार लिया', icon: NotebookPen, to: { name: 'khata', intent: 'credit' }, tone: 'bg-destructive text-destructive-foreground' },
   { label: 'पैसे वापस लें', img: 'payment', hint: 'उधार का पैसा मिला', icon: HandCoins, to: { name: 'khata', intent: 'payment' }, tone: 'bg-secondary text-secondary-foreground' },
   { label: 'ग्राहक खाते', img: 'customers', hint: 'किससे कितना लेना है', icon: BookOpen, to: { name: 'khata' } },
@@ -55,7 +57,7 @@ export function HomeScreen() {
   return (
     <div className="flex flex-col gap-4 px-4 pt-4">
       <header className="flex items-center justify-between gap-2">
-        <Pic src={me.photo} alt={me.name} className="size-14 shrink-0 rounded-full" />
+        <MyPhoto />
         <div className="min-w-0 flex-1">
           <h1 className={cn('line-clamp-2 break-words font-heading font-extrabold text-primary', (shop?.shop.nameHi ?? '').length > 16 ? 'text-lg' : 'text-2xl', 'leading-snug')}>{shop?.shop.nameHi || 'अपनी दुकान'}</h1>
           <p suppressHydrationWarning className="text-sm text-muted-foreground">{new Date().toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>

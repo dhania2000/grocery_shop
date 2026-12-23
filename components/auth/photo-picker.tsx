@@ -7,7 +7,7 @@ import { shrink } from '@/lib/photo'
 const button = 'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl border-2 bg-card px-3 text-lg font-semibold'
 
 /** The shopkeeper's photo, from the camera or from the gallery. It is made small here, before anything is sent. */
-export function PhotoPicker({ value, onChange }: { value: Blob | null; onChange: (photo: Blob | null) => void }) {
+export function PhotoPicker({ value, onChange, now }: { value: Blob | null; onChange: (photo: Blob | null) => void; now?: string }) {
   const camera = useRef<HTMLInputElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
   const [url, setUrl] = useState('')
@@ -43,13 +43,13 @@ export function PhotoPicker({ value, onChange }: { value: Blob | null; onChange:
   return (
     <div role="group" aria-label="दुकानदार की फोटो" className="flex flex-col items-center gap-3">
       <div className="relative">
-        {url
+        {url || now
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={url} alt="चुनी हुई फोटो" className="size-28 rounded-full border-4 border-primary object-cover" />
+          ? <img src={url || now} alt={url ? 'चुनी हुई फोटो' : 'अभी की फोटो'} className="size-28 rounded-full border-4 border-primary object-cover" />
           : <span className="flex size-28 items-center justify-center rounded-full bg-secondary text-secondary-foreground"><User className="size-14" aria-hidden="true" /></span>}
         {url && <button type="button" aria-label="फोटो हटाएँ" onClick={() => onChange(null)} className="absolute -right-2 -top-2 flex size-11 items-center justify-center rounded-full border-2 bg-card"><X className="size-5" aria-hidden="true" /></button>}
       </div>
-      <p className="text-base text-muted-foreground">दुकानदार की फोटो (चाहें तो)</p>
+      {!now && <p className="text-base text-muted-foreground">दुकानदार की फोटो (चाहें तो)</p>}
       <div className="flex w-full gap-3">
         <button type="button" onClick={openCamera} className={button}><Camera className="size-6" aria-hidden="true" />कैमरा</button>
         <button type="button" onClick={() => gallery.current?.click()} className={button}><Images className="size-6" aria-hidden="true" />गैलरी</button>

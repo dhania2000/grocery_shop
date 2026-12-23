@@ -49,7 +49,7 @@ const SHORTCUTS: Record<string, Route> = { bill: { name: 'pos' }, credit: { name
 function Screen({ r }: { r: Route }) {
   switch (r.name) {
     case 'home': return <HomeScreen />
-    case 'pos': return <PosScreen say={r.say} />
+    case 'pos': return <PosScreen say={r.say} calc={r.calc} />
     case 'sales': return <SalesScreen id={r.id} />
     case 'khata': return <KhataScreen intent={r.intent} />
     case 'customer': return <CustomerScreen id={r.id} intent={r.intent} />

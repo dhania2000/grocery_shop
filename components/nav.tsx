@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 
 export type Route =
   | { name: 'home' | 'more' | 'services' | 'stock' | 'expense' | 'today' | 'banking' | 'purchase' | 'galla' | 'staff' | 'accounts' | 'settings' | 'notices' | 'search' | 'sync' }
-  | { name: 'pos'; say?: string }
+  | { name: 'pos'; say?: string; calc?: boolean }
   | { name: 'khata'; intent?: 'credit' | 'payment' }
   | { name: 'customer'; id: string; intent?: 'credit' | 'payment' }
   | { name: 'product'; id?: string }
