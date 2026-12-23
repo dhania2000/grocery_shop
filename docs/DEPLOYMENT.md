@@ -94,4 +94,4 @@ Practise this once before going live, and every few months.
 
 1. `pnpm backup` first. 2. `git pull`, `pnpm install --frozen-lockfile`, `pnpm db:migrate`, `pnpm build`, restart. 3. Check `/api/health`, make and cancel a small bill.
 
-Going back: `git checkout <old commit>`, install, build, restart. Migrations only add things, so older code normally still runs. If the data itself is wrong, restore the backup from step 1 into a new database. Entries made after that backup must be written again.
+Going back: `git checkout <old commit>`, install, build, restart. The product library (`003`) adds its own tables on the first start, so on Hostinger nothing has to be run by hand. Migrations only add things, so older code normally still runs. If the data itself is wrong, restore the backup from step 1 into a new database. Entries made after that backup must be written again.

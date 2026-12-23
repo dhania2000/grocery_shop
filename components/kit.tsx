@@ -6,6 +6,7 @@ import { Camera, Loader2, Mic, Search, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { db, type Customer, type Product } from '@/lib/db'
 import { saveCustomer, type Method, type Tender } from '@/lib/actions'
+import { familyProducts } from '@/lib/library-store'
 import { fromPaise, qtyLabel, rupees, toPaise } from '@/lib/money'
 import { shrink } from '@/lib/photo'
 import { customerFields, productFields, search } from '@/lib/search'
@@ -191,7 +192,7 @@ export function Pic({ src, alt, className }: { src?: string; alt: string; classN
   return <img src={src} alt="" loading="lazy" onError={() => setBad(true)} className={cn('rounded-2xl bg-white object-cover', className)} />
 }
 
-export const useProducts = (all = false) => { const l = useLiveQuery(() => db.products.toArray(), []); return useMemo(() => l?.filter((p) => all || p.active), [l, all]) }
+export const useProducts = (all = false) => { const l = useLiveQuery(familyProducts, []); return useMemo(() => l?.filter((p) => all || p.active), [l, all]) }
 export const useCustomers = () => useLiveQuery(() => db.customers.orderBy('uuid').toArray().then((l) => l.sort((a, b) => a.name.localeCompare(b.name, 'hi'))), [])
 
 export function CustomerPicker({ onPick, allowNew = true }: { onPick: (c: Customer) => void; allowNew?: boolean }) {
@@ -227,7 +228,7 @@ export function ProductPicker({ onPick }: { onPick: (p: Product) => void }) {
     <div className="flex flex-col gap-3">
       <SearchBox value={q} onChange={setQ} placeholder="सामान खोजें" />
       <div className="flex max-h-[55dvh] flex-col gap-2 overflow-y-auto">
-        {shown.slice(0, 40).map((p) => <Row key={p.uuid} icon={<Pic src={p.image} alt={p.nameHi} className="size-12" />} title={p.nameHi} sub={`${qtyLabel(p, p.stock)} बचा`} right={rupees(p.pricePaise)} onClick={() => onPick(p)} />)}
+        {shown.slice(0, 40).map((p) => <Row key={p.uuid} icon={<Pic src={p.image ?? p.familyPhoto} alt={p.nameHi} className="size-12" />} title={p.nameHi} sub={`${qtyLabel(p, p.stock)} बचा`} right={rupees(p.pricePaise)} onClick={() => onPick(p)} />)}
         {list && !shown.length && <p className="p-4 text-center text-muted-foreground">यह सामान सूची में नहीं है</p>}
       </div>
     </div>

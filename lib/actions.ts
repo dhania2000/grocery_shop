@@ -88,11 +88,12 @@ export async function saveCustomer(c: CustomerInput) {
 export type ProductInput = Pick<Product, 'nameHi' | 'mode' | 'pricePaise' | 'category'> & Partial<Product> & { openingStock?: number }
 export async function saveProduct(p: ProductInput) {
   if (!p.nameHi.trim()) throw new Error('सामान का नाम डालें')
-  if (p.pricePaise <= 0) throw new Error('बेचने का भाव डालें')
+  if (!p.uuid && (await db.products.filter((x) => x.nameHi === p.nameHi.trim()).count())) throw new Error(`"${p.nameHi.trim()}" पहले से है`)
   const payload = {
     uuid: p.uuid ?? null, nameHi: p.nameHi, nameEn: text(p.nameEn), category: p.category, subcategory: text(p.subcategory), mode: p.mode, brand: text(p.brand), description: text(p.description), pricePaise: p.pricePaise, ...(p.costPaise === undefined ? {} : { costPaise: p.costPaise }),
     mrpPaise: p.mrpPaise || null, wholesalePaise: p.wholesalePaise || null, minStock: p.minStock ?? 0, reorderQty: p.reorderQty ?? 0, openingStock: p.uuid ? 0 : p.openingStock ?? 0, taxConfigId: p.taxConfigId ?? null, hsn: text(p.hsn), trackExpiry: p.trackExpiry ?? false,
     favorite: p.favorite ?? false, active: p.active ?? true, aliases: p.aliases ?? [], image: p.image ?? null, packLabel: text(p.packLabel), packQty: p.packQty || null, supplierUuid: p.supplierUuid ?? null,
+    ...(p.groupUuid === undefined ? {} : { groupUuid: p.groupUuid }), ...(p.masterUuid === undefined ? {} : { masterUuid: p.masterUuid }), ...(p.netQty === undefined ? {} : { netQty: p.netQty || null, netUnit: (p.netUnit ?? null) as 'g' | 'ml' | 'pc' | null }), ...(p.attrs === undefined ? {} : { attrs: p.attrs }),
   }
   const id = await send('product.save', payload, {
     apply: async (id, at) => {

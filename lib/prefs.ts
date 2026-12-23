@@ -3,8 +3,8 @@
 import { useSyncExternalStore } from 'react'
 
 /** Look and feel of this one phone. */
-export type Prefs = { advanced: boolean; size: 'normal' | 'big' | 'huge'; contrast: boolean; still: boolean }
-const DEFAULT: Prefs = { advanced: false, size: 'normal', contrast: false, still: false }
+export type Prefs = { advanced: boolean; size: 'normal' | 'big' | 'huge'; contrast: boolean; still: boolean; talk: boolean }
+const DEFAULT: Prefs = { advanced: false, size: 'normal', contrast: false, still: false, talk: false }
 const listeners = new Set<() => void>()
 let now = DEFAULT
 const show = () => {

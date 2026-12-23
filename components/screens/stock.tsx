@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { PackagePlus, Truck } from 'lucide-react'
+import { LibraryBig, PackagePlus, Truck } from 'lucide-react'
 import type { Product } from '@/lib/db'
 import type { Commands } from '@/lib/server/commands'
 import { unitsPer } from '@/lib/core'
@@ -36,13 +36,14 @@ export function StockScreen() {
       <Page>
         <SearchBox value={q} onChange={setQ} placeholder="सामान खोजें" />
         <div className="grid grid-cols-2 gap-3">
-          {can('product.manage') && <BigButton onClick={() => go({ name: 'product' })}><PackagePlus className="size-6" aria-hidden="true" />नया सामान</BigButton>}
+          {can('product.manage') && <BigButton onClick={() => go({ name: 'library', add: 'product' })}><PackagePlus className="size-6" aria-hidden="true" />नया सामान</BigButton>}
           {can('purchase.manage') && <BigButton variant="accent" onClick={() => go({ name: 'purchase' })}><Truck className="size-6" aria-hidden="true" />माल आया</BigButton>}
         </div>
+        <BigButton variant="outline" onClick={() => go({ name: 'library' })}><LibraryBig className="size-6" aria-hidden="true" />फोटो वाली लाइब्रेरी</BigButton>
         {(can('product.manage') || can('stock.adjust')) && <BigButton variant="outline" onClick={() => setTool('menu')}>गिनती, भाव बदलना, सूची चढ़ाना</BigButton>}
         {can('product.view_cost') && <p className="text-lg">कुल माल की कीमत लगभग <strong className="tabular">{rupees(Math.round(value / 100) * 100)}</strong></p>}
         <Chips label="कौन सा माल" options={[['all', 'सब'], ['low', 'कम माल'], ['expiry', 'तारीख वाला'], ['off', 'बंद सामान']]} value={tab} onChange={setTab} />
-        <More list={shown}>{(p) => <Row key={p.uuid} icon={<Pic src={p.image} alt={p.nameHi} className="size-14" />} title={p.nameHi} sub={<>{rupees(p.pricePaise)} / {priceUnit(p)}{p.expiredQty > 0 && <span className="font-semibold text-destructive"> · {qtyLabel(p, p.expiredQty)} की तारीख निकली</span>}{tab === 'expiry' && p.nextExpiry && ` · ${dateHi(p.nextExpiry)}`}</>} right={qtyLabel(p, p.stock)} rightSub={p.stock <= p.minStock ? 'कम है' : undefined} tone={p.stock <= p.minStock ? 'bad' : undefined} onClick={() => setOpen(p)} />}</More>
+        <More list={shown}>{(p) => <Row key={p.uuid} icon={<Pic src={p.image ?? p.familyPhoto} alt={p.nameHi} className="size-14" />} title={p.nameHi} sub={<>{p.pricePaise > 0 ? `${rupees(p.pricePaise)} / ${priceUnit(p)}` : <span className="font-semibold text-destructive">भाव लिखना बाकी</span>}{p.expiredQty > 0 && <span className="font-semibold text-destructive"> · {qtyLabel(p, p.expiredQty)} की तारीख निकली</span>}{tab === 'expiry' && p.nextExpiry && ` · ${dateHi(p.nextExpiry)}`}</>} right={qtyLabel(p, p.stock)} rightSub={p.stock <= p.minStock ? 'कम है' : undefined} tone={p.stock <= p.minStock ? 'bad' : undefined} onClick={() => setOpen(p)} />}</More>
         {products && !shown.length && <Empty>यहाँ कोई सामान नहीं</Empty>}
       </Page>
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.nameHi ?? ''}>{open && <Actions p={open} onDone={() => setOpen(null)} />}</Sheet>

@@ -12,6 +12,12 @@
 - Sample items and prices come with a new shop so that billing can be tried at once. Change or switch them off.
 - Accessibility was built in (large text, 48 px buttons, labels, keyboard) but not tested with a screen reader.
 
+- Product library: 60 parents and 261 types come with it, but only 10 of the 321 photos exist (`IMAGE_MANIFEST.md`). The rest are marked as sample or pending in the app.
+- Making a photo with AI is not built: it needs an image service, its key and a monthly cost. Camera and gallery work, so no button pretends otherwise.
+- Repacking (loose ⇄ packets), sending an item for the shared list and approving it need internet. Adding parents, types, variants, prices and opening stock works offline.
+- Library reports count goods before the discount given on the whole bill.
+- "Shared list" requests are decided by the first shop's owner; there is no separate reviewer account.
+
 ## Outside links that are not connected
 
 Nothing in the app pretends to be connected. Each has a hand-written record in its place.
@@ -26,6 +32,7 @@ Nothing in the app pretends to be connected. Each has a hand-written record in i
 | WhatsApp | Opens WhatsApp with the text ready | Business API account and approved templates |
 | SMS | – | SMS company, DLT registration, templates |
 | Push notices | Inside the app | VAPID keys and a sending job |
+| Product photos by AI | Camera, gallery, 10 photos that came with the app | An image service, its API key and the owner's consent to the cost |
 | Bill reading (OCR) | Photo is kept with the purchase | An OCR service and the owner's consent to send bills |
 
 ## Backlog, in suggested order

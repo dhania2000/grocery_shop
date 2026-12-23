@@ -1,5 +1,7 @@
 import type { Me } from '@/lib/permissions'
 import { istDate, type CommissionRate } from '@/lib/core'
+import type { Attrs } from '@/lib/library'
+import { json, libraryReady, libraryRev, OWN_GROUPS, ownGroups } from './library'
 import { sha256 } from './hash'
 import { getPool } from './mysql'
 import { profit, scoped } from './reports'
@@ -21,7 +23,8 @@ export async function pull(me: Me, known?: string) {
   const all = async (sql: string, args: unknown[] = []) => (await getPool().query(scoped(me.shopId, sql), args))[0] as R[]
   const [shop] = await all('SELECT * FROM shops WHERE id={shop}')
   const today = istDate(Date.now())
-  const rev = `${shop.data_rev}.${sha256(JSON.stringify([me.id, me.role, [...me.permissions].sort(), today])).slice(0, 12)}`
+  const library = (await libraryReady()) ? await libraryRev() : null
+  const rev = `${shop.data_rev}.${sha256(JSON.stringify([me.id, me.role, [...me.permissions].sort(), today, library])).slice(0, 12)}`
   if (known === rev) return { rev, unchanged: true as const }
 
   const can = (...p: Me['permissions']) => p.some((x) => me.permissions.includes(x))
@@ -35,7 +38,7 @@ export async function pull(me: Me, known?: string) {
   const none: R[] = []
 
   const [products, aliases, images, expired, offers, sold] = await Promise.all([
-    all(`SELECT p.*, c.name_hi category, sc.name_hi subcategory, b.qty_on_hand, b.avg_cost_paise_per_sale_unit avg, s.uuid supplier FROM products p LEFT JOIN product_categories c ON c.id=p.category_id
+    all(`SELECT p.*, c.name_hi category, sc.name_hi subcategory, b.qty_on_hand, b.avg_cost_paise_per_sale_unit avg, s.uuid supplier${library ? ', cg.uuid grp, cv.uuid master' : ''} FROM products p ${library ? 'LEFT JOIN catalog_groups cg ON cg.id=p.group_id LEFT JOIN catalog_variants cv ON cv.id=p.master_variant_id' : ''} LEFT JOIN product_categories c ON c.id=p.category_id
       LEFT JOIN product_categories sc ON sc.id=p.subcategory_id LEFT JOIN inventory_balances b ON b.product_id=p.id LEFT JOIN suppliers s ON s.id=p.default_supplier_id WHERE p.shop_id={shop} AND p.deleted_at IS NULL`),
     all('SELECT a.product_id, a.alias FROM product_aliases a JOIN products p ON p.id=a.product_id WHERE p.shop_id={shop}'),
     all('SELECT i.product_id, i.url FROM product_images i JOIN products p ON p.id=i.product_id WHERE p.shop_id={shop} AND i.is_primary=1'),
@@ -43,6 +46,7 @@ export async function pull(me: Me, known?: string) {
     all(`SELECT o.product_id, o.price_paise, o.valid_to FROM product_prices o JOIN products p ON p.id=o.product_id WHERE p.shop_id={shop} AND price_type='offer' AND (valid_from IS NULL OR valid_from<=UTC_TIMESTAMP()) AND valid_to>UTC_TIMESTAMP() ORDER BY o.id`),
     all(`SELECT i.product_id, COUNT(*) n FROM sale_items i JOIN sales s ON s.id=i.sale_id WHERE s.shop_id={shop} AND i.product_id IS NOT NULL AND s.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY GROUP BY i.product_id`),
   ])
+  const groups = library ? await all(OWN_GROUPS) : none
   const by = (l: R[]) => new Map(l.map((r) => [r.product_id, r]))
   const [img, exp, off, cnt] = [by(images), by(expired), by(offers), by(sold)]
   const ali = group(aliases, 'product_id')
@@ -108,7 +112,9 @@ export async function pull(me: Me, known?: string) {
       stock: Number(x.qty_on_hand ?? 0) - Number(exp.get(x.id)?.gone ?? 0), expiredQty: Number(exp.get(x.id)?.gone ?? 0), nextExpiry: exp.get(x.id)?.next ?? null, minStock: Number(x.min_stock), reorderQty: Number(x.reorder_qty), favorite: !!x.is_favorite, active: !!x.is_active,
       aliases: (ali.get(x.id) ?? []).map((a) => a.alias), soldCount: Number(cnt.get(x.id)?.n ?? 0), brand: x.brand ?? undefined, description: x.description ?? undefined, packLabel: x.pack_label ?? undefined, packQty: x.pack_base_qty === null ? null : Number(x.pack_base_qty),
       trackExpiry: !!x.track_expiry, taxConfigId: x.tax_config_id, hsn: x.hsn_code ?? undefined, supplierUuid: x.supplier, createdAt: ms(x.created_at),
+      groupUuid: x.grp ?? null, masterUuid: x.master ?? null, netQty: x.net_qty ? Number(x.net_qty) : null, netUnit: x.net_unit ?? null, attrs: json<Attrs>(x.attributes, {}),
     })),
+    groups: ownGroups(groups),
     customers: customers.map((c) => ({
       uuid: c.uuid, name: c.name, nickname: c.nickname ?? undefined, mobile: c.mobile ?? undefined, village: c.village ?? undefined, address: c.address ?? undefined, type: c.account_type_id === 3 ? 'monthly' : 'udhar', photo: c.photo_url ?? undefined, notes: c.notes ?? undefined,
       balancePaise: seesBalances ? c.balance_paise : 0, tempPaise: seesBalances ? c.temp_balance_paise : 0, monthlyPaise: seesBalances ? c.monthly_balance_paise : 0, creditLimitPaise: c.credit_limit_paise, billingDay: c.billing_day, paymentCycle: c.payment_cycle, reminder: !!c.reminder_enabled, consent: !!c.consent,
@@ -132,6 +138,7 @@ export async function pull(me: Me, known?: string) {
     purchases: purchases.map((x) => ({ uuid: x.uuid, purchaseNo: x.purchase_no, supplierUuid: x.su, invoiceNo: x.supplier_invoice_no ?? undefined, totalPaise: x.total_paise, paidPaise: x.paid_paise, freightPaise: x.freight_paise, discountPaise: x.discount_paise, dueDate: x.due_date, attachmentId: x.bill_attachment_id, createdAt: ms(x.created_at), items: (pItems.get(x.id) ?? []).map((i) => ({ productUuid: i.pu, name: i.name_hi, qtyBase: Number(i.base_qty), qtyLabel: i.qty_label ?? '', linePaise: i.landed_cost_paise })) })),
     cashSessions: sessions.map((s) => ({ uuid: s.uuid, day: String(s.business_date), openingPaise: s.opening_paise, openedAt: ms(s.opened_at), closedAt: s.status === 'open' ? null : ms(s.closed_at), expectedPaise: s.expected_close_paise, countedPaise: s.counted_close_paise, differencePaise: s.difference_paise, note: s.difference_reason ?? undefined })),
     ref: {
+      library,
       shop: { name: shop.name, nameHi: shop.name_hi, address: shop.address, village: shop.village, district: shop.district, pincode: shop.pincode, mobile: shop.mobile, gstin: shop.gstin, cscId: shop.csc_id, emitraCode: shop.emitra_kiosk_code },
       settings: Object.fromEntries(settings.map((s) => [s.k, s.v ?? ''])),
       categories: categories.map((c) => c.name_hi), expenseCategories: expenseCats.map((c) => ({ name: c.name, personal: !!c.personal })),

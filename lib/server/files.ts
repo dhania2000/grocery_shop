@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Me, Permission } from '@/lib/permissions'
 import { AuthError, UserError } from './errors'
+import { sharedPhoto } from './library'
 import { sha256 } from './hash'
 import { getPool } from './mysql'
 
@@ -65,8 +66,8 @@ export async function saveFile(me: Me, kind: string, file: File, job?: { uuid: s
 
 export async function openFile(me: Me, id: number) {
   const db = getPool()
-  const [rows] = (await db.query('SELECT * FROM attachments WHERE id=? AND shop_id=? AND deleted_at IS NULL', [id, me.shopId])) as unknown as [Record<string, any>[]]
-  const f = rows[0]
+  const [rows] = (await db.query('SELECT * FROM attachments WHERE id=? AND deleted_at IS NULL', [id])) as unknown as [Record<string, any>[]]
+  const f = rows[0]?.shop_id === me.shopId || (rows[0] && String(rows[0].storage_key).startsWith('product/') && (await sharedPhoto(me, `/api/files/${id}`))) ? rows[0] : undefined
   if (!f) throw new UserError('फ़ाइल नहीं मिली')
   const k = KINDS[String(f.storage_key).split('/')[0]]
   let allowed = !!k && (!k.see || has(me, k.see))

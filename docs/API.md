@@ -12,7 +12,7 @@ All routes need the login cookie unless noted. Answers are JSON; errors are `{ "
 | `GET /api/files/:id` | One file | per kind; documents need `document.view` and own job |
 | `POST /api/backup`, `GET /api/backup?id=` | Make / download an encrypted backup | `backup.manage` |
 | `POST /api/cron` | Daily work, at most once per Indian day | `Authorization: Bearer CRON_SECRET`, no login |
-| `GET /api/health` | `{ ok, build }`, or 503 when the database is away | open |
+| `GET /api/health` | `{ ok, library, build }` (library = its tables are ready), or 503 when the database is away | open |
 
 Login, logout, owner setup, passwords and staff accounts are Next.js server actions in `app/actions/`.
 
@@ -40,6 +40,11 @@ Answer: `{ "results": [ { "id", "ok": true, "data" } ] }` or `{ "id", "ok": fals
 | `customer.price` | sale.price_override | customerUuid: uuid; productUuid: uuid; pricePaise: integer / null |
 | `message.log` | customer.manage, service.manage | customerUuid?: uuid / null; mobile: string; template: string; body: string |
 | `product.save` | product.manage | uuid?: uuid / null; nameHi: string; nameEn?: string / null; category?: string; subcategory?: string / null; mode: weight｜volume｜packed; unit?: string / null; brand?: string / null; description?: string / null; pricePaise: integer; costPaise?: integer; mrpPaise?: integer / null; wholesalePaise?: integer / null; minStock?: number; reorderQty?: number; openingStock?: number; taxConfigId?: integer / null; hsn?: string / null; trackExpiry?: boolean; favorite?: boolean; active?: boolean; aliases?: [string]; image?: string / null; packLabel?: string / null; packQty?: number / null; supplierUuid?: uuid / null |
+| `group.save` | product.manage | uuid?: uuid / null; level: parent｜type; parentUuid?; nameHi; nameEn?; roman?; aliases?: [string]; category; description?; image?; mode?; active?. On a shared row it changes only this shop's copy |
+| `product.group` | product.manage | items: [{productUuid, groupUuid / null}]. Changes the place only |
+| `stock.repack` | stock.adjust | fromUuid; fromQty; toUuid; toQty; note?. Same family and unit only |
+| `library.propose` | product.manage | groupUuid? or productUuid? |
+| `library.decide` | settings.manage in the first shop | id; approve: boolean; note? |
 | `product.import` | product.manage | rows: [{uuid?, nameHi, nameEn?, category?, subcategory?, mode, unit?, brand?, description?, pricePaise, costPaise?, mrpPaise?, wholesalePaise?, minStock?, reorderQty?, openingStock?, taxConfigId?, hsn?, trackExpiry?, favorite?, active?, aliases?, image?, packLabel?, packQty?, supplierUuid?}] |
 | `product.bulk` | product.manage | uuids: [uuid]; percent?: number; category?: string / null; active?: boolean; favorite?: boolean |
 | `product.offer` | product.manage | productUuid: uuid; pricePaise: integer; until: string |
@@ -83,6 +88,8 @@ Answer: `{ "results": [ { "id", "ok": true, "data" } ] }` or `{ "id", "ok": fals
 | `document.retention` | settings.manage | attachmentId: integer; until?: string / null |
 | `legacy.import` | settings.manage | products: [{nameHi, nameEn?, category, mode, pricePaise, costPaise, stock, minStock}]; customers: [{name, mobile?, village?, type, balancePaise}]; suppliers: [{name, mobile?, village?, balancePaise}] |
 
+`product.save` also takes `groupUuid?`, `masterUuid?`, `netQty?`, `netUnit?`, `attrs?` (left out = unchanged); price 0 = kept but cannot be sold. `GET /api/query?kind=library` gives the shared list, `kind=library-reviews` the requests.
+
 ## Reports
 
 | key | नाम | समूह | Needs | Also give |
@@ -92,6 +99,9 @@ Answer: `{ "results": [ { "id", "ok": true, "data" } ] }` or `{ "id", "ok": fals
 | `product_sales` | सामान के हिसाब से बिक्री | बिक्री | report.view |  |
 | `product_profit` | सामान के हिसाब से कमाई | बिक्री | report.profit |  |
 | `category_sales` | श्रेणी के हिसाब से बिक्री | बिक्री | report.view |  |
+| `parent_report` | मुख्य सामान के हिसाब से | सामान का परिवार | report.profit |  |
+| `type_report` | प्रकार के हिसाब से | सामान का परिवार | report.profit |  |
+| `variant_report` | हर सामान की पूरी जानकारी | सामान का परिवार | report.profit |  |
 | `employee_sales` | कर्मचारी के हिसाब से बिक्री | बिक्री | report.view |  |
 | `method_sales` | पैसे कैसे मिले | बिक्री | report.view |  |
 | `hourly_sales` | किस समय ज़्यादा बिक्री | बिक्री | report.view |  |

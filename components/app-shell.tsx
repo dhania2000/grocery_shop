@@ -18,6 +18,7 @@ import { GallaScreen } from './screens/galla'
 import { HomeScreen, MoreScreen, SyncBadge } from './screens/home'
 import { NoticesScreen, SyncScreen } from './screens/inbox'
 import { KhataScreen } from './screens/khata'
+import { LibraryScreen } from './screens/library'
 import { PosScreen } from './screens/pos'
 import { ProductScreen } from './screens/product'
 import { PurchaseScreen } from './screens/purchase'
@@ -38,7 +39,7 @@ const TABS: { name: 'home' | 'pos' | 'khata' | 'services' | 'more'; label: strin
   { name: 'pos', label: 'बिक्री', icon: ShoppingBasket, also: ['sales'] },
   { name: 'khata', label: 'खाते', icon: BookOpen, also: ['customer'] },
   { name: 'services', label: 'ऑनलाइन काम', icon: Monitor, also: ['job'] },
-  { name: 'more', label: 'सारे काम', icon: LayoutGrid, also: ['stock', 'product', 'expense', 'today', 'banking', 'suppliers', 'purchase', 'galla', 'staff', 'accounts', 'reports', 'settings'] },
+  { name: 'more', label: 'सारे काम', icon: LayoutGrid, also: ['stock', 'product', 'library', 'expense', 'today', 'banking', 'suppliers', 'purchase', 'galla', 'staff', 'accounts', 'reports', 'settings'] },
 ]
 /** Screens without a button of their own at the bottom, where the round mic does not cover anything. */
 const MIC: Route['name'][] = ['home', 'more', 'khata', 'today', 'services', 'expense', 'notices']
@@ -58,6 +59,7 @@ function Screen({ r }: { r: Route }) {
     case 'more': return <MoreScreen />
     case 'stock': return <StockScreen />
     case 'product': return <ProductScreen id={r.id} />
+    case 'library': return <LibraryScreen {...r} />
     case 'expense': return <ExpenseScreen />
     case 'today': return <TodayScreen />
     case 'banking': return <BankingScreen />

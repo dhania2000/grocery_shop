@@ -1,0 +1,3152 @@
+[
+ {
+  "code": "flour",
+  "level": "parent",
+  "nameHi": "आटा",
+  "nameEn": "Flour",
+  "target": "/products/atta.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-wheat",
+  "level": "type",
+  "nameHi": "गेहूं का आटा",
+  "nameEn": "Wheat Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-wheat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Wheat Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-multigrain",
+  "level": "type",
+  "nameHi": "मल्टीग्रेन आटा",
+  "nameEn": "Multigrain Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-multigrain.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Multigrain Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-refined",
+  "level": "type",
+  "nameHi": "मैदा",
+  "nameEn": "Refined Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-refined.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Refined Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-gram",
+  "level": "type",
+  "nameHi": "बेसन",
+  "nameEn": "Gram Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-gram.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Gram Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-bajra",
+  "level": "type",
+  "nameHi": "बाजरे का आटा",
+  "nameEn": "Pearl Millet Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-bajra.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pearl Millet Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-maize",
+  "level": "type",
+  "nameHi": "मक्के का आटा",
+  "nameEn": "Maize Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-maize.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Maize Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-rice",
+  "level": "type",
+  "nameHi": "चावल का आटा",
+  "nameEn": "Rice Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-rice.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rice Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "flour-jowar",
+  "level": "type",
+  "nameHi": "ज्वार का आटा",
+  "nameEn": "Sorghum Flour",
+  "parent": "आटा",
+  "target": "/products/library/flour-jowar.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sorghum Flour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sooji",
+  "level": "parent",
+  "nameHi": "सूजी",
+  "nameEn": "Semolina",
+  "target": "/products/library/sooji.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Semolina, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sooji-fine",
+  "level": "type",
+  "nameHi": "बारीक सूजी",
+  "nameEn": "Fine Semolina",
+  "parent": "सूजी",
+  "target": "/products/library/sooji-fine.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fine Semolina, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sooji-coarse",
+  "level": "type",
+  "nameHi": "मोटी सूजी",
+  "nameEn": "Coarse Semolina",
+  "parent": "सूजी",
+  "target": "/products/library/sooji-coarse.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coarse Semolina, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "grain",
+  "level": "parent",
+  "nameHi": "साबुत अनाज",
+  "nameEn": "Whole Grains",
+  "target": "/products/library/grain.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Whole Grains, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "grain-wheat",
+  "level": "type",
+  "nameHi": "गेहूं",
+  "nameEn": "Wheat",
+  "parent": "साबुत अनाज",
+  "target": "/products/library/grain-wheat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Wheat, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "grain-bajra",
+  "level": "type",
+  "nameHi": "बाजरा",
+  "nameEn": "Pearl Millet",
+  "parent": "साबुत अनाज",
+  "target": "/products/library/grain-bajra.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pearl Millet, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "grain-jowar",
+  "level": "type",
+  "nameHi": "ज्वार",
+  "nameEn": "Sorghum",
+  "parent": "साबुत अनाज",
+  "target": "/products/library/grain-jowar.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sorghum, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "grain-maize",
+  "level": "type",
+  "nameHi": "मक्का",
+  "nameEn": "Maize",
+  "parent": "साबुत अनाज",
+  "target": "/products/library/grain-maize.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Maize, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "grain-barley",
+  "level": "type",
+  "nameHi": "जौ",
+  "nameEn": "Barley",
+  "parent": "साबुत अनाज",
+  "target": "/products/library/grain-barley.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Barley, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dalia",
+  "level": "parent",
+  "nameHi": "दलिया",
+  "nameEn": "Broken Wheat",
+  "target": "/products/library/dalia.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Broken Wheat, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dalia-wheat",
+  "level": "type",
+  "nameHi": "गेहूं दलिया",
+  "nameEn": "Broken Wheat",
+  "parent": "दलिया",
+  "target": "/products/library/dalia-wheat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Broken Wheat, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dalia-oats",
+  "level": "type",
+  "nameHi": "ओट्स",
+  "nameEn": "Oats",
+  "parent": "दलिया",
+  "target": "/products/library/dalia-oats.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Oats, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "poha",
+  "level": "parent",
+  "nameHi": "पोहा",
+  "nameEn": "Flattened Rice",
+  "target": "/products/library/poha.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Flattened Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "poha-thick",
+  "level": "type",
+  "nameHi": "मोटा पोहा",
+  "nameEn": "Thick Poha",
+  "parent": "पोहा",
+  "target": "/products/library/poha-thick.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Thick Poha, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "poha-thin",
+  "level": "type",
+  "nameHi": "पतला पोहा",
+  "nameEn": "Thin Poha",
+  "parent": "पोहा",
+  "target": "/products/library/poha-thin.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Thin Poha, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "puffed",
+  "level": "parent",
+  "nameHi": "मुरमुरा और साबूदाना",
+  "nameEn": "Puffed Rice & Sago",
+  "target": "/products/library/puffed.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Puffed Rice & Sago, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "puffed-murmura",
+  "level": "type",
+  "nameHi": "मुरमुरा",
+  "nameEn": "Puffed Rice",
+  "parent": "मुरमुरा और साबूदाना",
+  "target": "/products/library/puffed-murmura.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Puffed Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "puffed-sabudana",
+  "level": "type",
+  "nameHi": "साबूदाना",
+  "nameEn": "Sago",
+  "parent": "मुरमुरा और साबूदाना",
+  "target": "/products/library/puffed-sabudana.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sago, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice",
+  "level": "parent",
+  "nameHi": "चावल",
+  "nameEn": "Rice",
+  "target": "/products/chawal.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-basmati",
+  "level": "type",
+  "nameHi": "बासमती चावल",
+  "nameEn": "Basmati Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-basmati.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Basmati Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-regular",
+  "level": "type",
+  "nameHi": "साधारण चावल",
+  "nameEn": "Regular Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-regular.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Regular Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-broken",
+  "level": "type",
+  "nameHi": "टूटा चावल",
+  "nameEn": "Broken Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-broken.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Broken Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-brown",
+  "level": "type",
+  "nameHi": "ब्राउन चावल",
+  "nameEn": "Brown Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-brown.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Brown Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-sella",
+  "level": "type",
+  "nameHi": "सेला चावल",
+  "nameEn": "Sella Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-sella.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sella Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-steam",
+  "level": "type",
+  "nameHi": "स्टीम चावल",
+  "nameEn": "Steam Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-steam.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Steam Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "rice-sona",
+  "level": "type",
+  "nameHi": "सोना मसूरी चावल",
+  "nameEn": "Sona Masoori Rice",
+  "parent": "चावल",
+  "target": "/products/library/rice-sona.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sona Masoori Rice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses",
+  "level": "parent",
+  "nameHi": "दाल",
+  "nameEn": "Pulses",
+  "target": "/products/dal.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Pulses, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-toor",
+  "level": "type",
+  "nameHi": "तूर दाल",
+  "nameEn": "Toor Dal",
+  "parent": "दाल",
+  "target": "/products/library/pulses-toor.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Toor Dal, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-chana",
+  "level": "type",
+  "nameHi": "चना दाल",
+  "nameEn": "Chana Dal",
+  "parent": "दाल",
+  "target": "/products/library/pulses-chana.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chana Dal, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-moong",
+  "level": "type",
+  "nameHi": "मूंग दाल",
+  "nameEn": "Moong Dal",
+  "parent": "दाल",
+  "target": "/products/library/pulses-moong.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Moong Dal, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-moongs",
+  "level": "type",
+  "nameHi": "साबुत मूंग",
+  "nameEn": "Whole Moong",
+  "parent": "दाल",
+  "target": "/products/library/pulses-moongs.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Whole Moong, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-masoor",
+  "level": "type",
+  "nameHi": "मसूर दाल",
+  "nameEn": "Masoor Dal",
+  "parent": "दाल",
+  "target": "/products/library/pulses-masoor.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Masoor Dal, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-urad",
+  "level": "type",
+  "nameHi": "उड़द दाल",
+  "nameEn": "Urad Dal",
+  "parent": "दाल",
+  "target": "/products/library/pulses-urad.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Urad Dal, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-rajma",
+  "level": "type",
+  "nameHi": "राजमा",
+  "nameEn": "Kidney Beans",
+  "parent": "दाल",
+  "target": "/products/library/pulses-rajma.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Kidney Beans, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-kabuli",
+  "level": "type",
+  "nameHi": "काबुली चना",
+  "nameEn": "Chickpeas",
+  "parent": "दाल",
+  "target": "/products/library/pulses-kabuli.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chickpeas, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-kala",
+  "level": "type",
+  "nameHi": "काला चना",
+  "nameEn": "Black Chickpeas",
+  "parent": "दाल",
+  "target": "/products/library/pulses-kala.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Black Chickpeas, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-moth",
+  "level": "type",
+  "nameHi": "मोठ",
+  "nameEn": "Moth Beans",
+  "parent": "दाल",
+  "target": "/products/library/pulses-moth.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Moth Beans, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pulses-soya",
+  "level": "type",
+  "nameHi": "सोया बड़ी",
+  "nameEn": "Soya Chunks",
+  "parent": "दाल",
+  "target": "/products/library/pulses-soya.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soya Chunks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar",
+  "level": "parent",
+  "nameHi": "चीनी",
+  "nameEn": "Sugar",
+  "target": "/products/cheeni.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar-white",
+  "level": "type",
+  "nameHi": "सफेद चीनी",
+  "nameEn": "White Sugar",
+  "parent": "चीनी",
+  "target": "/products/library/sugar-white.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of White Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar-fine",
+  "level": "type",
+  "nameHi": "बारीक चीनी",
+  "nameEn": "Fine Sugar",
+  "parent": "चीनी",
+  "target": "/products/library/sugar-fine.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fine Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar-coarse",
+  "level": "type",
+  "nameHi": "मोटी चीनी",
+  "nameEn": "Coarse Sugar",
+  "parent": "चीनी",
+  "target": "/products/library/sugar-coarse.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coarse Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar-brown",
+  "level": "type",
+  "nameHi": "भूरी चीनी",
+  "nameEn": "Brown Sugar",
+  "parent": "चीनी",
+  "target": "/products/library/sugar-brown.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Brown Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar-powdered",
+  "level": "type",
+  "nameHi": "पिसी चीनी",
+  "nameEn": "Powdered Sugar",
+  "parent": "चीनी",
+  "target": "/products/library/sugar-powdered.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Powdered Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sugar-bura",
+  "level": "type",
+  "nameHi": "बूरा",
+  "nameEn": "Bura Sugar",
+  "parent": "चीनी",
+  "target": "/products/library/sugar-bura.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Bura Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "jaggery",
+  "level": "parent",
+  "nameHi": "गुड़",
+  "nameEn": "Jaggery",
+  "target": "/products/library/jaggery.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Jaggery, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "jaggery-block",
+  "level": "type",
+  "nameHi": "गुड़ की भेली",
+  "nameEn": "Jaggery Block",
+  "parent": "गुड़",
+  "target": "/products/library/jaggery-block.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Jaggery Block, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "jaggery-powder",
+  "level": "type",
+  "nameHi": "गुड़ पाउडर",
+  "nameEn": "Jaggery Powder",
+  "parent": "गुड़",
+  "target": "/products/library/jaggery-powder.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Jaggery Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "jaggery-mishri",
+  "level": "type",
+  "nameHi": "मिश्री",
+  "nameEn": "Rock Sugar",
+  "parent": "गुड़",
+  "target": "/products/library/jaggery-mishri.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rock Sugar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "salt",
+  "level": "parent",
+  "nameHi": "नमक",
+  "nameEn": "Salt",
+  "target": "/products/namak.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Salt, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "salt-iodised",
+  "level": "type",
+  "nameHi": "आयोडीन नमक",
+  "nameEn": "Iodised Salt",
+  "parent": "नमक",
+  "target": "/products/library/salt-iodised.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Iodised Salt, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "salt-rock",
+  "level": "type",
+  "nameHi": "सेंधा नमक",
+  "nameEn": "Rock Salt",
+  "parent": "नमक",
+  "target": "/products/library/salt-rock.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rock Salt, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "salt-black",
+  "level": "type",
+  "nameHi": "काला नमक",
+  "nameEn": "Black Salt",
+  "parent": "नमक",
+  "target": "/products/library/salt-black.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Black Salt, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "salt-coarse",
+  "level": "type",
+  "nameHi": "मोटा नमक",
+  "nameEn": "Coarse Salt",
+  "parent": "नमक",
+  "target": "/products/library/salt-coarse.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coarse Salt, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice",
+  "level": "parent",
+  "nameHi": "पिसे मसाले",
+  "nameEn": "Ground Spices",
+  "target": "/products/library/gspice.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Ground Spices, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice-chilli",
+  "level": "type",
+  "nameHi": "लाल मिर्च पाउडर",
+  "nameEn": "Red Chilli Powder",
+  "parent": "पिसे मसाले",
+  "target": "/products/library/gspice-chilli.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Red Chilli Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice-turmeric",
+  "level": "type",
+  "nameHi": "हल्दी पाउडर",
+  "nameEn": "Turmeric Powder",
+  "parent": "पिसे मसाले",
+  "target": "/products/library/gspice-turmeric.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Turmeric Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice-coriander",
+  "level": "type",
+  "nameHi": "धनिया पाउडर",
+  "nameEn": "Coriander Powder",
+  "parent": "पिसे मसाले",
+  "target": "/products/library/gspice-coriander.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coriander Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice-garam",
+  "level": "type",
+  "nameHi": "गरम मसाला",
+  "nameEn": "Garam Masala",
+  "parent": "पिसे मसाले",
+  "target": "/products/library/gspice-garam.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Garam Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice-cumin",
+  "level": "type",
+  "nameHi": "जीरा पाउडर",
+  "nameEn": "Cumin Powder",
+  "parent": "पिसे मसाले",
+  "target": "/products/library/gspice-cumin.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cumin Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "gspice-amchur",
+  "level": "type",
+  "nameHi": "अमचूर",
+  "nameEn": "Dry Mango Powder",
+  "parent": "पिसे मसाले",
+  "target": "/products/library/gspice-amchur.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dry Mango Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice",
+  "level": "parent",
+  "nameHi": "साबुत मसाले",
+  "nameEn": "Whole Spices",
+  "target": "/products/library/wspice.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Whole Spices, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-cumin",
+  "level": "type",
+  "nameHi": "जीरा",
+  "nameEn": "Cumin Seeds",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-cumin.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cumin Seeds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-mustard",
+  "level": "type",
+  "nameHi": "राई",
+  "nameEn": "Mustard Seeds",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-mustard.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mustard Seeds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-corianderseed",
+  "level": "type",
+  "nameHi": "साबुत धनिया",
+  "nameEn": "Coriander Seeds",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-corianderseed.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coriander Seeds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-chilli",
+  "level": "type",
+  "nameHi": "साबुत लाल मिर्च",
+  "nameEn": "Whole Red Chilli",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-chilli.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Whole Red Chilli, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-pepper",
+  "level": "type",
+  "nameHi": "काली मिर्च",
+  "nameEn": "Black Pepper",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-pepper.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Black Pepper, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-cardamom",
+  "level": "type",
+  "nameHi": "इलायची",
+  "nameEn": "Cardamom",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-cardamom.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cardamom, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-clove",
+  "level": "type",
+  "nameHi": "लौंग",
+  "nameEn": "Cloves",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-clove.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cloves, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-cinnamon",
+  "level": "type",
+  "nameHi": "दालचीनी",
+  "nameEn": "Cinnamon",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-cinnamon.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cinnamon, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-fennel",
+  "level": "type",
+  "nameHi": "सौंफ",
+  "nameEn": "Fennel Seeds",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-fennel.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fennel Seeds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-ajwain",
+  "level": "type",
+  "nameHi": "अजवाइन",
+  "nameEn": "Carom Seeds",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-ajwain.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Carom Seeds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-fenugreek",
+  "level": "type",
+  "nameHi": "मेथी दाना",
+  "nameEn": "Fenugreek Seeds",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-fenugreek.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fenugreek Seeds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-bayleaf",
+  "level": "type",
+  "nameHi": "तेज पत्ता",
+  "nameEn": "Bay Leaf",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-bayleaf.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Bay Leaf, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "wspice-hing",
+  "level": "type",
+  "nameHi": "हींग",
+  "nameEn": "Asafoetida",
+  "parent": "साबुत मसाले",
+  "target": "/products/library/wspice-hing.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Asafoetida, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix",
+  "level": "parent",
+  "nameHi": "तैयार मसाले",
+  "nameEn": "Blended Masala",
+  "target": "/products/library/mix.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Blended Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-chaat",
+  "level": "type",
+  "nameHi": "चाट मसाला",
+  "nameEn": "Chaat Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-chaat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chaat Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-sabzi",
+  "level": "type",
+  "nameHi": "सब्जी मसाला",
+  "nameEn": "Sabzi Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-sabzi.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sabzi Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-chole",
+  "level": "type",
+  "nameHi": "छोले मसाला",
+  "nameEn": "Chole Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-chole.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chole Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-paneer",
+  "level": "type",
+  "nameHi": "पनीर मसाला",
+  "nameEn": "Paneer Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-paneer.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Paneer Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-meat",
+  "level": "type",
+  "nameHi": "मीट मसाला",
+  "nameEn": "Meat Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-meat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Meat Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-pavbhaji",
+  "level": "type",
+  "nameHi": "पाव भाजी मसाला",
+  "nameEn": "Pav Bhaji Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-pavbhaji.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pav Bhaji Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "mix-sambar",
+  "level": "type",
+  "nameHi": "सांभर मसाला",
+  "nameEn": "Sambar Masala",
+  "parent": "तैयार मसाले",
+  "target": "/products/library/mix-sambar.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sambar Masala, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit",
+  "level": "parent",
+  "nameHi": "सूखे मेवे",
+  "nameEn": "Dry Fruits",
+  "target": "/products/library/dryfruit.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dry Fruits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit-almond",
+  "level": "type",
+  "nameHi": "बादाम",
+  "nameEn": "Almonds",
+  "parent": "सूखे मेवे",
+  "target": "/products/library/dryfruit-almond.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Almonds, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit-cashew",
+  "level": "type",
+  "nameHi": "काजू",
+  "nameEn": "Cashew Nuts",
+  "parent": "सूखे मेवे",
+  "target": "/products/library/dryfruit-cashew.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cashew Nuts, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit-raisin",
+  "level": "type",
+  "nameHi": "किशमिश",
+  "nameEn": "Raisins",
+  "parent": "सूखे मेवे",
+  "target": "/products/library/dryfruit-raisin.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Raisins, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit-peanut",
+  "level": "type",
+  "nameHi": "मूंगफली दाना",
+  "nameEn": "Peanuts",
+  "parent": "सूखे मेवे",
+  "target": "/products/library/dryfruit-peanut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Peanuts, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit-makhana",
+  "level": "type",
+  "nameHi": "मखाना",
+  "nameEn": "Fox Nuts",
+  "parent": "सूखे मेवे",
+  "target": "/products/library/dryfruit-makhana.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fox Nuts, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dryfruit-coconut",
+  "level": "type",
+  "nameHi": "सूखा नारियल",
+  "nameEn": "Dry Coconut",
+  "parent": "सूखे मेवे",
+  "target": "/products/library/dryfruit-coconut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dry Coconut, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil",
+  "level": "parent",
+  "nameHi": "तेल",
+  "nameEn": "Oil",
+  "target": "/products/tel.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-mustard",
+  "level": "type",
+  "nameHi": "सरसों का तेल",
+  "nameEn": "Mustard Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-mustard.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mustard Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-soybean",
+  "level": "type",
+  "nameHi": "सोयाबीन तेल",
+  "nameEn": "Soybean Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-soybean.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soybean Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-sunflower",
+  "level": "type",
+  "nameHi": "सूरजमुखी तेल",
+  "nameEn": "Sunflower Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-sunflower.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sunflower Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-groundnut",
+  "level": "type",
+  "nameHi": "मूंगफली तेल",
+  "nameEn": "Groundnut Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-groundnut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Groundnut Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-coconut",
+  "level": "type",
+  "nameHi": "नारियल तेल",
+  "nameEn": "Coconut Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-coconut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coconut Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-ricebran",
+  "level": "type",
+  "nameHi": "राइस ब्रान तेल",
+  "nameEn": "Rice Bran Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-ricebran.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rice Bran Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "oil-sesame",
+  "level": "type",
+  "nameHi": "तिल का तेल",
+  "nameEn": "Sesame Oil",
+  "parent": "तेल",
+  "target": "/products/library/oil-sesame.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sesame Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "ghee",
+  "level": "parent",
+  "nameHi": "घी",
+  "nameEn": "Ghee",
+  "target": "/products/library/ghee.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Ghee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "ghee-cow",
+  "level": "type",
+  "nameHi": "गाय का घी",
+  "nameEn": "Cow Ghee",
+  "parent": "घी",
+  "target": "/products/library/ghee-cow.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cow Ghee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "ghee-desi",
+  "level": "type",
+  "nameHi": "देसी घी",
+  "nameEn": "Desi Ghee",
+  "parent": "घी",
+  "target": "/products/library/ghee-desi.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Desi Ghee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "ghee-vanaspati",
+  "level": "type",
+  "nameHi": "वनस्पति घी",
+  "nameEn": "Vanaspati",
+  "parent": "घी",
+  "target": "/products/library/ghee-vanaspati.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Vanaspati, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "milk",
+  "level": "parent",
+  "nameHi": "दूध",
+  "nameEn": "Milk",
+  "target": "/products/doodh.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Milk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "milk-full",
+  "level": "type",
+  "nameHi": "फुल क्रीम दूध",
+  "nameEn": "Full Cream Milk",
+  "parent": "दूध",
+  "target": "/products/library/milk-full.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Full Cream Milk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "milk-toned",
+  "level": "type",
+  "nameHi": "टोंड दूध",
+  "nameEn": "Toned Milk",
+  "parent": "दूध",
+  "target": "/products/library/milk-toned.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Toned Milk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "milk-cow",
+  "level": "type",
+  "nameHi": "गाय का दूध",
+  "nameEn": "Cow Milk",
+  "parent": "दूध",
+  "target": "/products/library/milk-cow.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cow Milk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "milk-buffalo",
+  "level": "type",
+  "nameHi": "भैंस का दूध",
+  "nameEn": "Buffalo Milk",
+  "parent": "दूध",
+  "target": "/products/library/milk-buffalo.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Buffalo Milk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "milk-powder",
+  "level": "type",
+  "nameHi": "दूध पाउडर",
+  "nameEn": "Milk Powder",
+  "parent": "दूध",
+  "target": "/products/library/milk-powder.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Milk Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy",
+  "level": "parent",
+  "nameHi": "दही, पनीर, मक्खन",
+  "nameEn": "Dairy Products",
+  "target": "/products/library/dairy.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dairy Products, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-curd",
+  "level": "type",
+  "nameHi": "दही",
+  "nameEn": "Curd",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-curd.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Curd, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-paneer",
+  "level": "type",
+  "nameHi": "पनीर",
+  "nameEn": "Paneer",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-paneer.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Paneer, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-butter",
+  "level": "type",
+  "nameHi": "मक्खन",
+  "nameEn": "Butter",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-butter.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Butter, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-cheese",
+  "level": "type",
+  "nameHi": "चीज़",
+  "nameEn": "Cheese",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-cheese.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cheese, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-buttermilk",
+  "level": "type",
+  "nameHi": "छाछ",
+  "nameEn": "Buttermilk",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-buttermilk.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Buttermilk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-lassi",
+  "level": "type",
+  "nameHi": "लस्सी",
+  "nameEn": "Lassi",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-lassi.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Lassi, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dairy-cream",
+  "level": "type",
+  "nameHi": "क्रीम",
+  "nameEn": "Fresh Cream",
+  "parent": "दही, पनीर, मक्खन",
+  "target": "/products/library/dairy-cream.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fresh Cream, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "bread",
+  "level": "parent",
+  "nameHi": "ब्रेड और अंडे",
+  "nameEn": "Bread & Eggs",
+  "target": "/products/library/bread.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Bread & Eggs, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "bread-white",
+  "level": "type",
+  "nameHi": "सफेद ब्रेड",
+  "nameEn": "White Bread",
+  "parent": "ब्रेड और अंडे",
+  "target": "/products/library/bread-white.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of White Bread, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "bread-brown",
+  "level": "type",
+  "nameHi": "ब्राउन ब्रेड",
+  "nameEn": "Brown Bread",
+  "parent": "ब्रेड और अंडे",
+  "target": "/products/library/bread-brown.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Brown Bread, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "bread-pav",
+  "level": "type",
+  "nameHi": "पाव",
+  "nameEn": "Pav Buns",
+  "parent": "ब्रेड और अंडे",
+  "target": "/products/library/bread-pav.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pav Buns, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "bread-rusk",
+  "level": "type",
+  "nameHi": "टोस्ट",
+  "nameEn": "Rusk",
+  "parent": "ब्रेड और अंडे",
+  "target": "/products/library/bread-rusk.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rusk, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "bread-egg",
+  "level": "type",
+  "nameHi": "अंडा",
+  "nameEn": "Eggs",
+  "parent": "ब्रेड और अंडे",
+  "target": "/products/library/bread-egg.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Eggs, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit",
+  "level": "parent",
+  "nameHi": "बिस्कुट",
+  "nameEn": "Biscuits",
+  "target": "/products/biscuit.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-glucose",
+  "level": "type",
+  "nameHi": "ग्लूकोज़ बिस्कुट",
+  "nameEn": "Glucose Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-glucose.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Glucose Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-cream",
+  "level": "type",
+  "nameHi": "क्रीम बिस्कुट",
+  "nameEn": "Cream Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-cream.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cream Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-chocolate",
+  "level": "type",
+  "nameHi": "चॉकलेट बिस्कुट",
+  "nameEn": "Chocolate Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-chocolate.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chocolate Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-salted",
+  "level": "type",
+  "nameHi": "नमकीन बिस्कुट",
+  "nameEn": "Salted Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-salted.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Salted Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-marie",
+  "level": "type",
+  "nameHi": "मैरी बिस्कुट",
+  "nameEn": "Marie Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-marie.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Marie Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-butter",
+  "level": "type",
+  "nameHi": "बटर बिस्कुट",
+  "nameEn": "Butter Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-butter.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Butter Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "biscuit-coconut",
+  "level": "type",
+  "nameHi": "नारियल बिस्कुट",
+  "nameEn": "Coconut Biscuits",
+  "parent": "बिस्कुट",
+  "target": "/products/library/biscuit-coconut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coconut Biscuits, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "cake",
+  "level": "parent",
+  "nameHi": "केक और पेस्ट्री",
+  "nameEn": "Cakes",
+  "target": "/products/library/cake.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cakes, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "cake-cup",
+  "level": "type",
+  "nameHi": "कप केक",
+  "nameEn": "Cup Cake",
+  "parent": "केक और पेस्ट्री",
+  "target": "/products/library/cake-cup.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cup Cake, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "cake-slice",
+  "level": "type",
+  "nameHi": "स्लाइस केक",
+  "nameEn": "Slice Cake",
+  "parent": "केक और पेस्ट्री",
+  "target": "/products/library/cake-slice.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Slice Cake, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen",
+  "level": "parent",
+  "nameHi": "नमकीन",
+  "nameEn": "Namkeen",
+  "target": "/products/library/namkeen.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Namkeen, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen-bhujia",
+  "level": "type",
+  "nameHi": "भुजिया",
+  "nameEn": "Bhujia",
+  "parent": "नमकीन",
+  "target": "/products/library/namkeen-bhujia.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Bhujia, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen-mixture",
+  "level": "type",
+  "nameHi": "मिक्सचर",
+  "nameEn": "Mixture",
+  "parent": "नमकीन",
+  "target": "/products/library/namkeen-mixture.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mixture, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen-sev",
+  "level": "type",
+  "nameHi": "सेव",
+  "nameEn": "Sev",
+  "parent": "नमकीन",
+  "target": "/products/library/namkeen-sev.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sev, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen-dal",
+  "level": "type",
+  "nameHi": "दालमोठ",
+  "nameEn": "Dalmoth",
+  "parent": "नमकीन",
+  "target": "/products/library/namkeen-dal.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dalmoth, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen-peanut",
+  "level": "type",
+  "nameHi": "मसाला मूंगफली",
+  "nameEn": "Masala Peanuts",
+  "parent": "नमकीन",
+  "target": "/products/library/namkeen-peanut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Masala Peanuts, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "namkeen-mathri",
+  "level": "type",
+  "nameHi": "मठरी",
+  "nameEn": "Mathri",
+  "parent": "नमकीन",
+  "target": "/products/library/namkeen-mathri.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mathri, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chips",
+  "level": "parent",
+  "nameHi": "चिप्स और कुरकुरे",
+  "nameEn": "Chips & Snacks",
+  "target": "/products/library/chips.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chips & Snacks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chips-potato",
+  "level": "type",
+  "nameHi": "आलू चिप्स",
+  "nameEn": "Potato Chips",
+  "parent": "चिप्स और कुरकुरे",
+  "target": "/products/library/chips-potato.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Potato Chips, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chips-puffs",
+  "level": "type",
+  "nameHi": "मक्के के कुरकुरे",
+  "nameEn": "Corn Puffs",
+  "parent": "चिप्स और कुरकुरे",
+  "target": "/products/library/chips-puffs.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Corn Puffs, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chips-popcorn",
+  "level": "type",
+  "nameHi": "पॉपकॉर्न",
+  "nameEn": "Popcorn",
+  "parent": "चिप्स और कुरकुरे",
+  "target": "/products/library/chips-popcorn.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Popcorn, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "papad",
+  "level": "parent",
+  "nameHi": "पापड़",
+  "nameEn": "Papad",
+  "target": "/products/library/papad.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Papad, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "papad-moong",
+  "level": "type",
+  "nameHi": "मूंग पापड़",
+  "nameEn": "Moong Papad",
+  "parent": "पापड़",
+  "target": "/products/library/papad-moong.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Moong Papad, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "papad-urad",
+  "level": "type",
+  "nameHi": "उड़द पापड़",
+  "nameEn": "Urad Papad",
+  "parent": "पापड़",
+  "target": "/products/library/papad-urad.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Urad Papad, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "papad-aloo",
+  "level": "type",
+  "nameHi": "आलू पापड़",
+  "nameEn": "Potato Papad",
+  "parent": "पापड़",
+  "target": "/products/library/papad-aloo.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Potato Papad, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "noodles",
+  "level": "parent",
+  "nameHi": "नूडल्स और पास्ता",
+  "nameEn": "Noodles & Pasta",
+  "target": "/products/library/noodles.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Noodles & Pasta, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "noodles-instant",
+  "level": "type",
+  "nameHi": "इंस्टेंट नूडल्स",
+  "nameEn": "Instant Noodles",
+  "parent": "नूडल्स और पास्ता",
+  "target": "/products/library/noodles-instant.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Instant Noodles, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "noodles-hakka",
+  "level": "type",
+  "nameHi": "हक्का नूडल्स",
+  "nameEn": "Hakka Noodles",
+  "parent": "नूडल्स और पास्ता",
+  "target": "/products/library/noodles-hakka.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Hakka Noodles, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "noodles-pasta",
+  "level": "type",
+  "nameHi": "पास्ता",
+  "nameEn": "Pasta",
+  "parent": "नूडल्स और पास्ता",
+  "target": "/products/library/noodles-pasta.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pasta, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "noodles-vermicelli",
+  "level": "type",
+  "nameHi": "सेवई",
+  "nameEn": "Vermicelli",
+  "parent": "नूडल्स और पास्ता",
+  "target": "/products/library/noodles-vermicelli.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Vermicelli, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sauce",
+  "level": "parent",
+  "nameHi": "सॉस, अचार, जैम",
+  "nameEn": "Sauces, Pickles & Jam",
+  "target": "/products/library/sauce.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sauces, Pickles & Jam, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sauce-ketchup",
+  "level": "type",
+  "nameHi": "टमाटर सॉस",
+  "nameEn": "Tomato Ketchup",
+  "parent": "सॉस, अचार, जैम",
+  "target": "/products/library/sauce-ketchup.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Tomato Ketchup, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sauce-soya",
+  "level": "type",
+  "nameHi": "सोया सॉस",
+  "nameEn": "Soy Sauce",
+  "parent": "सॉस, अचार, जैम",
+  "target": "/products/library/sauce-soya.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soy Sauce, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sauce-vinegar",
+  "level": "type",
+  "nameHi": "सिरका",
+  "nameEn": "Vinegar",
+  "parent": "सॉस, अचार, जैम",
+  "target": "/products/library/sauce-vinegar.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Vinegar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sauce-pickle",
+  "level": "type",
+  "nameHi": "अचार",
+  "nameEn": "Pickle",
+  "parent": "सॉस, अचार, जैम",
+  "target": "/products/library/sauce-pickle.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pickle, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sauce-jam",
+  "level": "type",
+  "nameHi": "जैम",
+  "nameEn": "Jam",
+  "parent": "सॉस, अचार, जैम",
+  "target": "/products/library/sauce-jam.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Jam, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chocolate",
+  "level": "parent",
+  "nameHi": "चॉकलेट",
+  "nameEn": "Chocolate",
+  "target": "/products/library/chocolate.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chocolate, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chocolate-milk",
+  "level": "type",
+  "nameHi": "मिल्क चॉकलेट",
+  "nameEn": "Milk Chocolate",
+  "parent": "चॉकलेट",
+  "target": "/products/library/chocolate-milk.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Milk Chocolate, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chocolate-wafer",
+  "level": "type",
+  "nameHi": "वेफर चॉकलेट",
+  "nameEn": "Wafer Chocolate",
+  "parent": "चॉकलेट",
+  "target": "/products/library/chocolate-wafer.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Wafer Chocolate, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "chocolate-dark",
+  "level": "type",
+  "nameHi": "डार्क चॉकलेट",
+  "nameEn": "Dark Chocolate",
+  "parent": "चॉकलेट",
+  "target": "/products/library/chocolate-dark.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dark Chocolate, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toffee",
+  "level": "parent",
+  "nameHi": "टॉफी",
+  "nameEn": "Toffee & Candy",
+  "target": "/products/library/toffee.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Toffee & Candy, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toffee-hard",
+  "level": "type",
+  "nameHi": "खट्टी मीठी टॉफी",
+  "nameEn": "Hard Candy",
+  "parent": "टॉफी",
+  "target": "/products/library/toffee-hard.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Hard Candy, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toffee-eclair",
+  "level": "type",
+  "nameHi": "कैरेमल टॉफी",
+  "nameEn": "Caramel Toffee",
+  "parent": "टॉफी",
+  "target": "/products/library/toffee-eclair.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Caramel Toffee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toffee-lollipop",
+  "level": "type",
+  "nameHi": "लॉलीपॉप",
+  "nameEn": "Lollipop",
+  "parent": "टॉफी",
+  "target": "/products/library/toffee-lollipop.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Lollipop, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toffee-gum",
+  "level": "type",
+  "nameHi": "च्युइंग गम",
+  "nameEn": "Chewing Gum",
+  "parent": "टॉफी",
+  "target": "/products/library/toffee-gum.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chewing Gum, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "tea",
+  "level": "parent",
+  "nameHi": "चाय",
+  "nameEn": "Tea",
+  "target": "/products/chai.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Tea, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "tea-leaf",
+  "level": "type",
+  "nameHi": "पत्ती चाय",
+  "nameEn": "Leaf Tea",
+  "parent": "चाय",
+  "target": "/products/library/tea-leaf.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Leaf Tea, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "tea-dust",
+  "level": "type",
+  "nameHi": "डस्ट चाय",
+  "nameEn": "Dust Tea",
+  "parent": "चाय",
+  "target": "/products/library/tea-dust.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dust Tea, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "tea-green",
+  "level": "type",
+  "nameHi": "ग्रीन टी",
+  "nameEn": "Green Tea",
+  "parent": "चाय",
+  "target": "/products/library/tea-green.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Green Tea, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "tea-masala",
+  "level": "type",
+  "nameHi": "मसाला चाय",
+  "nameEn": "Masala Tea",
+  "parent": "चाय",
+  "target": "/products/library/tea-masala.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Masala Tea, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "tea-bags",
+  "level": "type",
+  "nameHi": "टी बैग",
+  "nameEn": "Tea Bags",
+  "parent": "चाय",
+  "target": "/products/library/tea-bags.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Tea Bags, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "coffee",
+  "level": "parent",
+  "nameHi": "कॉफी",
+  "nameEn": "Coffee",
+  "target": "/products/library/coffee.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coffee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "coffee-instant",
+  "level": "type",
+  "nameHi": "इंस्टेंट कॉफी",
+  "nameEn": "Instant Coffee",
+  "parent": "कॉफी",
+  "target": "/products/library/coffee-instant.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Instant Coffee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "coffee-filter",
+  "level": "type",
+  "nameHi": "फिल्टर कॉफी",
+  "nameEn": "Filter Coffee",
+  "parent": "कॉफी",
+  "target": "/products/library/coffee-filter.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Filter Coffee, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "health",
+  "level": "parent",
+  "nameHi": "हेल्थ ड्रिंक",
+  "nameEn": "Health Drinks",
+  "target": "/products/library/health.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Health Drinks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "health-chocolate",
+  "level": "type",
+  "nameHi": "चॉकलेट हेल्थ ड्रिंक",
+  "nameEn": "Chocolate Health Drink",
+  "parent": "हेल्थ ड्रिंक",
+  "target": "/products/library/health-chocolate.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Chocolate Health Drink, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "health-malt",
+  "level": "type",
+  "nameHi": "माल्ट हेल्थ ड्रिंक",
+  "nameEn": "Malt Health Drink",
+  "parent": "हेल्थ ड्रिंक",
+  "target": "/products/library/health-malt.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Malt Health Drink, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soda",
+  "level": "parent",
+  "nameHi": "कोल्ड ड्रिंक",
+  "nameEn": "Soft Drinks",
+  "target": "/products/library/soda.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soft Drinks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soda-cola",
+  "level": "type",
+  "nameHi": "कोला",
+  "nameEn": "Cola",
+  "parent": "कोल्ड ड्रिंक",
+  "target": "/products/library/soda-cola.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cola, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soda-lemon",
+  "level": "type",
+  "nameHi": "नींबू वाली ड्रिंक",
+  "nameEn": "Lemon Drink",
+  "parent": "कोल्ड ड्रिंक",
+  "target": "/products/library/soda-lemon.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Lemon Drink, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soda-orange",
+  "level": "type",
+  "nameHi": "संतरे वाली ड्रिंक",
+  "nameEn": "Orange Drink",
+  "parent": "कोल्ड ड्रिंक",
+  "target": "/products/library/soda-orange.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Orange Drink, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soda-plain",
+  "level": "type",
+  "nameHi": "सोडा",
+  "nameEn": "Soda Water",
+  "parent": "कोल्ड ड्रिंक",
+  "target": "/products/library/soda-plain.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soda Water, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "juice",
+  "level": "parent",
+  "nameHi": "जूस",
+  "nameEn": "Juice",
+  "target": "/products/library/juice.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Juice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "juice-mango",
+  "level": "type",
+  "nameHi": "आम का जूस",
+  "nameEn": "Mango Drink",
+  "parent": "जूस",
+  "target": "/products/library/juice-mango.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mango Drink, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "juice-mixed",
+  "level": "type",
+  "nameHi": "मिक्स जूस",
+  "nameEn": "Mixed Fruit Juice",
+  "parent": "जूस",
+  "target": "/products/library/juice-mixed.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mixed Fruit Juice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "juice-litchi",
+  "level": "type",
+  "nameHi": "लीची जूस",
+  "nameEn": "Litchi Juice",
+  "parent": "जूस",
+  "target": "/products/library/juice-litchi.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Litchi Juice, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "water",
+  "level": "parent",
+  "nameHi": "पानी",
+  "nameEn": "Drinking Water",
+  "target": "/products/library/water.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Drinking Water, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "water-bottle",
+  "level": "type",
+  "nameHi": "पानी की बोतल",
+  "nameEn": "Water Bottle",
+  "parent": "पानी",
+  "target": "/products/library/water-bottle.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Water Bottle, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sharbat",
+  "level": "parent",
+  "nameHi": "शरबत",
+  "nameEn": "Sharbat & Squash",
+  "target": "/products/library/sharbat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sharbat & Squash, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sharbat-rose",
+  "level": "type",
+  "nameHi": "गुलाब शरबत",
+  "nameEn": "Rose Sharbat",
+  "parent": "शरबत",
+  "target": "/products/library/sharbat-rose.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rose Sharbat, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "sharbat-khus",
+  "level": "type",
+  "nameHi": "खस शरबत",
+  "nameEn": "Khus Sharbat",
+  "parent": "शरबत",
+  "target": "/products/library/sharbat-khus.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Khus Sharbat, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap",
+  "level": "parent",
+  "nameHi": "साबुन",
+  "nameEn": "Soap",
+  "target": "/products/sabun.png",
+  "status": "ready",
+  "prompt": "Photorealistic product photo of Soap, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap-bathing",
+  "level": "type",
+  "nameHi": "नहाने का साबुन",
+  "nameEn": "Bathing Soap",
+  "parent": "साबुन",
+  "target": "/products/library/soap-bathing.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Bathing Soap, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap-laundry",
+  "level": "type",
+  "nameHi": "कपड़े धोने का साबुन",
+  "nameEn": "Laundry Soap",
+  "parent": "साबुन",
+  "target": "/products/library/soap-laundry.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Laundry Soap, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap-herbal",
+  "level": "type",
+  "nameHi": "हर्बल साबुन",
+  "nameEn": "Herbal Soap",
+  "parent": "साबुन",
+  "target": "/products/library/soap-herbal.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Herbal Soap, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap-glycerin",
+  "level": "type",
+  "nameHi": "ग्लिसरीन साबुन",
+  "nameEn": "Glycerin Soap",
+  "parent": "साबुन",
+  "target": "/products/library/soap-glycerin.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Glycerin Soap, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap-beauty",
+  "level": "type",
+  "nameHi": "ब्यूटी साबुन",
+  "nameEn": "Beauty Soap",
+  "parent": "साबुन",
+  "target": "/products/library/soap-beauty.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Beauty Soap, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "soap-liquid",
+  "level": "type",
+  "nameHi": "हाथ धोने का लिक्विड",
+  "nameEn": "Hand Wash",
+  "parent": "साबुन",
+  "target": "/products/library/soap-liquid.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Hand Wash, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shampoo",
+  "level": "parent",
+  "nameHi": "शैम्पू",
+  "nameEn": "Shampoo",
+  "target": "/products/library/shampoo.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Shampoo, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shampoo-regular",
+  "level": "type",
+  "nameHi": "रोज़ वाला शैम्पू",
+  "nameEn": "Regular Shampoo",
+  "parent": "शैम्पू",
+  "target": "/products/library/shampoo-regular.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Regular Shampoo, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shampoo-dandruff",
+  "level": "type",
+  "nameHi": "रूसी वाला शैम्पू",
+  "nameEn": "Anti-dandruff Shampoo",
+  "parent": "शैम्पू",
+  "target": "/products/library/shampoo-dandruff.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Anti-dandruff Shampoo, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shampoo-herbal",
+  "level": "type",
+  "nameHi": "हर्बल शैम्पू",
+  "nameEn": "Herbal Shampoo",
+  "parent": "शैम्पू",
+  "target": "/products/library/shampoo-herbal.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Herbal Shampoo, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shampoo-conditioner",
+  "level": "type",
+  "nameHi": "कंडीशनर",
+  "nameEn": "Conditioner",
+  "parent": "शैम्पू",
+  "target": "/products/library/shampoo-conditioner.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Conditioner, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hairoil",
+  "level": "parent",
+  "nameHi": "बालों का तेल",
+  "nameEn": "Hair Oil",
+  "target": "/products/library/hairoil.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Hair Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hairoil-coconut",
+  "level": "type",
+  "nameHi": "नारियल हेयर ऑयल",
+  "nameEn": "Coconut Hair Oil",
+  "parent": "बालों का तेल",
+  "target": "/products/library/hairoil-coconut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coconut Hair Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hairoil-almond",
+  "level": "type",
+  "nameHi": "बादाम हेयर ऑयल",
+  "nameEn": "Almond Hair Oil",
+  "parent": "बालों का तेल",
+  "target": "/products/library/hairoil-almond.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Almond Hair Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hairoil-amla",
+  "level": "type",
+  "nameHi": "आंवला हेयर ऑयल",
+  "nameEn": "Amla Hair Oil",
+  "parent": "बालों का तेल",
+  "target": "/products/library/hairoil-amla.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Amla Hair Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hairoil-cooling",
+  "level": "type",
+  "nameHi": "ठंडा तेल",
+  "nameEn": "Cooling Hair Oil",
+  "parent": "बालों का तेल",
+  "target": "/products/library/hairoil-cooling.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cooling Hair Oil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "haircolour",
+  "level": "parent",
+  "nameHi": "बालों का रंग",
+  "nameEn": "Hair Colour",
+  "target": "/products/library/haircolour.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Hair Colour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "haircolour-black",
+  "level": "type",
+  "nameHi": "काला रंग",
+  "nameEn": "Black Hair Colour",
+  "parent": "बालों का रंग",
+  "target": "/products/library/haircolour-black.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Black Hair Colour, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "haircolour-henna",
+  "level": "type",
+  "nameHi": "मेहंदी",
+  "nameEn": "Henna",
+  "parent": "बालों का रंग",
+  "target": "/products/library/haircolour-henna.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Henna, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "detergent",
+  "level": "parent",
+  "nameHi": "डिटर्जेंट",
+  "nameEn": "Detergent",
+  "target": "/products/library/detergent.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Detergent, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "detergent-powder",
+  "level": "type",
+  "nameHi": "कपड़े धोने का पाउडर",
+  "nameEn": "Washing Powder",
+  "parent": "डिटर्जेंट",
+  "target": "/products/library/detergent-powder.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Washing Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "detergent-bar",
+  "level": "type",
+  "nameHi": "डिटर्जेंट टिकिया",
+  "nameEn": "Detergent Bar",
+  "parent": "डिटर्जेंट",
+  "target": "/products/library/detergent-bar.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Detergent Bar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "detergent-liquid",
+  "level": "type",
+  "nameHi": "कपड़े धोने का लिक्विड",
+  "nameEn": "Liquid Detergent",
+  "parent": "डिटर्जेंट",
+  "target": "/products/library/detergent-liquid.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Liquid Detergent, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "detergent-softener",
+  "level": "type",
+  "nameHi": "कपड़ों का कंडीशनर",
+  "nameEn": "Fabric Softener",
+  "parent": "डिटर्जेंट",
+  "target": "/products/library/detergent-softener.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fabric Softener, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "detergent-blue",
+  "level": "type",
+  "nameHi": "नील",
+  "nameEn": "Fabric Blue",
+  "parent": "डिटर्जेंट",
+  "target": "/products/library/detergent-blue.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fabric Blue, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dish",
+  "level": "parent",
+  "nameHi": "बर्तन धोने का सामान",
+  "nameEn": "Dishwash",
+  "target": "/products/library/dish.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dishwash, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dish-bar",
+  "level": "type",
+  "nameHi": "बर्तन की टिकिया",
+  "nameEn": "Dishwash Bar",
+  "parent": "बर्तन धोने का सामान",
+  "target": "/products/library/dish-bar.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dishwash Bar, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dish-liquid",
+  "level": "type",
+  "nameHi": "बर्तन का लिक्विड",
+  "nameEn": "Dishwash Liquid",
+  "parent": "बर्तन धोने का सामान",
+  "target": "/products/library/dish-liquid.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dishwash Liquid, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dish-powder",
+  "level": "type",
+  "nameHi": "बर्तन का पाउडर",
+  "nameEn": "Dishwash Powder",
+  "parent": "बर्तन धोने का सामान",
+  "target": "/products/library/dish-powder.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dishwash Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "dish-scrub",
+  "level": "type",
+  "nameHi": "जूना",
+  "nameEn": "Scrubber",
+  "parent": "बर्तन धोने का सामान",
+  "target": "/products/library/dish-scrub.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Scrubber, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "floor",
+  "level": "parent",
+  "nameHi": "फर्श और टॉयलेट की सफाई",
+  "nameEn": "Floor & Toilet Cleaners",
+  "target": "/products/library/floor.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Floor & Toilet Cleaners, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "floor-phenyl",
+  "level": "type",
+  "nameHi": "फिनाइल",
+  "nameEn": "Phenyl",
+  "parent": "फर्श और टॉयलेट की सफाई",
+  "target": "/products/library/floor-phenyl.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Phenyl, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "floor-floor",
+  "level": "type",
+  "nameHi": "फर्श क्लीनर",
+  "nameEn": "Floor Cleaner",
+  "parent": "फर्श और टॉयलेट की सफाई",
+  "target": "/products/library/floor-floor.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Floor Cleaner, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "floor-toilet",
+  "level": "type",
+  "nameHi": "टॉयलेट क्लीनर",
+  "nameEn": "Toilet Cleaner",
+  "parent": "फर्श और टॉयलेट की सफाई",
+  "target": "/products/library/floor-toilet.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Toilet Cleaner, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "floor-glass",
+  "level": "type",
+  "nameHi": "कांच क्लीनर",
+  "nameEn": "Glass Cleaner",
+  "parent": "फर्श और टॉयलेट की सफाई",
+  "target": "/products/library/floor-glass.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Glass Cleaner, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "floor-bleach",
+  "level": "type",
+  "nameHi": "ब्लीचिंग पाउडर",
+  "nameEn": "Bleaching Powder",
+  "parent": "फर्श और टॉयलेट की सफाई",
+  "target": "/products/library/floor-bleach.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Bleaching Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "broom",
+  "level": "parent",
+  "nameHi": "झाड़ू और पोछा",
+  "nameEn": "Brooms & Mops",
+  "target": "/products/library/broom.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Brooms & Mops, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "broom-soft",
+  "level": "type",
+  "nameHi": "फूल झाड़ू",
+  "nameEn": "Soft Broom",
+  "parent": "झाड़ू और पोछा",
+  "target": "/products/library/broom-soft.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soft Broom, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "broom-hard",
+  "level": "type",
+  "nameHi": "सींक झाड़ू",
+  "nameEn": "Hard Broom",
+  "parent": "झाड़ू और पोछा",
+  "target": "/products/library/broom-hard.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Hard Broom, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "broom-mop",
+  "level": "type",
+  "nameHi": "पोछा",
+  "nameEn": "Mop",
+  "parent": "झाड़ू और पोछा",
+  "target": "/products/library/broom-mop.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mop, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "insect",
+  "level": "parent",
+  "nameHi": "मच्छर और कीड़े की दवा",
+  "nameEn": "Insect Repellents",
+  "target": "/products/library/insect.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Insect Repellents, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "insect-coil",
+  "level": "type",
+  "nameHi": "मच्छर अगरबत्ती",
+  "nameEn": "Mosquito Coil",
+  "parent": "मच्छर और कीड़े की दवा",
+  "target": "/products/library/insect-coil.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mosquito Coil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "insect-liquid",
+  "level": "type",
+  "nameHi": "मच्छर लिक्विड",
+  "nameEn": "Mosquito Liquid",
+  "parent": "मच्छर और कीड़े की दवा",
+  "target": "/products/library/insect-liquid.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Mosquito Liquid, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "insect-spray",
+  "level": "type",
+  "nameHi": "कीड़े मारने का स्प्रे",
+  "nameEn": "Insect Spray",
+  "parent": "मच्छर और कीड़े की दवा",
+  "target": "/products/library/insect-spray.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Insect Spray, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "insect-rat",
+  "level": "type",
+  "nameHi": "चूहे की दवा",
+  "nameEn": "Rat Killer",
+  "parent": "मच्छर और कीड़े की दवा",
+  "target": "/products/library/insect-rat.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Rat Killer, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothpaste",
+  "level": "parent",
+  "nameHi": "टूथपेस्ट",
+  "nameEn": "Toothpaste",
+  "target": "/products/library/toothpaste.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Toothpaste, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothpaste-white",
+  "level": "type",
+  "nameHi": "सफेद टूथपेस्ट",
+  "nameEn": "White Toothpaste",
+  "parent": "टूथपेस्ट",
+  "target": "/products/library/toothpaste-white.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of White Toothpaste, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothpaste-gel",
+  "level": "type",
+  "nameHi": "जेल टूथपेस्ट",
+  "nameEn": "Gel Toothpaste",
+  "parent": "टूथपेस्ट",
+  "target": "/products/library/toothpaste-gel.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Gel Toothpaste, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothpaste-herbal",
+  "level": "type",
+  "nameHi": "हर्बल टूथपेस्ट",
+  "nameEn": "Herbal Toothpaste",
+  "parent": "टूथपेस्ट",
+  "target": "/products/library/toothpaste-herbal.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Herbal Toothpaste, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothpaste-powder",
+  "level": "type",
+  "nameHi": "दंत मंजन",
+  "nameEn": "Tooth Powder",
+  "parent": "टूथपेस्ट",
+  "target": "/products/library/toothpaste-powder.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Tooth Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothbrush",
+  "level": "parent",
+  "nameHi": "टूथब्रश",
+  "nameEn": "Toothbrush",
+  "target": "/products/library/toothbrush.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Toothbrush, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothbrush-soft",
+  "level": "type",
+  "nameHi": "सॉफ्ट ब्रश",
+  "nameEn": "Soft Toothbrush",
+  "parent": "टूथब्रश",
+  "target": "/products/library/toothbrush-soft.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Soft Toothbrush, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothbrush-medium",
+  "level": "type",
+  "nameHi": "मीडियम ब्रश",
+  "nameEn": "Medium Toothbrush",
+  "parent": "टूथब्रश",
+  "target": "/products/library/toothbrush-medium.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Medium Toothbrush, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "toothbrush-kids",
+  "level": "type",
+  "nameHi": "बच्चों का ब्रश",
+  "nameEn": "Kids Toothbrush",
+  "parent": "टूथब्रश",
+  "target": "/products/library/toothbrush-kids.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Kids Toothbrush, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "skin",
+  "level": "parent",
+  "nameHi": "क्रीम और पाउडर",
+  "nameEn": "Skin Care",
+  "target": "/products/library/skin.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Skin Care, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "skin-cream",
+  "level": "type",
+  "nameHi": "फेस क्रीम",
+  "nameEn": "Face Cream",
+  "parent": "क्रीम और पाउडर",
+  "target": "/products/library/skin-cream.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Face Cream, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "skin-lotion",
+  "level": "type",
+  "nameHi": "बॉडी लोशन",
+  "nameEn": "Body Lotion",
+  "parent": "क्रीम और पाउडर",
+  "target": "/products/library/skin-lotion.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Body Lotion, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "skin-talc",
+  "level": "type",
+  "nameHi": "टेलकम पाउडर",
+  "nameEn": "Talcum Powder",
+  "parent": "क्रीम और पाउडर",
+  "target": "/products/library/skin-talc.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Talcum Powder, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "skin-facewash",
+  "level": "type",
+  "nameHi": "फेस वॉश",
+  "nameEn": "Face Wash",
+  "parent": "क्रीम और पाउडर",
+  "target": "/products/library/skin-facewash.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Face Wash, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "skin-jelly",
+  "level": "type",
+  "nameHi": "पेट्रोलियम जेली",
+  "nameEn": "Petroleum Jelly",
+  "parent": "क्रीम और पाउडर",
+  "target": "/products/library/skin-jelly.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Petroleum Jelly, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shave",
+  "level": "parent",
+  "nameHi": "शेविंग का सामान",
+  "nameEn": "Shaving",
+  "target": "/products/library/shave.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Shaving, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shave-razor",
+  "level": "type",
+  "nameHi": "रेज़र",
+  "nameEn": "Razor",
+  "parent": "शेविंग का सामान",
+  "target": "/products/library/shave-razor.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Razor, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shave-blade",
+  "level": "type",
+  "nameHi": "ब्लेड",
+  "nameEn": "Blades",
+  "parent": "शेविंग का सामान",
+  "target": "/products/library/shave-blade.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Blades, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "shave-cream",
+  "level": "type",
+  "nameHi": "शेविंग क्रीम",
+  "nameEn": "Shaving Cream",
+  "parent": "शेविंग का सामान",
+  "target": "/products/library/shave-cream.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Shaving Cream, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hygiene",
+  "level": "parent",
+  "nameHi": "सैनिटरी और डायपर",
+  "nameEn": "Pads & Diapers",
+  "target": "/products/library/hygiene.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pads & Diapers, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hygiene-pads",
+  "level": "type",
+  "nameHi": "सैनिटरी पैड",
+  "nameEn": "Sanitary Pads",
+  "parent": "सैनिटरी और डायपर",
+  "target": "/products/library/hygiene-pads.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sanitary Pads, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hygiene-diaper",
+  "level": "type",
+  "nameHi": "डायपर",
+  "nameEn": "Baby Diapers",
+  "parent": "सैनिटरी और डायपर",
+  "target": "/products/library/hygiene-diaper.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Baby Diapers, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "hygiene-cotton",
+  "level": "type",
+  "nameHi": "रुई",
+  "nameEn": "Cotton Wool",
+  "parent": "सैनिटरी और डायपर",
+  "target": "/products/library/hygiene-cotton.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cotton Wool, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "notebook",
+  "level": "parent",
+  "nameHi": "कॉपी",
+  "nameEn": "Notebooks",
+  "target": "/products/library/notebook.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Notebooks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "notebook-single",
+  "level": "type",
+  "nameHi": "सिंगल लाइन कॉपी",
+  "nameEn": "Single Line Notebook",
+  "parent": "कॉपी",
+  "target": "/products/library/notebook-single.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Single Line Notebook, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "notebook-four",
+  "level": "type",
+  "nameHi": "चार लाइन कॉपी",
+  "nameEn": "Four Line Notebook",
+  "parent": "कॉपी",
+  "target": "/products/library/notebook-four.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Four Line Notebook, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "notebook-square",
+  "level": "type",
+  "nameHi": "चौखाने वाली कॉपी",
+  "nameEn": "Square Line Notebook",
+  "parent": "कॉपी",
+  "target": "/products/library/notebook-square.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Square Line Notebook, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "notebook-register",
+  "level": "type",
+  "nameHi": "रजिस्टर",
+  "nameEn": "Register",
+  "parent": "कॉपी",
+  "target": "/products/library/notebook-register.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Register, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pen",
+  "level": "parent",
+  "nameHi": "पेन और पेंसिल",
+  "nameEn": "Pens & Pencils",
+  "target": "/products/library/pen.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pens & Pencils, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pen-ball",
+  "level": "type",
+  "nameHi": "बॉल पेन",
+  "nameEn": "Ball Pen",
+  "parent": "पेन और पेंसिल",
+  "target": "/products/library/pen-ball.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Ball Pen, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pen-gel",
+  "level": "type",
+  "nameHi": "जेल पेन",
+  "nameEn": "Gel Pen",
+  "parent": "पेन और पेंसिल",
+  "target": "/products/library/pen-gel.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Gel Pen, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pen-pencil",
+  "level": "type",
+  "nameHi": "पेंसिल",
+  "nameEn": "Pencil",
+  "parent": "पेन और पेंसिल",
+  "target": "/products/library/pen-pencil.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pencil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pen-colour",
+  "level": "type",
+  "nameHi": "रंग वाली पेंसिल",
+  "nameEn": "Colour Pencils",
+  "parent": "पेन और पेंसिल",
+  "target": "/products/library/pen-colour.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Colour Pencils, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "geometry",
+  "level": "parent",
+  "nameHi": "रबर, स्केल, गोंद",
+  "nameEn": "Erasers, Rulers & Glue",
+  "target": "/products/library/geometry.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Erasers, Rulers & Glue, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "geometry-eraser",
+  "level": "type",
+  "nameHi": "रबर",
+  "nameEn": "Eraser",
+  "parent": "रबर, स्केल, गोंद",
+  "target": "/products/library/geometry-eraser.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Eraser, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "geometry-sharpener",
+  "level": "type",
+  "nameHi": "शार्पनर",
+  "nameEn": "Sharpener",
+  "parent": "रबर, स्केल, गोंद",
+  "target": "/products/library/geometry-sharpener.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sharpener, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "geometry-ruler",
+  "level": "type",
+  "nameHi": "स्केल",
+  "nameEn": "Ruler",
+  "parent": "रबर, स्केल, गोंद",
+  "target": "/products/library/geometry-ruler.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Ruler, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "geometry-glue",
+  "level": "type",
+  "nameHi": "गोंद",
+  "nameEn": "Glue",
+  "parent": "रबर, स्केल, गोंद",
+  "target": "/products/library/geometry-glue.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Glue, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "geometry-tape",
+  "level": "type",
+  "nameHi": "टेप",
+  "nameEn": "Tape",
+  "parent": "रबर, स्केल, गोंद",
+  "target": "/products/library/geometry-tape.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Tape, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "incense",
+  "level": "parent",
+  "nameHi": "अगरबत्ती और धूप",
+  "nameEn": "Incense",
+  "target": "/products/library/incense.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Incense, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "incense-agarbatti",
+  "level": "type",
+  "nameHi": "अगरबत्ती",
+  "nameEn": "Incense Sticks",
+  "parent": "अगरबत्ती और धूप",
+  "target": "/products/library/incense-agarbatti.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Incense Sticks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "incense-dhoop",
+  "level": "type",
+  "nameHi": "धूप बत्ती",
+  "nameEn": "Dhoop",
+  "parent": "अगरबत्ती और धूप",
+  "target": "/products/library/incense-dhoop.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Dhoop, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "incense-camphor",
+  "level": "type",
+  "nameHi": "कपूर",
+  "nameEn": "Camphor",
+  "parent": "अगरबत्ती और धूप",
+  "target": "/products/library/incense-camphor.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Camphor, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "diya",
+  "level": "parent",
+  "nameHi": "दीया और बाती",
+  "nameEn": "Lamps & Wicks",
+  "target": "/products/library/diya.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Lamps & Wicks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "diya-wick",
+  "level": "type",
+  "nameHi": "रुई की बाती",
+  "nameEn": "Cotton Wicks",
+  "parent": "दीया और बाती",
+  "target": "/products/library/diya-wick.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Cotton Wicks, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "diya-lamp",
+  "level": "type",
+  "nameHi": "मिट्टी का दीया",
+  "nameEn": "Clay Lamp",
+  "parent": "दीया और बाती",
+  "target": "/products/library/diya-lamp.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Clay Lamp, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "diya-candle",
+  "level": "type",
+  "nameHi": "मोमबत्ती",
+  "nameEn": "Candles",
+  "parent": "दीया और बाती",
+  "target": "/products/library/diya-candle.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Candles, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pooja",
+  "level": "parent",
+  "nameHi": "पूजा का सामान",
+  "nameEn": "Pooja Items",
+  "target": "/products/library/pooja.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Pooja Items, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pooja-kumkum",
+  "level": "type",
+  "nameHi": "रोली कुमकुम",
+  "nameEn": "Kumkum",
+  "parent": "पूजा का सामान",
+  "target": "/products/library/pooja-kumkum.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Kumkum, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pooja-chandan",
+  "level": "type",
+  "nameHi": "चंदन",
+  "nameEn": "Sandalwood Paste",
+  "parent": "पूजा का सामान",
+  "target": "/products/library/pooja-chandan.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sandalwood Paste, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pooja-mauli",
+  "level": "type",
+  "nameHi": "मौली",
+  "nameEn": "Sacred Thread",
+  "parent": "पूजा का सामान",
+  "target": "/products/library/pooja-mauli.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Sacred Thread, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "pooja-coconut",
+  "level": "type",
+  "nameHi": "पूजा का नारियल",
+  "nameEn": "Coconut",
+  "parent": "पूजा का सामान",
+  "target": "/products/library/pooja-coconut.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Coconut, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "match",
+  "level": "parent",
+  "nameHi": "माचिस",
+  "nameEn": "Matches",
+  "target": "/products/library/match.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Matches, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "match-box",
+  "level": "type",
+  "nameHi": "माचिस की डिब्बी",
+  "nameEn": "Match Box",
+  "parent": "माचिस",
+  "target": "/products/library/match-box.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Match Box, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "match-lighter",
+  "level": "type",
+  "nameHi": "लाइटर",
+  "nameEn": "Lighter",
+  "parent": "माचिस",
+  "target": "/products/library/match-lighter.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Lighter, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "battery",
+  "level": "parent",
+  "nameHi": "बैटरी और बल्ब",
+  "nameEn": "Batteries & Bulbs",
+  "target": "/products/library/battery.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Batteries & Bulbs, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "battery-aa",
+  "level": "type",
+  "nameHi": "पेंसिल सेल",
+  "nameEn": "AA Battery",
+  "parent": "बैटरी और बल्ब",
+  "target": "/products/library/battery-aa.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of AA Battery, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "battery-aaa",
+  "level": "type",
+  "nameHi": "पतला सेल",
+  "nameEn": "AAA Battery",
+  "parent": "बैटरी और बल्ब",
+  "target": "/products/library/battery-aaa.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of AAA Battery, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "battery-bulb",
+  "level": "type",
+  "nameHi": "एलईडी बल्ब",
+  "nameEn": "LED Bulb",
+  "parent": "बैटरी और बल्ब",
+  "target": "/products/library/battery-bulb.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of LED Bulb, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "disposable",
+  "level": "parent",
+  "nameHi": "डिस्पोज़ल और थैली",
+  "nameEn": "Disposables & Bags",
+  "target": "/products/library/disposable.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Disposables & Bags, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "disposable-cup",
+  "level": "type",
+  "nameHi": "कागज़ के कप",
+  "nameEn": "Paper Cups",
+  "parent": "डिस्पोज़ल और थैली",
+  "target": "/products/library/disposable-cup.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Paper Cups, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "disposable-plate",
+  "level": "type",
+  "nameHi": "कागज़ की प्लेट",
+  "nameEn": "Paper Plates",
+  "parent": "डिस्पोज़ल और थैली",
+  "target": "/products/library/disposable-plate.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Paper Plates, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "disposable-foil",
+  "level": "type",
+  "nameHi": "एल्युमिनियम फॉयल",
+  "nameEn": "Aluminium Foil",
+  "parent": "डिस्पोज़ल और थैली",
+  "target": "/products/library/disposable-foil.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Aluminium Foil, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "disposable-bag",
+  "level": "type",
+  "nameHi": "कूड़े की थैली",
+  "nameEn": "Garbage Bags",
+  "parent": "डिस्पोज़ल और थैली",
+  "target": "/products/library/disposable-bag.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Garbage Bags, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "disposable-tissue",
+  "level": "type",
+  "nameHi": "टिशू पेपर",
+  "nameEn": "Tissue Paper",
+  "parent": "डिस्पोज़ल और थैली",
+  "target": "/products/library/disposable-tissue.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Tissue Paper, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh",
+  "level": "parent",
+  "nameHi": "फल और सब्जी",
+  "nameEn": "Fruits & Vegetables",
+  "target": "/products/library/fresh.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Fruits & Vegetables, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh-potato",
+  "level": "type",
+  "nameHi": "आलू",
+  "nameEn": "Potato",
+  "parent": "फल और सब्जी",
+  "target": "/products/library/fresh-potato.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Potato, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh-onion",
+  "level": "type",
+  "nameHi": "प्याज",
+  "nameEn": "Onion",
+  "parent": "फल और सब्जी",
+  "target": "/products/library/fresh-onion.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Onion, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh-tomato",
+  "level": "type",
+  "nameHi": "टमाटर",
+  "nameEn": "Tomato",
+  "parent": "फल और सब्जी",
+  "target": "/products/library/fresh-tomato.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Tomato, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh-garlic",
+  "level": "type",
+  "nameHi": "लहसुन",
+  "nameEn": "Garlic",
+  "parent": "फल और सब्जी",
+  "target": "/products/library/fresh-garlic.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Garlic, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh-ginger",
+  "level": "type",
+  "nameHi": "अदरक",
+  "nameEn": "Ginger",
+  "parent": "फल और सब्जी",
+  "target": "/products/library/fresh-ginger.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Ginger, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ },
+ {
+  "code": "fresh-lemon",
+  "level": "type",
+  "nameHi": "नींबू",
+  "nameEn": "Lemon",
+  "parent": "फल और सब्जी",
+  "target": "/products/library/fresh-lemon.webp",
+  "status": "pending",
+  "prompt": "Photorealistic product photo of Lemon, as sold in an Indian grocery shop. Square, 800 x 800, centred, whole subject visible, soft shadow, plain white or light neutral background. If packed: plain packaging without any brand name, logo or text. No watermark, no people, no price."
+ }
+]

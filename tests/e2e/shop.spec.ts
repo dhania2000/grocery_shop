@@ -35,6 +35,7 @@ test('a day in the shop: set up, add an item, bill, lose the internet, bill agai
 
   // A new item
   await tap(page, 'नया सामान जोड़ें')
+  await tap(page, 'एक ही पन्ने पर सब भरें')
   await page.getByLabel('सामान का नाम', { exact: true }).fill('देसी घी')
   await page.getByLabel(/बेचने का भाव/).fill('600')
   await page.getByLabel(/खरीद भाव/).fill('500')

@@ -109,9 +109,29 @@ erDiagram
   wallet_accounts ||--o{ wallet_transactions : wallet_account_id
 ```
 
+## Product library
+
+`products` is the sellable variant: it alone has a price, stock, batches, bills and history. The library around it only groups and describes.
+
+| Asked for | Kept in |
+|---|---|
+| ProductCategory | `product_categories` |
+| MasterParentProduct, MasterProductType | `catalog_groups` with `shop_id` NULL, `level` parent / type |
+| ShopParentProduct, ShopProductType | `catalog_groups` with `shop_id`; `master_id` set = this shop's own wording of a shared row |
+| MasterProductVariant | `catalog_variants` (no price, no stock) |
+| ShopProductVariant | `products` with `group_id`, `master_variant_id`, `net_qty`, `net_unit`, `attributes` |
+| ProductAttribute, ProductAttributeValue | `products.attributes`, `catalog_variants.attributes` (JSON text) |
+| ProductImage, ProductAlias | `product_images`, `product_aliases`; groups keep theirs in the row |
+| ProductUnitConversion | `unit_conversions`, `products.net_qty` |
+| InventoryStock, StockMovement | `inventory_balances`, `inventory_movements` (repacking = `transfer`, `ref_type` `repack`) |
+| ProductPriceHistory, ProductSupplier | `price_history`, `products.default_supplier_id` with `purchase_invoices` |
+| Promotion requests | `catalog_reviews` |
+
+`003_product_library.sql` only adds. The app runs it by itself on the first start after the update, then fills the shared list. If that fails, billing goes on and it is tried again after a minute.
+
 ## Tables
 
-93 tables.
+96 tables.
 
 ### accounting_periods
 **id** `bigint unsigned`, shop_id `bigint unsigned` → shops, period_start `date`, period_end `date`, status `enum('open','closed','locked')`, closed_by `bigint unsigned`?, closed_at `datetime`?
@@ -151,6 +171,15 @@ erDiagram
 
 ### cash_sessions
 **id** `bigint unsigned`, uuid `char(36)`, cash_register_id `bigint unsigned` → cash_registers, business_date `date`, opening_paise `bigint`, expected_close_paise `bigint`?, counted_close_paise `bigint`?, difference_paise `bigint`?, difference_reason `varchar(255)`?, denomination_json `json`?, status `enum('open','closed','approved')`, opened_by `bigint unsigned`?, closed_by `bigint unsigned`?, approved_by `bigint unsigned`?, opened_at `datetime`, closed_at `datetime`?
+
+### catalog_groups
+**id**, uuid, shop_id? (NULL = shared), master_id? → catalog_groups, parent_id? → catalog_groups, level `enum('parent','type')`, category, name_hi, name_en?, name_roman?, aliases?, description?, image?, sell_mode, sort_order, is_active, seed_rev?, created_by?, created_at
+
+### catalog_reviews
+Requests to put a shop's own parent, type or item in the shared list: who asked, status `pending / approved / rejected`, who decided, note.
+
+### catalog_variants
+Sizes and kinds offered in the shared list: group → catalog_groups, sell mode, net quantity and unit, brand?, attributes?, image?. Never a price or stock.
 
 ### commission_rates
 **id** `bigint unsigned`, shop_id `bigint unsigned`, provider_id `bigint unsigned` → banking_providers, txn_type `varchar(30)`, min_paise `bigint`, max_paise `bigint`?, fixed_paise `bigint`, rate_bp `int`, cap_paise `bigint`?, valid_from `date`, valid_to `date`?, created_at `datetime`

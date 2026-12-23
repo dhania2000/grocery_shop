@@ -1,9 +1,12 @@
 import { z } from 'zod'
 import { unitsPer } from '@/lib/core'
+import { ATTRS } from '@/lib/library'
 import { UserError } from '../errors'
 import {
   audit, byUuid, can, childId, command, consumeBatches, cr, dr, exec, insert, modeOf, moveMoney, moveStock, moveSupplier, nextNo, one, own, post, rows, type Ctx, type Line, type Row,
 } from '../engine'
+import { libraryReady, needLibrary } from '../library'
+import { groupOf } from './library'
 import { date, id, mobile, money, moveTenders, optDate, optText, paise, positive, qty, sum, tender, text, uuid } from './shared'
 
 const MODE = { weight: ['loose_weight', 'g', 'kg'], volume: ['loose_volume', 'ml', 'l'], packed: ['packed', 'pc', 'pc'] } as const
@@ -18,7 +21,8 @@ const product = z.object({
   unit: optText(20),
   brand: optText(100),
   description: optText(500),
-  pricePaise: positive,
+  /** 0 = not known yet: it is kept, but cannot be sold. */
+  pricePaise: paise,
   costPaise: paise.optional(),
   mrpPaise: paise.nullish(),
   wholesalePaise: paise.nullish(),
@@ -35,12 +39,35 @@ const product = z.object({
   packLabel: optText(40),
   packQty: z.number().positive().max(1e9).nullish(),
   supplierUuid: uuid.nullish(),
+  // Place in the library. Left out = stays as it is, so an older phone or a CSV file never undoes it.
+  groupUuid: uuid.nullish(),
+  masterUuid: uuid.nullish(),
+  netQty: z.number().positive().max(1e9).nullish(),
+  netUnit: z.enum(['g', 'ml', 'pc']).nullish(),
+  attrs: z.partialRecord(z.enum(ATTRS.map(([k]) => k)), text(60)).nullish(),
 })
 type ProductInput = z.output<typeof product>
 
 export async function categoryId(ctx: Ctx, name: string, parent: number | null = null) {
   const found = await one(ctx, 'SELECT id FROM product_categories WHERE shop_id=? AND name_hi=? AND parent_id <=> ? AND deleted_at IS NULL', [ctx.me.shopId, name, parent])
   return found?.id ?? (await insert(ctx, 'product_categories', { shop_id: ctx.me.shopId, name_hi: name, parent_id: parent, sort_order: 100 }))
+}
+
+async function placeOf(ctx: Ctx, i: ProductInput) {
+  const set: Record<string, unknown> = {}
+  if (!(await libraryReady())) {
+    if (i.groupUuid) await needLibrary()
+    return set
+  }
+  if (i.groupUuid !== undefined) {
+    const g = i.groupUuid ? await groupOf(ctx, i.groupUuid) : null
+    const v = g && i.masterUuid ? await one(ctx, 'SELECT id FROM catalog_variants WHERE uuid=? AND group_id=?', [i.masterUuid, g.id]) : null
+    if (i.masterUuid && !v) throw new UserError('यह सामान मास्टर सूची में नहीं मिला')
+    Object.assign(set, { group_id: g?.id ?? null }, i.masterUuid !== undefined || !g ? { master_variant_id: v?.id ?? null } : {})
+  }
+  if (i.netQty !== undefined) Object.assign(set, { net_qty: i.mode === 'packed' ? i.netQty : null, net_unit: i.mode === 'packed' && i.netQty ? i.netUnit ?? 'g' : null })
+  if (i.attrs !== undefined) set.attributes = i.attrs && Object.values(i.attrs).some(Boolean) ? JSON.stringify(Object.fromEntries(Object.entries(i.attrs).filter(([, v]) => v))) : null
+  return set
 }
 
 async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
@@ -55,7 +82,7 @@ async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
     category_id: cat, subcategory_id: i.subcategory ? await categoryId(ctx, i.subcategory, cat) : null, name_hi: i.nameHi, name_en: i.nameEn, brand: i.brand, description: i.description,
     sale_unit_id: unitRow!.id, base_unit_code: base, sell_mode: sellMode, selling_price_paise: i.pricePaise, mrp_paise: i.mrpPaise ?? null, wholesale_price_paise: i.wholesalePaise ?? null,
     min_stock: i.minStock, reorder_qty: i.reorderQty, tax_config_id: i.taxConfigId ?? null, hsn_code: i.hsn, track_expiry: i.trackExpiry, track_batch: i.trackExpiry, is_favorite: i.favorite, is_active: i.active,
-    pack_label: i.packLabel, pack_base_qty: i.packQty ?? null,
+    pack_label: i.packLabel, pack_base_qty: i.packQty ?? null, ...(await placeOf(ctx, i)),
     ...(i.supplierUuid ? { default_supplier_id: (await byUuid(ctx, 'suppliers', i.supplierUuid, 'सप्लायर')).id } : {}),
     // Someone who may not see the purchase price also cannot overwrite it on an existing product.
     ...(i.costPaise !== undefined && (seesCost || !old) ? { purchase_price_paise: i.costPaise } : {}),
@@ -75,8 +102,8 @@ async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
         await insert(ctx, 'price_history', { product_id: productId, field, old_price_paise: before, new_price_paise: after, changed_by: ctx.me.id, changed_at: new Date() })
     await audit(ctx, 'product_update', 'product', productId, { old: { name: old.name_hi, price: old.selling_price_paise }, new: { name: i.nameHi, price: i.pricePaise } })
   } else {
-    const dup = await one(ctx, 'SELECT 1 FROM products WHERE shop_id=? AND name_hi=? AND deleted_at IS NULL', [ctx.me.shopId, i.nameHi])
-    if (dup) throw new UserError(`"${i.nameHi}" पहले से है`)
+    const dup = await one(ctx, 'SELECT is_active FROM products WHERE shop_id=? AND name_hi=? AND deleted_at IS NULL', [ctx.me.shopId, i.nameHi])
+    if (dup) throw new UserError(`"${i.nameHi}" पहले से है${dup.is_active ? '' : ' (बंद सामान में, वहाँ से चालू करें)'}`)
     productId = await insert(ctx, 'products', { ...data, uuid: newUuid, shop_id: ctx.me.shopId, opening_stock: i.openingStock, created_by: ctx.me.id, created_at: ctx.at })
     await insert(ctx, 'inventory_balances', { product_id: productId, shop_id: ctx.me.shopId })
     if (i.openingStock > 0) {
@@ -131,7 +158,7 @@ export const stockCommands = {
   /** All rows or none. The preview the user saw is checked again here. */
   'product.import': command({
     perm: ['product.manage'],
-    schema: z.object({ rows: z.array(product).min(1).max(2000) }),
+    schema: z.object({ rows: z.array(product.refine((r) => r.pricePaise > 0, 'बेचने का भाव डालें')).min(1).max(2000) }),
     async run(ctx, i) {
       let added = 0
       let updated = 0
@@ -160,7 +187,7 @@ export const stockCommands = {
         if (cat) set.category_id = cat
         if (i.active !== undefined) set.is_active = i.active
         if (i.favorite !== undefined) set.is_favorite = i.favorite
-        if (i.percent) {
+        if (i.percent && p.selling_price_paise > 0) {
           // Whole rupees are what people actually pay; small prices keep 50 paise steps.
           const step = p.selling_price_paise >= 1000 ? 100 : 50
           const next = Math.max(step, Math.round((p.selling_price_paise * (100 + i.percent)) / 100 / step) * step)

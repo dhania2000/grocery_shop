@@ -38,5 +38,5 @@ export function search<T>(list: T[], query: string, fields: (x: T) => (string | 
   if (!query.trim()) return list
   return list.map((x) => ({ x, s: scoreOf(query, fields(x)) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.x)
 }
-export const productFields = (p: { nameHi: string; nameEn: string; aliases: string[]; brand?: string }) => [p.nameHi, p.nameEn, p.brand, ...p.aliases]
+export const productFields = (p: { nameHi: string; nameEn: string; aliases: string[]; brand?: string; family?: string[] }) => [p.nameHi, p.nameEn, p.brand, ...p.aliases, ...(p.family ?? [])]
 export const customerFields = (c: { name: string; nickname?: string; mobile?: string; village?: string }) => [c.name, c.nickname, c.mobile, c.village]

@@ -1,5 +1,6 @@
 import { productFields, customerFields, scoreOf, soundKey } from './search'
 import type { Customer, Product } from './db'
+import { groupFields, type Group } from './library'
 
 const ONES = 'शून्य एक दो तीन चार पांच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उनासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे'.split(' ')
 const WORDS = new Map<string, number>(ONES.map((w, i) => [w.normalize('NFC'), i]))
@@ -50,10 +51,12 @@ export const qtyIn = (t: Tok[]) => {
   return k !== undefined || g !== undefined ? Math.round((k ?? 0) * 1000 + (g ?? 0)) : undefined
 }
 
+/** Words that are part of the sentence and never tell one item from another. */
+const FILLER = new Set(['का', 'की', 'के', 'को', 'में', 'और', 'वाला', 'वाली', 'वाले', 'पैकेट', 'पैकिट', 'ka', 'ki', 'ke', 'wala', 'packet'])
 /** Best matches for the words spoken; several equal ones mean the user has to choose. */
 export function findIn<T>(list: T[], text: string, fields: (x: T) => (string | undefined | null)[]): T[] {
   const words = tokens(text).flatMap((t) => (t.word ? [t.word] : []))
-  const phrases = words.flatMap((w, i) => [w, ...(words[i + 1] ? [`${w} ${words[i + 1]}`] : [])]).filter((w) => soundKey(w).length >= 2)
+  const phrases = words.flatMap((w, i) => [w, ...(words[i + 1] ? [`${w} ${words[i + 1]}`] : [])]).filter((w) => soundKey(w).length >= 2 && !w.split(' ').every((x) => FILLER.has(x)))
   const scored = list.map((x) => {
     const names = fields(x)
     const s = Math.max(0, ...phrases.map((p) => Math.max(...names.map((n) => {
@@ -70,6 +73,22 @@ export function findIn<T>(list: T[], text: string, fields: (x: T) => (string | u
   return scored.filter((r) => r.s === top).map((r) => r.x)
 }
 
+/** "एक किलो वाला" → 1000: the size spoken, in grams or ml. */
+export const spokenSize = (text: string) => qtyIn(tokens(text))
+/** "एक किलो वाला चीनी का पैकेट" means the packet that holds a kilo, not a kilo of loose sugar. */
+const PACKET = /पैकेट|पैकिट|वाला|वाली|वाले|पाउच|बोतल|packet|wala/i
+/** How much of this very item was asked for: loose goods by weight, packets by count. */
+export function spokenQty(text: string, p: Product) {
+  const t = tokens(text)
+  const size = qtyIn(t)
+  if (p.mode !== 'packed') { const n = t.find((x) => x.num !== undefined)?.num; return size ?? (n ? Math.round(n * 1000) : undefined) }
+  const count = before(t, PIECE)
+  if (count !== undefined) return Math.max(1, Math.round(count))
+  if (size !== undefined && p.netQty) return PACKET.test(text) || size % p.netQty ? undefined : size / p.netQty
+  const n = t.find((x) => x.num !== undefined)?.num
+  return n ? Math.max(1, Math.round(n)) : undefined
+}
+
 export type VoiceIntent =
   | { kind: 'add'; matches: Product[]; amountPaise?: number; qtyBase?: number; spoken: string }
   | { kind: 'total' } | { kind: 'unknown'; spoken: string }
@@ -77,14 +96,16 @@ export type VoiceIntent =
 export function parseVoice(text: string, products: Product[]): VoiceIntent {
   if (/कुल|टोटल|total/i.test(text)) return { kind: 'total' }
   const t = tokens(text)
-  const matches = findIn(products, text, productFields)
+  let matches = findIn(products, text, productFields)
   if (!matches.length) return { kind: 'unknown', spoken: text }
+  const size = qtyIn(t)
+  if (size && PACKET.test(text) && matches.length > 1) {
+    const fit = matches.filter((p) => p.mode === 'packed' && p.netQty === size)
+    if (fit.length) matches = fit
+  }
   const rs = before(t, RUPEE)
   if (rs) return { kind: 'add', matches, amountPaise: Math.round(rs * 100), spoken: text }
-  const q = qtyIn(t)
-  const n = t.find((x) => x.num !== undefined)?.num
-  if (matches[0].mode === 'packed') return { kind: 'add', matches, qtyBase: n ? Math.max(1, Math.round(n)) : undefined, spoken: text }
-  return { kind: 'add', matches, qtyBase: q ?? (n ? Math.round(n * 1000) : undefined), spoken: text }
+  return { kind: 'add', matches, qtyBase: spokenQty(text, matches[0]), spoken: text }
 }
 
 export type SpokenItem = { nameHi: string; mode?: Product['mode']; price?: number; cost?: number; stock?: number; min?: number }
@@ -113,14 +134,16 @@ export type Ask =
   | { kind: 'sale'; text: string }
   | { kind: 'today' | 'dues' | 'lowstock' }
   | { kind: 'open'; screen: string }
+  /** Look at a family in the library, or add something to it. */
+  | { kind: 'library'; q: string; add?: boolean; group?: Group }
   | { kind: 'unknown' }
 
 const SCREENS: [RegExp, string][] = [
-  [/नया सामान|नया आइटम|आइटम जोड़/, 'product'], [/रिपोर्ट/, 'reports'], [/गल्ल/, 'galla'], [/सेटिंग/, 'settings'], [/सप्लायर/, 'suppliers'], [/खरीद/, 'purchase'], [/ऑनलाइन|प्रमाण|फॉर्म|ई ?मित्र|सीएससी/, 'services'], [/पैसे निकाल|आधार|बैंक/, 'banking'],
+  [/नया सामान|नया आइटम|आइटम जोड़/, 'product'], [/लाइब्रेरी|सारा सामान दिखा/, 'library'], [/रिपोर्ट/, 'reports'], [/गल्ल/, 'galla'], [/सेटिंग/, 'settings'], [/सप्लायर/, 'suppliers'], [/खरीद/, 'purchase'], [/ऑनलाइन|प्रमाण|फॉर्म|ई ?मित्र|सीएससी/, 'services'], [/पैसे निकाल|आधार|बैंक/, 'banking'],
   [/ग्राहक|खाते|खाता|उधार/, 'khata'], [/स्टॉक|माल/, 'stock'], [/खर्च/, 'expense'], [/बिल|बेच|बिक्री/, 'pos'], [/हिसाब/, 'today'],
 ]
 /** Understands one spoken sentence. Nothing is saved here: the assistant always shows it and asks first. */
-export function understand(text: string, data: { products: Product[]; customers: Customer[]; expenseCategories: string[] }): Ask {
+export function understand(text: string, data: { products: Product[]; customers: Customer[]; expenseCategories: string[]; groups?: Group[] }): Ask {
   const t = tokens(text)
   const rs = before(t, RUPEE) ?? t.find((x) => x.num !== undefined)?.num
   const paise = rs ? Math.round(rs * 100) : 0
@@ -137,6 +160,13 @@ export function understand(text: string, data: { products: Product[]; customers:
   if (ask && customers.length && /बाकी|उधार|खाता|हिसाब|देना|baki/i.test(text)) return { kind: 'balance', customers }
   if (/कम (माल|स्टॉक|सामान)|(माल|स्टॉक|सामान).*(कम|खत्म)|मंगान/.test(text)) return { kind: 'lowstock' }
   if (/आज.*(बिक्री|कमाई|हिसाब|मुनाफ)|बिक्री कितनी|कमाई कितनी/.test(text)) return { kind: 'today' }
+  // "चीनी दिखाओ" opens the family; "नया साबुन जोड़ो" starts a new one in it.
+  const fresh = /नया|नयी|नई|naya/i.test(text) && /जोड़|डाल|बना|jod/i.test(text)
+  if (data.groups && (fresh || (/दिखा|dikha/i.test(text) && !ask))) {
+    const group = findIn(data.groups, text, groupFields)[0]
+    if (fresh && group && !/नया (सामान|आइटम|ग्राहक)/.test(text)) return { kind: 'library', q: '', add: true, group }
+    if (!fresh && (group || findIn(data.products, text, productFields).length)) return { kind: 'library', q: text }
+  }
   const products = findIn(data.products, text, productFields)
   if (ask && products.length) return { kind: 'stock', products }
   if (products.length && (paise || t.some((x) => x.num !== undefined) || /जोड़|बेच/.test(text)) && !/नया/.test(text)) return { kind: 'sale', text }

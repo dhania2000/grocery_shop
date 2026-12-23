@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { AlertTriangle, BarChart3, Bell, BookOpen, Calculator, CloudOff, HandCoins, History, Landmark, Monitor, NotebookPen, PackagePlus, PiggyBank, RefreshCw, Receipt, Settings, ShoppingBasket, Truck, UserCog, Users, Wallet, Warehouse, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, BarChart3, Bell, BookOpen, Calculator, CloudOff, HandCoins, History, Landmark, LibraryBig, Monitor, NotebookPen, PackagePlus, PiggyBank, RefreshCw, Receipt, Settings, ShoppingBasket, Truck, UserCog, Users, Wallet, Warehouse, type LucideIcon } from 'lucide-react'
 import { rupees } from '@/lib/money'
 import { canRoute } from '@/lib/permissions'
 import { usePrefs } from '@/lib/prefs'
@@ -27,7 +27,8 @@ export const TILES: Tile[] = [
   { label: 'ऑनलाइन काम', img: 'services', hint: 'ई-मित्र और CSC', icon: Monitor, to: { name: 'services' } },
   { label: 'दुकान का माल', img: 'stock', hint: 'क्या कितना बचा है', icon: Warehouse, to: { name: 'stock' } },
   { label: 'माल खरीदें', img: 'purchase', hint: 'आया हुआ माल चढ़ाएँ', icon: Truck, to: { name: 'purchase' } },
-  { label: 'नया सामान जोड़ें', hint: 'नाम, फोटो, भाव, स्टॉक', icon: PackagePlus, to: { name: 'product' } },
+  { label: 'सामान की लाइब्रेरी', hint: 'फोटो देखकर चुनें और जोड़ें', icon: LibraryBig, to: { name: 'library' } },
+  { label: 'नया सामान जोड़ें', hint: 'फोटो, नाम, भाव, स्टॉक', icon: PackagePlus, to: { name: 'library', add: 'product' } },
   { label: 'खर्च लिखें', img: 'expense', hint: 'बिजली, किराया, घर का खर्च', icon: Receipt, to: { name: 'expense' } },
   { label: 'गल्ले का हिसाब', img: 'cash', hint: 'सुबह खोलें, शाम को गिनें', icon: Wallet, to: { name: 'galla' } },
   { label: 'आज का हिसाब', img: 'today', hint: 'बिक्री और असली कमाई', icon: Calculator, to: { name: 'today' } },

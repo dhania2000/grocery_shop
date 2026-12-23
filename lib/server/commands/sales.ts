@@ -62,6 +62,7 @@ export const salesCommands = {
         }
         const p = await byUuid(ctx, 'products', l.productUuid, 'सामान')
         const expected = await priceOf(ctx, p, customer?.id ?? null)
+        if (!l.free && l.unitPricePaise <= 0) throw new UserError(`${p.name_hi} का बेचने का भाव नहीं लिखा है`)
         const overridden = l.unitPricePaise !== expected
         if (overridden && !can(ctx, 'sale.price_override')) {
           // A phone that was offline may still carry the price that was right at that moment.

@@ -63,6 +63,7 @@ export const ROUTE_PERMISSIONS: Record<Route['name'], Permission[]> = {
   job: ['service.manage'],
   stock: ['product.manage', 'purchase.manage', 'product.view_cost', 'stock.adjust'],
   product: ['product.manage'],
+  library: ['product.manage', 'purchase.manage', 'product.view_cost', 'stock.adjust'],
   expense: ['expense.create'],
   today: ['report.view'],
   banking: ['banking.manage', 'settlement.manage'],
@@ -76,6 +77,7 @@ export const ROUTE_PERMISSIONS: Record<Route['name'], Permission[]> = {
 
 export function canRoute(me: Pick<Me, 'permissions'>, route: Route) {
   const need = ROUTE_PERMISSIONS[route.name]
+  if (route.name === 'library' && route.add) return me.permissions.includes('product.manage')
   if (route.name === 'khata' || route.name === 'customer') {
     if (route.intent === 'credit') return me.permissions.includes('credit.create')
     if (route.intent === 'payment') return me.permissions.includes('credit.collect')

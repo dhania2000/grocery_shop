@@ -1,0 +1,383 @@
+[
+ {"code": "flour", "category": "आटा और अनाज", "hi": "आटा", "en": "Flour", "aliases": ["aata", "atta"], "sizes": "g 0 1000 5000 10000", "image": "/products/atta.png", "types": [
+  {"code": "wheat", "hi": "गेहूं का आटा", "en": "Wheat Flour", "aliases": ["gehu ka aata"]},
+  {"code": "multigrain", "hi": "मल्टीग्रेन आटा", "en": "Multigrain Flour", "aliases": ["multigrain atta"], "sizes": "g 0 1000 5000"},
+  {"code": "refined", "hi": "मैदा", "en": "Refined Flour", "aliases": ["maida"], "sizes": "g 0 500 1000"},
+  {"code": "gram", "hi": "बेसन", "en": "Gram Flour", "aliases": ["besan", "chane ka aata", "चने का आटा"], "sizes": "g 0 500 1000"},
+  {"code": "bajra", "hi": "बाजरे का आटा", "en": "Pearl Millet Flour", "aliases": ["bajra aata"], "sizes": "g 0 500 1000"},
+  {"code": "maize", "hi": "मक्के का आटा", "en": "Maize Flour", "aliases": ["makka aata", "makai"], "sizes": "g 0 500 1000"},
+  {"code": "rice", "hi": "चावल का आटा", "en": "Rice Flour", "aliases": ["chawal ka aata"], "sizes": "g 0 500 1000"},
+  {"code": "jowar", "hi": "ज्वार का आटा", "en": "Sorghum Flour", "aliases": ["jowar aata"], "sizes": "g 0 500 1000"}
+ ]},
+ {"code": "sooji", "category": "आटा और अनाज", "hi": "सूजी", "en": "Semolina", "aliases": ["suji", "rava", "रवा"], "sizes": "g 0 500 1000", "types": [
+  {"code": "fine", "hi": "बारीक सूजी", "en": "Fine Semolina", "aliases": ["barik suji"]},
+  {"code": "coarse", "hi": "मोटी सूजी", "en": "Coarse Semolina", "aliases": ["moti suji", "rava"]}
+ ]},
+ {"code": "grain", "category": "आटा और अनाज", "hi": "साबुत अनाज", "en": "Whole Grains", "aliases": ["anaj", "dana"], "sizes": "g 0 1000 5000", "types": [
+  {"code": "wheat", "hi": "गेहूं", "en": "Wheat", "aliases": ["gehu", "gehun"], "sizes": "g 0"},
+  {"code": "bajra", "hi": "बाजरा", "en": "Pearl Millet", "aliases": ["bajra"]},
+  {"code": "jowar", "hi": "ज्वार", "en": "Sorghum", "aliases": ["jowar"]},
+  {"code": "maize", "hi": "मक्का", "en": "Maize", "aliases": ["makka", "makai"]},
+  {"code": "barley", "hi": "जौ", "en": "Barley", "aliases": ["jau"]}
+ ]},
+ {"code": "dalia", "category": "आटा और अनाज", "hi": "दलिया", "en": "Broken Wheat", "aliases": ["daliya"], "sizes": "g 0 500 1000", "types": [
+  {"code": "wheat", "hi": "गेहूं दलिया", "en": "Broken Wheat", "aliases": ["gehu daliya"]},
+  {"code": "oats", "hi": "ओट्स", "en": "Oats", "aliases": ["jai", "oats"], "sizes": "g 200 500 1000"}
+ ]},
+ {"code": "poha", "category": "आटा और अनाज", "hi": "पोहा", "en": "Flattened Rice", "aliases": ["chivda", "poha", "चिवड़ा"], "sizes": "g 0 500 1000", "types": [
+  {"code": "thick", "hi": "मोटा पोहा", "en": "Thick Poha", "aliases": ["mota poha"]},
+  {"code": "thin", "hi": "पतला पोहा", "en": "Thin Poha", "aliases": ["patla poha"]}
+ ]},
+ {"code": "puffed", "category": "आटा और अनाज", "hi": "मुरमुरा और साबूदाना", "en": "Puffed Rice & Sago", "aliases": ["murmura"], "sizes": "g 0 250 500", "types": [
+  {"code": "murmura", "hi": "मुरमुरा", "en": "Puffed Rice", "aliases": ["murmure", "mamra"]},
+  {"code": "sabudana", "hi": "साबूदाना", "en": "Sago", "aliases": ["sabudana"], "sizes": "g 0 500 1000"}
+ ]},
+ {"code": "rice", "category": "चावल", "hi": "चावल", "en": "Rice", "aliases": ["chawal"], "sizes": "g 0 1000 5000 10000 25000", "image": "/products/chawal.png", "types": [
+  {"code": "basmati", "hi": "बासमती चावल", "en": "Basmati Rice", "aliases": ["basmati"]},
+  {"code": "regular", "hi": "साधारण चावल", "en": "Regular Rice", "aliases": ["sada chawal", "parmal"]},
+  {"code": "broken", "hi": "टूटा चावल", "en": "Broken Rice", "aliases": ["tukda", "tukdi chawal", "टुकड़ी"]},
+  {"code": "brown", "hi": "ब्राउन चावल", "en": "Brown Rice", "aliases": ["brown rice"], "sizes": "g 0 1000 5000"},
+  {"code": "sella", "hi": "सेला चावल", "en": "Sella Rice", "aliases": ["sela chawal"]},
+  {"code": "steam", "hi": "स्टीम चावल", "en": "Steam Rice", "aliases": ["steam rice"]},
+  {"code": "sona", "hi": "सोना मसूरी चावल", "en": "Sona Masoori Rice", "aliases": ["sona masuri"]}
+ ]},
+ {"code": "pulses", "category": "दालें", "hi": "दाल", "en": "Pulses", "aliases": ["daal", "dal", "दालें"], "sizes": "g 0 500 1000 5000", "image": "/products/dal.png", "types": [
+  {"code": "toor", "hi": "तूर दाल", "en": "Toor Dal", "aliases": ["arhar", "अरहर दाल", "tur dal"]},
+  {"code": "chana", "hi": "चना दाल", "en": "Chana Dal", "aliases": ["chana daal"]},
+  {"code": "moong", "hi": "मूंग दाल", "en": "Moong Dal", "aliases": ["mung", "moong dhuli"]},
+  {"code": "moongs", "hi": "साबुत मूंग", "en": "Whole Moong", "aliases": ["sabut moong", "khadi moong"]},
+  {"code": "masoor", "hi": "मसूर दाल", "en": "Masoor Dal", "aliases": ["masur", "malka"]},
+  {"code": "urad", "hi": "उड़द दाल", "en": "Urad Dal", "aliases": ["udad"]},
+  {"code": "rajma", "hi": "राजमा", "en": "Kidney Beans", "aliases": ["rajma"], "sizes": "g 0 500 1000"},
+  {"code": "kabuli", "hi": "काबुली चना", "en": "Chickpeas", "aliases": ["chole", "छोले", "kabuli chana"], "sizes": "g 0 500 1000"},
+  {"code": "kala", "hi": "काला चना", "en": "Black Chickpeas", "aliases": ["kala chana", "desi chana"], "sizes": "g 0 500 1000"},
+  {"code": "moth", "hi": "मोठ", "en": "Moth Beans", "aliases": ["moth dal"], "sizes": "g 0 500 1000"},
+  {"code": "soya", "hi": "सोया बड़ी", "en": "Soya Chunks", "aliases": ["soyabean badi", "nutri"], "sizes": "g 0 200 1000"}
+ ]},
+ {"code": "sugar", "category": "चीनी और गुड़", "hi": "चीनी", "en": "Sugar", "aliases": ["cheeni", "chini", "शक्कर", "shakkar"], "sizes": "g 0 500 1000 2000 5000", "image": "/products/cheeni.png", "types": [
+  {"code": "white", "hi": "सफेद चीनी", "en": "White Sugar", "aliases": ["safed cheeni", "दानेदार चीनी"]},
+  {"code": "fine", "hi": "बारीक चीनी", "en": "Fine Sugar", "aliases": ["barik cheeni", "patli cheeni"]},
+  {"code": "coarse", "hi": "मोटी चीनी", "en": "Coarse Sugar", "aliases": ["moti cheeni"]},
+  {"code": "brown", "hi": "भूरी चीनी", "en": "Brown Sugar", "aliases": ["brown sugar", "bhuri cheeni"], "sizes": "g 0 500 1000"},
+  {"code": "powdered", "hi": "पिसी चीनी", "en": "Powdered Sugar", "aliases": ["pisi cheeni", "icing sugar"], "sizes": "g 0 500 1000"},
+  {"code": "bura", "hi": "बूरा", "en": "Bura Sugar", "aliases": ["boora", "bura", "tagar"], "sizes": "g 0 500 1000"}
+ ]},
+ {"code": "jaggery", "category": "चीनी और गुड़", "hi": "गुड़", "en": "Jaggery", "aliases": ["gur", "gud"], "sizes": "g 0 500 1000", "types": [
+  {"code": "block", "hi": "गुड़ की भेली", "en": "Jaggery Block", "aliases": ["bheli", "dhela"]},
+  {"code": "powder", "hi": "गुड़ पाउडर", "en": "Jaggery Powder", "aliases": ["shakkar gud", "pisa gud"]},
+  {"code": "mishri", "hi": "मिश्री", "en": "Rock Sugar", "aliases": ["mishri"], "sizes": "g 0 250 500"}
+ ]},
+ {"code": "salt", "category": "नमक", "hi": "नमक", "en": "Salt", "aliases": ["namak"], "sizes": "g 1000", "image": "/products/namak.png", "types": [
+  {"code": "iodised", "hi": "आयोडीन नमक", "en": "Iodised Salt", "aliases": ["safed namak"], "sizes": "g 500 1000"},
+  {"code": "rock", "hi": "सेंधा नमक", "en": "Rock Salt", "aliases": ["sendha", "vrat ka namak"], "sizes": "g 0 500 1000"},
+  {"code": "black", "hi": "काला नमक", "en": "Black Salt", "aliases": ["kala namak"], "sizes": "g 0 100 200"},
+  {"code": "coarse", "hi": "मोटा नमक", "en": "Coarse Salt", "aliases": ["khada namak", "dala namak"], "sizes": "g 0 1000"}
+ ]},
+ {"code": "gspice", "category": "मसाले", "hi": "पिसे मसाले", "en": "Ground Spices", "aliases": ["masala", "pisa masala"], "sizes": "g 0 50 100 200 500", "types": [
+  {"code": "chilli", "hi": "लाल मिर्च पाउडर", "en": "Red Chilli Powder", "aliases": ["lal mirch", "mirchi"]},
+  {"code": "turmeric", "hi": "हल्दी पाउडर", "en": "Turmeric Powder", "aliases": ["haldi"]},
+  {"code": "coriander", "hi": "धनिया पाउडर", "en": "Coriander Powder", "aliases": ["dhaniya"]},
+  {"code": "garam", "hi": "गरम मसाला", "en": "Garam Masala", "aliases": ["garam masala"], "sizes": "g 0 50 100"},
+  {"code": "cumin", "hi": "जीरा पाउडर", "en": "Cumin Powder", "aliases": ["jeera powder"], "sizes": "g 0 50 100"},
+  {"code": "amchur", "hi": "अमचूर", "en": "Dry Mango Powder", "aliases": ["amchoor", "khatai"], "sizes": "g 0 50 100"}
+ ]},
+ {"code": "wspice", "category": "मसाले", "hi": "साबुत मसाले", "en": "Whole Spices", "aliases": ["khada masala", "sabut masala"], "sizes": "g 0 50 100 200", "types": [
+  {"code": "cumin", "hi": "जीरा", "en": "Cumin Seeds", "aliases": ["jeera", "zeera"]},
+  {"code": "mustard", "hi": "राई", "en": "Mustard Seeds", "aliases": ["rai", "sarso"]},
+  {"code": "corianderseed", "hi": "साबुत धनिया", "en": "Coriander Seeds", "aliases": ["sabut dhaniya"]},
+  {"code": "chilli", "hi": "साबुत लाल मिर्च", "en": "Whole Red Chilli", "aliases": ["khadi mirch"]},
+  {"code": "pepper", "hi": "काली मिर्च", "en": "Black Pepper", "aliases": ["kali mirch"], "sizes": "g 0 50 100"},
+  {"code": "cardamom", "hi": "इलायची", "en": "Cardamom", "aliases": ["elaichi"], "sizes": "g 0 10 50"},
+  {"code": "clove", "hi": "लौंग", "en": "Cloves", "aliases": ["laung"], "sizes": "g 0 10 50"},
+  {"code": "cinnamon", "hi": "दालचीनी", "en": "Cinnamon", "aliases": ["dalchini"], "sizes": "g 0 50"},
+  {"code": "fennel", "hi": "सौंफ", "en": "Fennel Seeds", "aliases": ["saunf"]},
+  {"code": "ajwain", "hi": "अजवाइन", "en": "Carom Seeds", "aliases": ["ajwain"]},
+  {"code": "fenugreek", "hi": "मेथी दाना", "en": "Fenugreek Seeds", "aliases": ["methi dana"]},
+  {"code": "bayleaf", "hi": "तेज पत्ता", "en": "Bay Leaf", "aliases": ["tej patta"], "sizes": "g 0 50"},
+  {"code": "hing", "hi": "हींग", "en": "Asafoetida", "aliases": ["heeng"], "sizes": "g 10 50"}
+ ]},
+ {"code": "mix", "category": "मसाले", "hi": "तैयार मसाले", "en": "Blended Masala", "aliases": ["ready masala"], "sizes": "g 50 100", "types": [
+  {"code": "chaat", "hi": "चाट मसाला", "en": "Chaat Masala", "aliases": ["chat masala"]},
+  {"code": "sabzi", "hi": "सब्जी मसाला", "en": "Sabzi Masala", "aliases": ["sabji masala"]},
+  {"code": "chole", "hi": "छोले मसाला", "en": "Chole Masala", "aliases": ["chana masala"]},
+  {"code": "paneer", "hi": "पनीर मसाला", "en": "Paneer Masala", "aliases": ["shahi paneer masala"]},
+  {"code": "meat", "hi": "मीट मसाला", "en": "Meat Masala", "aliases": ["chicken masala"]},
+  {"code": "pavbhaji", "hi": "पाव भाजी मसाला", "en": "Pav Bhaji Masala", "aliases": ["pav bhaji"]},
+  {"code": "sambar", "hi": "सांभर मसाला", "en": "Sambar Masala", "aliases": ["sambhar"]}
+ ]},
+ {"code": "dryfruit", "category": "मसाले", "hi": "सूखे मेवे", "en": "Dry Fruits", "aliases": ["mewa", "dry fruit"], "sizes": "g 0 100 250 500", "types": [
+  {"code": "almond", "hi": "बादाम", "en": "Almonds", "aliases": ["badam"]},
+  {"code": "cashew", "hi": "काजू", "en": "Cashew Nuts", "aliases": ["kaju"]},
+  {"code": "raisin", "hi": "किशमिश", "en": "Raisins", "aliases": ["kishmish"]},
+  {"code": "peanut", "hi": "मूंगफली दाना", "en": "Peanuts", "aliases": ["mungfali", "moongfali"], "sizes": "g 0 500 1000"},
+  {"code": "makhana", "hi": "मखाना", "en": "Fox Nuts", "aliases": ["makhana"]},
+  {"code": "coconut", "hi": "सूखा नारियल", "en": "Dry Coconut", "aliases": ["gola", "khopra"], "sizes": "g 0"}
+ ]},
+ {"code": "oil", "category": "तेल और घी", "hi": "तेल", "en": "Oil", "aliases": ["tel"], "sizes": "m 0 200 500 1000 5000 15000", "image": "/products/tel.png", "types": [
+  {"code": "mustard", "hi": "सरसों का तेल", "en": "Mustard Oil", "aliases": ["sarso tel", "सरसों तेल", "kachi ghani"]},
+  {"code": "soybean", "hi": "सोयाबीन तेल", "en": "Soybean Oil", "aliases": ["soyabean", "refined"]},
+  {"code": "sunflower", "hi": "सूरजमुखी तेल", "en": "Sunflower Oil", "aliases": ["surajmukhi"]},
+  {"code": "groundnut", "hi": "मूंगफली तेल", "en": "Groundnut Oil", "aliases": ["mungfali tel"]},
+  {"code": "coconut", "hi": "नारियल तेल", "en": "Coconut Oil", "aliases": ["nariyal tel"], "sizes": "m 0 100 200 500 1000"},
+  {"code": "ricebran", "hi": "राइस ब्रान तेल", "en": "Rice Bran Oil", "aliases": ["rice bran"], "sizes": "m 0 1000 5000"},
+  {"code": "sesame", "hi": "तिल का तेल", "en": "Sesame Oil", "aliases": ["til tel"], "sizes": "m 0 200 500 1000"}
+ ]},
+ {"code": "ghee", "category": "तेल और घी", "hi": "घी", "en": "Ghee", "aliases": ["ghi"], "sizes": "g 0 200 500 1000", "types": [
+  {"code": "cow", "hi": "गाय का घी", "en": "Cow Ghee", "aliases": ["gaay ghee"], "sizes": "m 200 500 1000"},
+  {"code": "desi", "hi": "देसी घी", "en": "Desi Ghee", "aliases": ["desi ghi", "bhains ghee"], "sizes": "m 200 500 1000"},
+  {"code": "vanaspati", "hi": "वनस्पति घी", "en": "Vanaspati", "aliases": ["dalda", "vanaspati"], "sizes": "m 200 500 1000"}
+ ]},
+ {"code": "milk", "category": "दूध और डेयरी", "hi": "दूध", "en": "Milk", "aliases": ["doodh", "dudh"], "sizes": "m 0 500 1000", "image": "/products/doodh.png", "types": [
+  {"code": "full", "hi": "फुल क्रीम दूध", "en": "Full Cream Milk", "aliases": ["full cream"], "sizes": "m 500 1000"},
+  {"code": "toned", "hi": "टोंड दूध", "en": "Toned Milk", "aliases": ["toned"], "sizes": "m 500 1000"},
+  {"code": "cow", "hi": "गाय का दूध", "en": "Cow Milk", "aliases": ["gaay ka doodh"]},
+  {"code": "buffalo", "hi": "भैंस का दूध", "en": "Buffalo Milk", "aliases": ["bhains ka doodh"]},
+  {"code": "powder", "hi": "दूध पाउडर", "en": "Milk Powder", "aliases": ["milk powder"], "sizes": "g 200 500 1000"}
+ ]},
+ {"code": "dairy", "category": "दूध और डेयरी", "hi": "दही, पनीर, मक्खन", "en": "Dairy Products", "aliases": ["dairy"], "sizes": "g 200 500 1000", "types": [
+  {"code": "curd", "hi": "दही", "en": "Curd", "aliases": ["dahi"], "sizes": "g 0 200 500 1000"},
+  {"code": "paneer", "hi": "पनीर", "en": "Paneer", "aliases": ["paneer"], "sizes": "g 0 200 500 1000"},
+  {"code": "butter", "hi": "मक्खन", "en": "Butter", "aliases": ["makkhan", "butter"], "sizes": "g 100 500"},
+  {"code": "cheese", "hi": "चीज़", "en": "Cheese", "aliases": ["cheese"], "sizes": "g 200 500"},
+  {"code": "buttermilk", "hi": "छाछ", "en": "Buttermilk", "aliases": ["chaach", "mattha"], "sizes": "m 0 200 500"},
+  {"code": "lassi", "hi": "लस्सी", "en": "Lassi", "aliases": ["lassi"], "sizes": "m 200"},
+  {"code": "cream", "hi": "क्रीम", "en": "Fresh Cream", "aliases": ["malai"], "sizes": "m 200 1000"}
+ ]},
+ {"code": "bread", "category": "दूध और डेयरी", "hi": "ब्रेड और अंडे", "en": "Bread & Eggs", "aliases": ["bread", "anda"], "sizes": "p", "types": [
+  {"code": "white", "hi": "सफेद ब्रेड", "en": "White Bread", "aliases": ["double roti"], "sizes": "g 400"},
+  {"code": "brown", "hi": "ब्राउन ब्रेड", "en": "Brown Bread", "aliases": ["brown bread"], "sizes": "g 400"},
+  {"code": "pav", "hi": "पाव", "en": "Pav Buns", "aliases": ["pav", "bun"], "sizes": "p"},
+  {"code": "rusk", "hi": "टोस्ट", "en": "Rusk", "aliases": ["toast", "rusk"], "sizes": "g 200 400"},
+  {"code": "egg", "hi": "अंडा", "en": "Eggs", "aliases": ["anda", "egg"], "sizes": "p"}
+ ]},
+ {"code": "biscuit", "category": "बिस्कुट", "hi": "बिस्कुट", "en": "Biscuits", "aliases": ["biscuit", "biskut"], "sizes": "g 50 100 200", "image": "/products/biscuit.png", "types": [
+  {"code": "glucose", "hi": "ग्लूकोज़ बिस्कुट", "en": "Glucose Biscuits", "aliases": ["glucose"], "sizes": "g 50 100 200 800"},
+  {"code": "cream", "hi": "क्रीम बिस्कुट", "en": "Cream Biscuits", "aliases": ["cream biscuit"]},
+  {"code": "chocolate", "hi": "चॉकलेट बिस्कुट", "en": "Chocolate Biscuits", "aliases": ["chocolate"]},
+  {"code": "salted", "hi": "नमकीन बिस्कुट", "en": "Salted Biscuits", "aliases": ["namkeen biscuit", "cracker"]},
+  {"code": "marie", "hi": "मैरी बिस्कुट", "en": "Marie Biscuits", "aliases": ["marie", "mary"], "sizes": "g 100 250"},
+  {"code": "butter", "hi": "बटर बिस्कुट", "en": "Butter Biscuits", "aliases": ["butter cookies"]},
+  {"code": "coconut", "hi": "नारियल बिस्कुट", "en": "Coconut Biscuits", "aliases": ["nariyal"]}
+ ]},
+ {"code": "cake", "category": "बिस्कुट", "hi": "केक और पेस्ट्री", "en": "Cakes", "aliases": ["cake"], "sizes": "p", "types": [
+  {"code": "cup", "hi": "कप केक", "en": "Cup Cake", "aliases": ["muffin"], "sizes": "p"},
+  {"code": "slice", "hi": "स्लाइस केक", "en": "Slice Cake", "aliases": ["slice cake"], "sizes": "p"}
+ ]},
+ {"code": "namkeen", "category": "नमकीन", "hi": "नमकीन", "en": "Namkeen", "aliases": ["nimkeen"], "sizes": "g 0 50 200 400 1000", "types": [
+  {"code": "bhujia", "hi": "भुजिया", "en": "Bhujia", "aliases": ["sev bhujia"]},
+  {"code": "mixture", "hi": "मिक्सचर", "en": "Mixture", "aliases": ["navratan", "mix namkeen"]},
+  {"code": "sev", "hi": "सेव", "en": "Sev", "aliases": ["sev"]},
+  {"code": "dal", "hi": "दालमोठ", "en": "Dalmoth", "aliases": ["moong dal namkeen", "daal moth"]},
+  {"code": "peanut", "hi": "मसाला मूंगफली", "en": "Masala Peanuts", "aliases": ["masala peanut"], "sizes": "g 0 50 200"},
+  {"code": "mathri", "hi": "मठरी", "en": "Mathri", "aliases": ["mathri"], "sizes": "g 0 200 400"}
+ ]},
+ {"code": "chips", "category": "नमकीन", "hi": "चिप्स और कुरकुरे", "en": "Chips & Snacks", "aliases": ["chips"], "sizes": "g 20 50 100", "types": [
+  {"code": "potato", "hi": "आलू चिप्स", "en": "Potato Chips", "aliases": ["aloo chips"]},
+  {"code": "puffs", "hi": "मक्के के कुरकुरे", "en": "Corn Puffs", "aliases": ["kurkure", "puffs"]},
+  {"code": "popcorn", "hi": "पॉपकॉर्न", "en": "Popcorn", "aliases": ["popcorn"]}
+ ]},
+ {"code": "papad", "category": "नमकीन", "hi": "पापड़", "en": "Papad", "aliases": ["papad"], "sizes": "g 100 200 500", "types": [
+  {"code": "moong", "hi": "मूंग पापड़", "en": "Moong Papad", "aliases": ["moong papad"]},
+  {"code": "urad", "hi": "उड़द पापड़", "en": "Urad Papad", "aliases": ["udad papad"]},
+  {"code": "aloo", "hi": "आलू पापड़", "en": "Potato Papad", "aliases": ["aloo papad"]}
+ ]},
+ {"code": "noodles", "category": "नमकीन", "hi": "नूडल्स और पास्ता", "en": "Noodles & Pasta", "aliases": ["noodles"], "sizes": "g 70 280", "types": [
+  {"code": "instant", "hi": "इंस्टेंट नूडल्स", "en": "Instant Noodles", "aliases": ["do minute noodles", "maggi"], "sizes": "g 70 140 280"},
+  {"code": "hakka", "hi": "हक्का नूडल्स", "en": "Hakka Noodles", "aliases": ["chowmein"], "sizes": "g 150 500"},
+  {"code": "pasta", "hi": "पास्ता", "en": "Pasta", "aliases": ["pasta", "macaroni"], "sizes": "g 200 500"},
+  {"code": "vermicelli", "hi": "सेवई", "en": "Vermicelli", "aliases": ["seviyan", "sewai"], "sizes": "g 0 200 500"}
+ ]},
+ {"code": "sauce", "category": "नमकीन", "hi": "सॉस, अचार, जैम", "en": "Sauces, Pickles & Jam", "aliases": ["sauce"], "sizes": "g 200 500", "types": [
+  {"code": "ketchup", "hi": "टमाटर सॉस", "en": "Tomato Ketchup", "aliases": ["ketchup", "sos"], "sizes": "g 200 500 1000"},
+  {"code": "soya", "hi": "सोया सॉस", "en": "Soy Sauce", "aliases": ["soya sauce"], "sizes": "m 200 700"},
+  {"code": "vinegar", "hi": "सिरका", "en": "Vinegar", "aliases": ["sirka"], "sizes": "m 200 500"},
+  {"code": "pickle", "hi": "अचार", "en": "Pickle", "aliases": ["achar", "aachar"], "sizes": "g 0 200 500 1000"},
+  {"code": "jam", "hi": "जैम", "en": "Jam", "aliases": ["jam"], "sizes": "g 200 500"}
+ ]},
+ {"code": "chocolate", "category": "चॉकलेट और टॉफी", "hi": "चॉकलेट", "en": "Chocolate", "aliases": ["choklet"], "sizes": "p", "types": [
+  {"code": "milk", "hi": "मिल्क चॉकलेट", "en": "Milk Chocolate", "aliases": ["milk chocolate"], "sizes": "p"},
+  {"code": "wafer", "hi": "वेफर चॉकलेट", "en": "Wafer Chocolate", "aliases": ["wafer"], "sizes": "p"},
+  {"code": "dark", "hi": "डार्क चॉकलेट", "en": "Dark Chocolate", "aliases": ["dark chocolate"], "sizes": "p"}
+ ]},
+ {"code": "toffee", "category": "चॉकलेट और टॉफी", "hi": "टॉफी", "en": "Toffee & Candy", "aliases": ["toffee", "candy"], "sizes": "p", "types": [
+  {"code": "hard", "hi": "खट्टी मीठी टॉफी", "en": "Hard Candy", "aliases": ["candy", "goli"], "sizes": "p"},
+  {"code": "eclair", "hi": "कैरेमल टॉफी", "en": "Caramel Toffee", "aliases": ["eclairs"], "sizes": "p"},
+  {"code": "lollipop", "hi": "लॉलीपॉप", "en": "Lollipop", "aliases": ["lollypop"], "sizes": "p"},
+  {"code": "gum", "hi": "च्युइंग गम", "en": "Chewing Gum", "aliases": ["bubble gum"], "sizes": "p"}
+ ]},
+ {"code": "tea", "category": "चाय और कॉफी", "hi": "चाय", "en": "Tea", "aliases": ["chai", "चाय पत्ती", "patti"], "sizes": "g 0 100 250 500 1000", "image": "/products/chai.png", "types": [
+  {"code": "leaf", "hi": "पत्ती चाय", "en": "Leaf Tea", "aliases": ["chai patti"]},
+  {"code": "dust", "hi": "डस्ट चाय", "en": "Dust Tea", "aliases": ["dust tea", "dana chai"]},
+  {"code": "green", "hi": "ग्रीन टी", "en": "Green Tea", "aliases": ["green tea"], "sizes": "g 100 250"},
+  {"code": "masala", "hi": "मसाला चाय", "en": "Masala Tea", "aliases": ["masala chai"], "sizes": "g 100 250 500"},
+  {"code": "bags", "hi": "टी बैग", "en": "Tea Bags", "aliases": ["tea bag"], "sizes": "p"}
+ ]},
+ {"code": "coffee", "category": "चाय और कॉफी", "hi": "कॉफी", "en": "Coffee", "aliases": ["coffee", "kofi"], "sizes": "g 10 50 100 200", "types": [
+  {"code": "instant", "hi": "इंस्टेंट कॉफी", "en": "Instant Coffee", "aliases": ["instant coffee"]},
+  {"code": "filter", "hi": "फिल्टर कॉफी", "en": "Filter Coffee", "aliases": ["filter coffee"], "sizes": "g 200 500"}
+ ]},
+ {"code": "health", "category": "चाय और कॉफी", "hi": "हेल्थ ड्रिंक", "en": "Health Drinks", "aliases": ["health drink"], "sizes": "g 200 500 1000", "types": [
+  {"code": "chocolate", "hi": "चॉकलेट हेल्थ ड्रिंक", "en": "Chocolate Health Drink", "aliases": ["chocolate powder"]},
+  {"code": "malt", "hi": "माल्ट हेल्थ ड्रिंक", "en": "Malt Health Drink", "aliases": ["malt"]}
+ ]},
+ {"code": "soda", "category": "कोल्ड ड्रिंक", "hi": "कोल्ड ड्रिंक", "en": "Soft Drinks", "aliases": ["cold drink", "thanda"], "sizes": "m 250 600 1250 2000", "types": [
+  {"code": "cola", "hi": "कोला", "en": "Cola", "aliases": ["cola"]},
+  {"code": "lemon", "hi": "नींबू वाली ड्रिंक", "en": "Lemon Drink", "aliases": ["nimbu", "lemon"]},
+  {"code": "orange", "hi": "संतरे वाली ड्रिंक", "en": "Orange Drink", "aliases": ["orange", "santra"]},
+  {"code": "plain", "hi": "सोडा", "en": "Soda Water", "aliases": ["soda"], "sizes": "m 300 600"}
+ ]},
+ {"code": "juice", "category": "कोल्ड ड्रिंक", "hi": "जूस", "en": "Juice", "aliases": ["juice", "ras"], "sizes": "m 200 600 1000", "types": [
+  {"code": "mango", "hi": "आम का जूस", "en": "Mango Drink", "aliases": ["mango", "aam"]},
+  {"code": "mixed", "hi": "मिक्स जूस", "en": "Mixed Fruit Juice", "aliases": ["mix fruit"]},
+  {"code": "litchi", "hi": "लीची जूस", "en": "Litchi Juice", "aliases": ["lichi"]}
+ ]},
+ {"code": "water", "category": "कोल्ड ड्रिंक", "hi": "पानी", "en": "Drinking Water", "aliases": ["pani", "water"], "sizes": "m 250 500 1000 2000 20000", "types": [
+  {"code": "bottle", "hi": "पानी की बोतल", "en": "Water Bottle", "aliases": ["bisleri", "pani botal"]}
+ ]},
+ {"code": "sharbat", "category": "कोल्ड ड्रिंक", "hi": "शरबत", "en": "Sharbat & Squash", "aliases": ["sharbat"], "sizes": "m 750", "types": [
+  {"code": "rose", "hi": "गुलाब शरबत", "en": "Rose Sharbat", "aliases": ["gulab sharbat"]},
+  {"code": "khus", "hi": "खस शरबत", "en": "Khus Sharbat", "aliases": ["khas"]}
+ ]},
+ {"code": "soap", "category": "साबुन", "hi": "साबुन", "en": "Soap", "aliases": ["sabun"], "sizes": "g 50 75 100 125", "image": "/products/sabun.png", "types": [
+  {"code": "bathing", "hi": "नहाने का साबुन", "en": "Bathing Soap", "aliases": ["nahane ka sabun"]},
+  {"code": "laundry", "hi": "कपड़े धोने का साबुन", "en": "Laundry Soap", "aliases": ["kapde ka sabun", "धोने का साबुन"], "sizes": "g 150 250"},
+  {"code": "herbal", "hi": "हर्बल साबुन", "en": "Herbal Soap", "aliases": ["neem sabun"], "sizes": "g 75 100 125"},
+  {"code": "glycerin", "hi": "ग्लिसरीन साबुन", "en": "Glycerin Soap", "aliases": ["glycerine"], "sizes": "g 75 125"},
+  {"code": "beauty", "hi": "ब्यूटी साबुन", "en": "Beauty Soap", "aliases": ["beauty"], "sizes": "g 75 100 125"},
+  {"code": "liquid", "hi": "हाथ धोने का लिक्विड", "en": "Hand Wash", "aliases": ["handwash"], "sizes": "m 200 750"}
+ ]},
+ {"code": "shampoo", "category": "शैम्पू", "hi": "शैम्पू", "en": "Shampoo", "aliases": ["shampu"], "sizes": "m 6 80 180 340 650", "types": [
+  {"code": "regular", "hi": "रोज़ वाला शैम्पू", "en": "Regular Shampoo", "aliases": ["sada shampoo"]},
+  {"code": "dandruff", "hi": "रूसी वाला शैम्पू", "en": "Anti-dandruff Shampoo", "aliases": ["dandruff", "rusi"]},
+  {"code": "herbal", "hi": "हर्बल शैम्पू", "en": "Herbal Shampoo", "aliases": ["herbal"]},
+  {"code": "conditioner", "hi": "कंडीशनर", "en": "Conditioner", "aliases": ["conditioner"], "sizes": "m 6 80 180"}
+ ]},
+ {"code": "hairoil", "category": "शैम्पू", "hi": "बालों का तेल", "en": "Hair Oil", "aliases": ["hair oil", "baal ka tel"], "sizes": "m 50 100 200 500", "types": [
+  {"code": "coconut", "hi": "नारियल हेयर ऑयल", "en": "Coconut Hair Oil", "aliases": ["nariyal"]},
+  {"code": "almond", "hi": "बादाम हेयर ऑयल", "en": "Almond Hair Oil", "aliases": ["badam tel"]},
+  {"code": "amla", "hi": "आंवला हेयर ऑयल", "en": "Amla Hair Oil", "aliases": ["amla"]},
+  {"code": "cooling", "hi": "ठंडा तेल", "en": "Cooling Hair Oil", "aliases": ["thanda tel", "navratan"]}
+ ]},
+ {"code": "haircolour", "category": "शैम्पू", "hi": "बालों का रंग", "en": "Hair Colour", "aliases": ["hair color", "dye"], "sizes": "p", "types": [
+  {"code": "black", "hi": "काला रंग", "en": "Black Hair Colour", "aliases": ["kali mehndi", "dye"], "sizes": "p"},
+  {"code": "henna", "hi": "मेहंदी", "en": "Henna", "aliases": ["mehndi"], "sizes": "g 100 200 500"}
+ ]},
+ {"code": "detergent", "category": "डिटर्जेंट", "hi": "डिटर्जेंट", "en": "Detergent", "aliases": ["surf", "सर्फ"], "sizes": "g 0 200 500 1000 4000", "types": [
+  {"code": "powder", "hi": "कपड़े धोने का पाउडर", "en": "Washing Powder", "aliases": ["surf", "washing powder"]},
+  {"code": "bar", "hi": "डिटर्जेंट टिकिया", "en": "Detergent Bar", "aliases": ["tikiya"], "sizes": "g 150 250"},
+  {"code": "liquid", "hi": "कपड़े धोने का लिक्विड", "en": "Liquid Detergent", "aliases": ["liquid"], "sizes": "m 500 1000 2000"},
+  {"code": "softener", "hi": "कपड़ों का कंडीशनर", "en": "Fabric Softener", "aliases": ["comfort"], "sizes": "m 200 800"},
+  {"code": "blue", "hi": "नील", "en": "Fabric Blue", "aliases": ["neel"], "sizes": "m 75 200"}
+ ]},
+ {"code": "dish", "category": "घरेलू सफाई", "hi": "बर्तन धोने का सामान", "en": "Dishwash", "aliases": ["bartan"], "sizes": "g 200 500", "types": [
+  {"code": "bar", "hi": "बर्तन की टिकिया", "en": "Dishwash Bar", "aliases": ["bartan bar", "vim"], "sizes": "g 200 500"},
+  {"code": "liquid", "hi": "बर्तन का लिक्विड", "en": "Dishwash Liquid", "aliases": ["bartan liquid"], "sizes": "m 250 500 750"},
+  {"code": "powder", "hi": "बर्तन का पाउडर", "en": "Dishwash Powder", "aliases": ["bartan powder"], "sizes": "g 0 500 1000"},
+  {"code": "scrub", "hi": "जूना", "en": "Scrubber", "aliases": ["scrub", "juna", "scotch brite"], "sizes": "p"}
+ ]},
+ {"code": "floor", "category": "घरेलू सफाई", "hi": "फर्श और टॉयलेट की सफाई", "en": "Floor & Toilet Cleaners", "aliases": ["safai"], "sizes": "m 500 1000", "types": [
+  {"code": "phenyl", "hi": "फिनाइल", "en": "Phenyl", "aliases": ["phenyl"]},
+  {"code": "floor", "hi": "फर्श क्लीनर", "en": "Floor Cleaner", "aliases": ["pocha liquid"]},
+  {"code": "toilet", "hi": "टॉयलेट क्लीनर", "en": "Toilet Cleaner", "aliases": ["harpic", "toilet"]},
+  {"code": "glass", "hi": "कांच क्लीनर", "en": "Glass Cleaner", "aliases": ["colin", "glass"], "sizes": "m 250 500"},
+  {"code": "bleach", "hi": "ब्लीचिंग पाउडर", "en": "Bleaching Powder", "aliases": ["bleach"], "sizes": "g 500 1000"}
+ ]},
+ {"code": "broom", "category": "घरेलू सफाई", "hi": "झाड़ू और पोछा", "en": "Brooms & Mops", "aliases": ["jhadu", "pocha"], "sizes": "p", "types": [
+  {"code": "soft", "hi": "फूल झाड़ू", "en": "Soft Broom", "aliases": ["phool jhadu"], "sizes": "p"},
+  {"code": "hard", "hi": "सींक झाड़ू", "en": "Hard Broom", "aliases": ["seenk jhadu"], "sizes": "p"},
+  {"code": "mop", "hi": "पोछा", "en": "Mop", "aliases": ["pocha"], "sizes": "p"}
+ ]},
+ {"code": "insect", "category": "घरेलू सफाई", "hi": "मच्छर और कीड़े की दवा", "en": "Insect Repellents", "aliases": ["machhar"], "sizes": "p", "types": [
+  {"code": "coil", "hi": "मच्छर अगरबत्ती", "en": "Mosquito Coil", "aliases": ["coil", "kachhua"], "sizes": "p"},
+  {"code": "liquid", "hi": "मच्छर लिक्विड", "en": "Mosquito Liquid", "aliases": ["machhar refill", "all out"], "sizes": "p"},
+  {"code": "spray", "hi": "कीड़े मारने का स्प्रे", "en": "Insect Spray", "aliases": ["hit", "spray"], "sizes": "m 200 400"},
+  {"code": "rat", "hi": "चूहे की दवा", "en": "Rat Killer", "aliases": ["chuha"], "sizes": "p"}
+ ]},
+ {"code": "toothpaste", "category": "व्यक्तिगत देखभाल", "hi": "टूथपेस्ट", "en": "Toothpaste", "aliases": ["manjan", "paste", "colgate"], "sizes": "g 50 100 150 200", "types": [
+  {"code": "white", "hi": "सफेद टूथपेस्ट", "en": "White Toothpaste", "aliases": ["safed paste"]},
+  {"code": "gel", "hi": "जेल टूथपेस्ट", "en": "Gel Toothpaste", "aliases": ["gel"]},
+  {"code": "herbal", "hi": "हर्बल टूथपेस्ट", "en": "Herbal Toothpaste", "aliases": ["dant kanti", "herbal"]},
+  {"code": "powder", "hi": "दंत मंजन", "en": "Tooth Powder", "aliases": ["manjan"], "sizes": "g 50 100 200"}
+ ]},
+ {"code": "toothbrush", "category": "व्यक्तिगत देखभाल", "hi": "टूथब्रश", "en": "Toothbrush", "aliases": ["brush"], "sizes": "p", "types": [
+  {"code": "soft", "hi": "सॉफ्ट ब्रश", "en": "Soft Toothbrush", "aliases": ["soft"], "sizes": "p"},
+  {"code": "medium", "hi": "मीडियम ब्रश", "en": "Medium Toothbrush", "aliases": ["medium"], "sizes": "p"},
+  {"code": "kids", "hi": "बच्चों का ब्रश", "en": "Kids Toothbrush", "aliases": ["bachche ka brush"], "sizes": "p"}
+ ]},
+ {"code": "skin", "category": "व्यक्तिगत देखभाल", "hi": "क्रीम और पाउडर", "en": "Skin Care", "aliases": ["cream"], "sizes": "g 25 50 100", "types": [
+  {"code": "cream", "hi": "फेस क्रीम", "en": "Face Cream", "aliases": ["cream"]},
+  {"code": "lotion", "hi": "बॉडी लोशन", "en": "Body Lotion", "aliases": ["lotion"], "sizes": "m 100 200 400"},
+  {"code": "talc", "hi": "टेलकम पाउडर", "en": "Talcum Powder", "aliases": ["powder"], "sizes": "g 50 100 300"},
+  {"code": "facewash", "hi": "फेस वॉश", "en": "Face Wash", "aliases": ["facewash"], "sizes": "m 50 100"},
+  {"code": "jelly", "hi": "पेट्रोलियम जेली", "en": "Petroleum Jelly", "aliases": ["vaseline"], "sizes": "g 25 50 100"}
+ ]},
+ {"code": "shave", "category": "व्यक्तिगत देखभाल", "hi": "शेविंग का सामान", "en": "Shaving", "aliases": ["shaving"], "sizes": "p", "types": [
+  {"code": "razor", "hi": "रेज़र", "en": "Razor", "aliases": ["razor"], "sizes": "p"},
+  {"code": "blade", "hi": "ब्लेड", "en": "Blades", "aliases": ["blade"], "sizes": "p"},
+  {"code": "cream", "hi": "शेविंग क्रीम", "en": "Shaving Cream", "aliases": ["shaving cream"], "sizes": "g 30 70"}
+ ]},
+ {"code": "hygiene", "category": "व्यक्तिगत देखभाल", "hi": "सैनिटरी और डायपर", "en": "Pads & Diapers", "aliases": ["pad"], "sizes": "p", "types": [
+  {"code": "pads", "hi": "सैनिटरी पैड", "en": "Sanitary Pads", "aliases": ["pad", "stayfree"], "sizes": "p"},
+  {"code": "diaper", "hi": "डायपर", "en": "Baby Diapers", "aliases": ["diaper", "pampers"], "sizes": "p"},
+  {"code": "cotton", "hi": "रुई", "en": "Cotton Wool", "aliases": ["rui"], "sizes": "g 50 100"}
+ ]},
+ {"code": "notebook", "category": "स्टेशनरी", "hi": "कॉपी", "en": "Notebooks", "aliases": ["copy", "kopi"], "sizes": "p", "types": [
+  {"code": "single", "hi": "सिंगल लाइन कॉपी", "en": "Single Line Notebook", "aliases": ["single line"], "sizes": "p"},
+  {"code": "four", "hi": "चार लाइन कॉपी", "en": "Four Line Notebook", "aliases": ["char line"], "sizes": "p"},
+  {"code": "square", "hi": "चौखाने वाली कॉपी", "en": "Square Line Notebook", "aliases": ["maths copy"], "sizes": "p"},
+  {"code": "register", "hi": "रजिस्टर", "en": "Register", "aliases": ["register"], "sizes": "p"}
+ ]},
+ {"code": "pen", "category": "स्टेशनरी", "hi": "पेन और पेंसिल", "en": "Pens & Pencils", "aliases": ["pen"], "sizes": "p", "types": [
+  {"code": "ball", "hi": "बॉल पेन", "en": "Ball Pen", "aliases": ["pen", "kalam"], "sizes": "p"},
+  {"code": "gel", "hi": "जेल पेन", "en": "Gel Pen", "aliases": ["gel pen"], "sizes": "p"},
+  {"code": "pencil", "hi": "पेंसिल", "en": "Pencil", "aliases": ["pencil"], "sizes": "p"},
+  {"code": "colour", "hi": "रंग वाली पेंसिल", "en": "Colour Pencils", "aliases": ["crayon"], "sizes": "p"}
+ ]},
+ {"code": "geometry", "category": "स्टेशनरी", "hi": "रबर, स्केल, गोंद", "en": "Erasers, Rulers & Glue", "aliases": ["rubber"], "sizes": "p", "types": [
+  {"code": "eraser", "hi": "रबर", "en": "Eraser", "aliases": ["rubber", "mitane wali"], "sizes": "p"},
+  {"code": "sharpener", "hi": "शार्पनर", "en": "Sharpener", "aliases": ["chheelni"], "sizes": "p"},
+  {"code": "ruler", "hi": "स्केल", "en": "Ruler", "aliases": ["scale", "futta"], "sizes": "p"},
+  {"code": "glue", "hi": "गोंद", "en": "Glue", "aliases": ["gond", "fevicol"], "sizes": "p"},
+  {"code": "tape", "hi": "टेप", "en": "Tape", "aliases": ["cello tape"], "sizes": "p"}
+ ]},
+ {"code": "incense", "category": "पूजा सामग्री", "hi": "अगरबत्ती और धूप", "en": "Incense", "aliases": ["agarbatti"], "sizes": "p", "types": [
+  {"code": "agarbatti", "hi": "अगरबत्ती", "en": "Incense Sticks", "aliases": ["agarbatti"], "sizes": "p"},
+  {"code": "dhoop", "hi": "धूप बत्ती", "en": "Dhoop", "aliases": ["dhoop"], "sizes": "p"},
+  {"code": "camphor", "hi": "कपूर", "en": "Camphor", "aliases": ["kapoor"], "sizes": "g 0 25 50"}
+ ]},
+ {"code": "diya", "category": "पूजा सामग्री", "hi": "दीया और बाती", "en": "Lamps & Wicks", "aliases": ["diya"], "sizes": "p", "types": [
+  {"code": "wick", "hi": "रुई की बाती", "en": "Cotton Wicks", "aliases": ["bati"], "sizes": "p"},
+  {"code": "lamp", "hi": "मिट्टी का दीया", "en": "Clay Lamp", "aliases": ["diya"], "sizes": "p"},
+  {"code": "candle", "hi": "मोमबत्ती", "en": "Candles", "aliases": ["mombatti"], "sizes": "p"}
+ ]},
+ {"code": "pooja", "category": "पूजा सामग्री", "hi": "पूजा का सामान", "en": "Pooja Items", "aliases": ["puja"], "sizes": "p", "types": [
+  {"code": "kumkum", "hi": "रोली कुमकुम", "en": "Kumkum", "aliases": ["roli", "sindoor"], "sizes": "g 0 50 100"},
+  {"code": "chandan", "hi": "चंदन", "en": "Sandalwood Paste", "aliases": ["chandan"], "sizes": "p"},
+  {"code": "mauli", "hi": "मौली", "en": "Sacred Thread", "aliases": ["kalawa", "mauli"], "sizes": "p"},
+  {"code": "coconut", "hi": "पूजा का नारियल", "en": "Coconut", "aliases": ["nariyal"], "sizes": "p"}
+ ]},
+ {"code": "match", "category": "अन्य सामान", "hi": "माचिस", "en": "Matches", "aliases": ["machis"], "sizes": "p", "types": [
+  {"code": "box", "hi": "माचिस की डिब्बी", "en": "Match Box", "aliases": ["machis dibbi"], "sizes": "p"},
+  {"code": "lighter", "hi": "लाइटर", "en": "Lighter", "aliases": ["gas lighter"], "sizes": "p"}
+ ]},
+ {"code": "battery", "category": "अन्य सामान", "hi": "बैटरी और बल्ब", "en": "Batteries & Bulbs", "aliases": ["cell"], "sizes": "p", "types": [
+  {"code": "aa", "hi": "पेंसिल सेल", "en": "AA Battery", "aliases": ["cell", "aa"], "sizes": "p"},
+  {"code": "aaa", "hi": "पतला सेल", "en": "AAA Battery", "aliases": ["aaa cell"], "sizes": "p"},
+  {"code": "bulb", "hi": "एलईडी बल्ब", "en": "LED Bulb", "aliases": ["bulb"], "sizes": "p"}
+ ]},
+ {"code": "disposable", "category": "अन्य सामान", "hi": "डिस्पोज़ल और थैली", "en": "Disposables & Bags", "aliases": ["disposal"], "sizes": "p", "types": [
+  {"code": "cup", "hi": "कागज़ के कप", "en": "Paper Cups", "aliases": ["glass", "cup"], "sizes": "p"},
+  {"code": "plate", "hi": "कागज़ की प्लेट", "en": "Paper Plates", "aliases": ["pattal", "plate"], "sizes": "p"},
+  {"code": "foil", "hi": "एल्युमिनियम फॉयल", "en": "Aluminium Foil", "aliases": ["foil"], "sizes": "p"},
+  {"code": "bag", "hi": "कूड़े की थैली", "en": "Garbage Bags", "aliases": ["kude ki theli"], "sizes": "p"},
+  {"code": "tissue", "hi": "टिशू पेपर", "en": "Tissue Paper", "aliases": ["tissue"], "sizes": "p"}
+ ]},
+ {"code": "fresh", "category": "अन्य सामान", "hi": "फल और सब्जी", "en": "Fruits & Vegetables", "aliases": ["sabji", "fal"], "sizes": "g 0", "types": [
+  {"code": "potato", "hi": "आलू", "en": "Potato", "aliases": ["aloo"]},
+  {"code": "onion", "hi": "प्याज", "en": "Onion", "aliases": ["pyaj", "kanda"]},
+  {"code": "tomato", "hi": "टमाटर", "en": "Tomato", "aliases": ["tamatar"]},
+  {"code": "garlic", "hi": "लहसुन", "en": "Garlic", "aliases": ["lahsun"]},
+  {"code": "ginger", "hi": "अदरक", "en": "Ginger", "aliases": ["adrak"]},
+  {"code": "lemon", "hi": "नींबू", "en": "Lemon", "aliases": ["nimbu"]}
+ ]}
+]

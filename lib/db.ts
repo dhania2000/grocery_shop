@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { Attrs, Group } from './library'
 import type { Pull } from './server/pull'
 import { BANK_NEXT, JOB_STATUS, type BankStatus, type JobStatus } from './core'
 
@@ -12,6 +13,10 @@ export type Product = {
   pricePaise: number; offerPaise?: number; offerUntil?: number | null; costPaise: number; mrpPaise?: number | null; wholesalePaise?: number | null
   stock: number; expiredQty: number; nextExpiry?: string | null; minStock: number; reorderQty: number; favorite: boolean; active: boolean; aliases: string[]; soldCount: number
   brand?: string; description?: string; packLabel?: string; packQty?: number | null; trackExpiry: boolean; taxConfigId?: number | null; hsn?: string; supplierUuid?: string | null; createdAt: number
+  /** Its type in the library (or the parent itself). Empty = not placed yet. netQty = what one packet holds, in netUnit. */
+  groupUuid?: string | null; masterUuid?: string | null; netQty?: number | null; netUnit?: string | null; attrs?: Attrs
+  /** Names of its type and parent, added when the list is read (never stored), so that search and voice know the family. */
+  family?: string[]; parentUuid?: string; familyPhoto?: string
 }
 export type Customer = {
   uuid: string; name: string; nickname?: string; mobile?: string; village?: string; address?: string; type: 'udhar' | 'monthly'; photo?: string; notes?: string
@@ -60,6 +65,7 @@ class ShopDB extends Dexie {
   supplierLedger!: EntityTable<SupplierEntry, 'uuid'>
   purchases!: EntityTable<Purchase, 'uuid'>
   cashSessions!: EntityTable<CashSession, 'uuid'>
+  groups!: EntityTable<Group, 'uuid'>
   meta!: EntityTable<{ key: string; value: unknown }, 'key'>
   outbox!: EntityTable<Outbox, 'seq'>
   carts!: EntityTable<HeldCart, 'id'>
@@ -71,12 +77,13 @@ class ShopDB extends Dexie {
       products: 'uuid', customers: 'uuid', ledger: 'uuid, customerUuid, createdAt', sales: 'uuid, createdAt, customerUuid', expenses: 'uuid, createdAt', services: 'uuid, status, createdAt', bankTxns: 'uuid, status, createdAt',
       suppliers: 'uuid', supplierLedger: 'uuid, supplierUuid, createdAt', purchases: 'uuid, supplierUuid, createdAt', cashSessions: 'uuid, day', meta: 'key', outbox: '++seq, &id, state', carts: 'id, at',
     })
+    this.version(2).stores({ groups: 'uuid' })
   }
 }
 export const db = new ShopDB()
 
 /** Tables that are a copy of the server and are replaced on every pull. */
-export const MIRROR = ['products', 'customers', 'ledger', 'sales', 'expenses', 'services', 'bankTxns', 'suppliers', 'supplierLedger', 'purchases', 'cashSessions'] as const
+export const MIRROR = ['products', 'customers', 'ledger', 'sales', 'expenses', 'services', 'bankTxns', 'suppliers', 'supplierLedger', 'purchases', 'cashSessions', 'groups'] as const
 
 /** cash: which way the principal moves through the galla. out = shop gives cash, in = customer gives cash. */
 export const BANK_TYPES: Record<BankTxnType, { label: string; cash: 'out' | 'in' | 'none'; providers: string[] }> = {

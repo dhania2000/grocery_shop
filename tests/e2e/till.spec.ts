@@ -7,6 +7,7 @@ test('calculator: tap items, the total adds itself, and it becomes a bill', asyn
   for (const [k, v] of [['दुकान का नाम', 'गणित स्टोर'], ['आपका नाम', 'गीता'], ['ईमेल', 'calc@test.in'], [/नया पासवर्ड/, 'geetaPass1'], ['पासवर्ड फिर से डालें', 'geetaPass1']] as const) await page.getByLabel(k).fill(v)
   await page.getByRole('button', { name: 'खाता बनाएँ' }).click()
   await page.getByRole('button', { name: /^नया सामान जोड़ें/ }).click()
+  await page.getByRole('button', { name: 'एक ही पन्ने पर सब भरें' }).click()
   await page.getByLabel('सामान का नाम', { exact: true }).fill('देसी घी')
   await page.getByLabel(/बेचने का भाव/).fill('600')
   await page.getByLabel(/खरीद भाव/).fill('500')

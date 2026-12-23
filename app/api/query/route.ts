@@ -1,6 +1,7 @@
 import { json, route } from '@/lib/server/api'
 import { AuthError, UserError } from '@/lib/server/errors'
 import { checkIntegrity } from '@/lib/server/integrity'
+import { masterLibrary, reviews } from '@/lib/server/library'
 import { getPool } from '@/lib/server/mysql'
 import type { Me, Permission } from '@/lib/permissions'
 
@@ -28,6 +29,9 @@ const QUERIES: Record<string, Q> = {
       return all('SELECT h.to_status status, h.note, h.changed_at at, u.name who FROM service_status_history h LEFT JOIN users u ON u.id=h.changed_by WHERE h.service_request_id=? ORDER BY h.id', [j.id])
     },
   },
+  /** The shared master library: names, types and sizes only. No shop's prices or stock are in it. */
+  library: { run: () => masterLibrary() },
+  'library-reviews': { perm: 'product.manage', run: (me) => reviews(me) },
   backups: { perm: 'backup.manage', run: () => all('SELECT id, backup_type type, size_bytes size, is_encrypted encrypted, status, started_at at FROM backup_metadata ORDER BY id DESC LIMIT 20') },
   devices: { run: (me) => all(`SELECT id, user_agent agent, ip_address ip, created_at at FROM user_sessions WHERE user_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 20`, [me.id]) },
 }

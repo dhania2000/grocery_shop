@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Mic } from 'lucide-react'
 import { addCredit, addExpense, receivePayment } from '@/lib/actions'
 import { db, type Customer } from '@/lib/db'
+import { familyProducts, groupMap } from '@/lib/library-store'
 import { priceUnit, qtyLabel, rupees } from '@/lib/money'
 import { canRoute, type Permission } from '@/lib/permissions'
 import { useShop } from '@/lib/sync'
@@ -33,10 +34,15 @@ function Inside({ onClose }: { onClose: () => void }) {
   const leave = (r: Route) => { onClose(); go(r) }
   const handle = async (text: string) => {
     setHeard(text)
-    const a = understand(text, { products: (await db.products.toArray()).filter((p) => p.active), customers: await db.customers.toArray(), expenseCategories: shop?.expenseCategories.map((c) => c.name) ?? [] })
+    const a = understand(text, { products: (await familyProducts()).filter((p) => p.active), groups: [...(await groupMap()).values()].filter((g) => g.active).sort((x, y) => Number(x.level === 'type') - Number(y.level === 'type')), customers: await db.customers.toArray(), expenseCategories: shop?.expenseCategories.map((c) => c.name) ?? [] })
     setAsk(a)
     setWho('customers' in a && a.customers.length === 1 ? a.customers[0] : null)
     if (a.kind === 'sale' && can('sale.create')) return leave({ name: 'pos', say: text })
+    if (a.kind === 'library') {
+      const g = a.group
+      const r: Route = !a.add || !g ? { name: 'library', q: a.q } : g.level === 'type' ? { name: 'library', parent: g.parentUuid ?? undefined, type: g.uuid, add: 'variant' } : { name: 'library', parent: g.uuid, add: 'type' }
+      if (me && canRoute(me, r)) return leave(r)
+    }
     if (a.kind === 'open') { const r = { name: a.screen } as Route; if (me && canRoute(me, r)) return leave(r) }
     if (a.kind === 'balance' && a.customers.length === 1) tellBalance(a.customers[0])
     if (a.kind === 'stock' && a.products[0]) speak(`${a.products[0].nameHi} ${qtyLabel(a.products[0], a.products[0].stock)} बचा है, भाव ${a.products[0].pricePaise / 100} रुपये`)
@@ -56,7 +62,7 @@ function Inside({ onClose }: { onClose: () => void }) {
     <div className="flex flex-col gap-4">
       <button type="button" onClick={listen} aria-pressed={on} className={cn('mx-auto flex size-28 items-center justify-center rounded-full', on ? 'animate-pulse bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground')} aria-label={on ? 'सुन रहे हैं, रोकें' : 'दबाकर बोलें'}><Mic className="size-14" aria-hidden="true" /></button>
       <p aria-live="polite" className="text-center text-xl font-semibold">{on ? 'सुन रहे हैं…' : heard ? `"${heard}"` : 'दबाएँ और बोलें'}</p>
-      {!ask && <ul className="flex flex-col gap-1 text-center text-lg text-muted-foreground"><li>"रमेश के खाते में 200 उधार लिखो"</li><li>"सीता ने 500 रुपये दिए"</li><li>"रमेश का कितना बाकी है"</li><li>"चीनी कितनी बची है"</li><li>"2 किलो चीनी बेचो"</li><li>"बिजली का 1200 रुपये खर्च"</li></ul>}
+      {!ask && <ul className="flex flex-col gap-1 text-center text-lg text-muted-foreground"><li>"रमेश के खाते में 200 उधार लिखो"</li><li>"सीता ने 500 रुपये दिए"</li><li>"रमेश का कितना बाकी है"</li><li>"चीनी कितनी बची है"</li><li>"सरसों का तेल दिखाओ"</li><li>"2 किलो चीनी बेचो"</li><li>"बिजली का 1200 रुपये खर्च"</li></ul>}
       {barred && <Note bad>इस काम की अनुमति आपके पास नहीं है</Note>}
       {ask && !barred && (
         <>

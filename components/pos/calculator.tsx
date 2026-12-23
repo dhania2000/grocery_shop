@@ -50,7 +50,7 @@ export function Calculator({ products, lines, total, priceFor, onQty, onEdit, on
             return (
               <div key={p.uuid} className={cn('flex flex-wrap items-center gap-2 rounded-2xl border-2 p-2', line && 'border-primary bg-secondary', p.stock <= 0 && 'opacity-60')}>
                 <button type="button" aria-label={`${p.nameHi} जोड़ें`} disabled={full} onClick={() => more(perUnit(p))} className="flex min-h-14 min-w-40 flex-1 items-center gap-3 text-left">
-                  <Pic src={p.image} alt={p.nameHi} className="size-14 shrink-0" />
+                  <Pic src={p.image ?? p.familyPhoto} alt={p.nameHi} className="size-14 shrink-0" />
                   <span className="min-w-0">
                     <span className="block break-words font-heading text-lg font-bold leading-tight">{p.nameHi}</span>
                     <span className="block text-base">{rupees(priceFor(p))} / {priceUnit(p)}</span>

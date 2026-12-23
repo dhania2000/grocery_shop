@@ -5,14 +5,14 @@ import { ArrowLeft, Delete, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useNav, type Route } from './nav'
 
-export function ScreenHeader({ title, back, action }: { title: string; back?: Route; action?: ReactNode }) {
+export function ScreenHeader({ title, back, action }: { title: string; back?: Route | (() => void); action?: ReactNode }) {
   const { go } = useNav()
   return (
     <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur">
       {back && (
         <button
           type="button"
-          onClick={() => go(back)}
+          onClick={() => (typeof back === 'function' ? back() : go(back))}
           className="flex size-12 items-center justify-center rounded-full bg-card shadow-sm"
           aria-label="वापस"
         >
@@ -91,7 +91,7 @@ export function Sheet({
 }
 
 /** Large on-screen numeric keypad that edits a rupee string. */
-export function Numpad({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+export function Numpad({ value, onChange, label, unit }: { value: string; onChange: (v: string) => void; label: string; /** Shown after the number instead of ₹ before it. */ unit?: string }) {
   const press = (k: string) => {
     if (k === 'del') return onChange(value.slice(0, -1))
     if (k === '.' && value.includes('.')) return
@@ -106,7 +106,7 @@ export function Numpad({ value, onChange, label }: { value: string; onChange: (v
         aria-live="polite"
         className="mb-3 block rounded-2xl bg-muted px-4 py-3 text-right font-heading text-5xl font-bold tabular"
       >
-        ₹{value || '0'}
+        {unit ? `${value || '0'} ${unit}` : `₹${value || '0'}`}
       </output>
       <div className="grid grid-cols-3 gap-2">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map((k) => (

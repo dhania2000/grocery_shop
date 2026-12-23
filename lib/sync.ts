@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
 import { db, MIRROR, type Ref } from './db'
+import type { Library } from './library'
 import type { Commands } from './server/commands'
 
 type Status = { state: 'idle' | 'busy' | 'offline' | 'login' | 'error'; last: number | null }
@@ -42,11 +43,18 @@ async function pullNow() {
     await db.transaction('rw', db.tables, async () => {
       // Work written while the answer was on its way must not vanish from the screen; the next round brings both.
       if (await pendingMine().count()) return
-      for (const t of MIRROR) { await db.table(t).clear(); await db.table(t).bulkPut(p[t]) }
+      for (const t of MIRROR) { await db.table(t).clear(); await db.table(t).bulkPut(p[t] ?? []) }
       await db.meta.bulkPut([{ key: 'ref', value: p.ref }, { key: 'rev', value: p.rev }, { key: 'me', value: p.me }])
     })
   }
+  await pullLibrary().catch(() => {})
   set({ state: 'idle', last: Date.now() })
+}
+/** The shared library is big and rarely changes, so it is fetched only when it did. */
+async function pullLibrary() {
+  const want = (await getRef())?.library
+  if (!want || (await db.meta.get('library'))?.value && ((await db.meta.get('library'))!.value as Library).rev === want) return
+  await db.meta.put({ key: 'library', value: await call('/api/query?kind=library') })
 }
 
 const locked = <T,>(run: () => Promise<T>): Promise<T> => (navigator.locks ? navigator.locks.request('ad-sync', run) as Promise<T> : run())

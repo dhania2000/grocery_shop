@@ -2,30 +2,38 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Calculator as CalculatorIcon, Mic, PauseCircle, PenLine, Plus, Star, Trash2, UserRound } from 'lucide-react'
+import { Calculator as CalculatorIcon, Layers, Mic, PauseCircle, PenLine, Plus, Star, Trash2, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { billTotals, lineAmount } from '@/lib/core'
 import { completeSale, roundsBill, type CartLine, type Tender } from '@/lib/actions'
 import { db, type Customer, type Product } from '@/lib/db'
+import type { Group } from '@/lib/library'
+import { useGroups } from '@/lib/library-store'
 import { priceUnit, qtyForAmount, qtyLabel, rupees, toPaise } from '@/lib/money'
 import { productFields, search } from '@/lib/search'
 import { canRoute } from '@/lib/permissions'
 import { useShop } from '@/lib/sync'
-import { parseVoice, speak } from '@/lib/voice'
+import { parseVoice, speak, spokenQty } from '@/lib/voice'
 import { cn } from '@/lib/utils'
 import { Check, Chips, CustomerPicker, Empty, More, Pic, Row, Rs, SearchBox, Text, useListen, useProducts, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { VariantCard } from '../library/cards'
 import { Calculator } from '../pos/calculator'
 import { QuantitySheet } from '../pos/quantity-sheet'
 import { Receipt } from '../pos/receipt'
 import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 
+/** Either one item, or a family with several items to choose from. */
+type Tile = { p: Product; g?: undefined; all?: undefined } | { p?: undefined; g: Group; all: Product[] }
 type Cart = { lines: CartLine[]; customerUuid?: string; discount: string }
 const EMPTY: Cart = { lines: [], discount: '' }
 
 export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
-  const products = useProducts()
+  const everything = useProducts()
+  // Without a price it is kept in the shop's list, but nobody can be billed for it.
+  const products = useMemo(() => everything?.filter((p) => p.pricePaise > 0), [everything])
+  const groups = useGroups()
   const shop = useShop()
   const { me, can } = useMe()
   const { go } = useNav()
@@ -34,7 +42,7 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('सब')
   const [picked, setPicked] = useState<Product | null>(null)
-  const [choices, setChoices] = useState<{ list: Product[]; then: (p: Product) => void } | null>(null)
+  const [choices, setChoices] = useState<{ title?: string; list: Product[]; then: (p: Product) => void } | null>(null)
   const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | null>(calc ? 'calc' : null)
   const [editing, setEditing] = useState<CartLine | null>(null)
   const [done, setDone] = useState<string | null>(null)
@@ -48,6 +56,22 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
   const t = billTotals(cart.lines, toPaise(cart.discount), roundsBill(shop?.settings))
   const categories = useMemo(() => ['सब', 'पसंद', ...(shop?.categories ?? []).filter((c) => products?.some((p) => p.category === c))], [products, shop])
   const visible = useMemo(() => search((products ?? []).filter((p) => query || category === 'सब' || (category === 'पसंद' ? p.favorite : p.category === category)).sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.soldCount - a.soldCount), query, productFields), [products, query, category])
+
+  /** One picture per family: with a single item it is that item, with more it opens the choice. Pinned items also stand alone at the top. */
+  const tiles = useMemo(() => {
+    if (query || category === 'पसंद' || !groups) return visible.map((p) => ({ p }) as Tile)
+    const size = new Map<string, Product[]>()
+    for (const p of visible) if (p.parentUuid) size.set(p.parentUuid, [...(size.get(p.parentUuid) ?? []), p])
+    const done = new Set<string>()
+    return visible.flatMap((p): Tile[] => {
+      const all = p.parentUuid ? size.get(p.parentUuid)! : [p]
+      const g = p.parentUuid ? groups.get(p.parentUuid) : undefined
+      if (!g || all.length === 1) return [{ p }]
+      const out: Tile[] = p.favorite ? [{ p }] : []
+      if (!done.has(g.uuid) && all.some((x) => !x.favorite) && !p.favorite) { done.add(g.uuid); out.push({ g, all }) }
+      return out
+    })
+  }, [visible, query, category, groups])
 
   const add = (p: Product, qtyBase: number, byAmount = false, quiet = false) => {
     const same = cart.lines.find((l) => l.productUuid === p.uuid && !l.byAmount && !byAmount && !l.discountPaise && !l.free && l.unitPricePaise === priceFor(p, customer))
@@ -70,12 +94,12 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
     if (v.kind === 'unknown') { setQuery(text.replace(/[।.]/g, '')); return toast.error(`"${text}" नहीं मिला`) }
     const then = (p: Product) => {
       setChoices(null)
-      const q = v.amountPaise ? qtyForAmount(v.amountPaise, priceFor(p, customer), p.mode, Number(shop?.settings.weighing_precision_g ?? 5)) : v.qtyBase
+      const q = v.amountPaise ? qtyForAmount(v.amountPaise, priceFor(p, customer), p.mode, Number(shop?.settings.weighing_precision_g ?? 5)) : spokenQty(text, p)
       if (!q) return setPicked(p)
       add(p, q, !!v.amountPaise)
       speak(`${p.nameHi} ${qtyLabel(p, q)} जुड़ गया`)
     }
-    if (v.matches.length > 1) setChoices({ list: v.matches, then })
+    if (v.matches.length > 1) { setChoices({ list: v.matches, then }); speak(`कौन सा? ${v.matches.slice(0, 5).map((p) => p.nameHi).join('. ')}`) }
     else then(v.matches[0])
   }
   const [listening, listen] = useListen(hear)
@@ -103,16 +127,23 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
         </div>
         <BigButton variant="outline" onClick={() => setOpen('calc')}><CalculatorIcon className="size-6" aria-hidden="true" />कैलकुलेटर</BigButton>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          <More list={visible} step={40}>{(p) => (
+          <More list={tiles} step={40}>{({ p, g, all }) => g ? (
+            <button key={g.uuid} type="button" onClick={() => setChoices({ title: g.nameHi, list: all, then: (x) => { setChoices(null); setPicked(x) } })} className="relative flex flex-col gap-2 rounded-3xl border-2 border-primary/30 bg-card p-3 text-left shadow-sm active:scale-[0.98]">
+              <Pic src={g.image ?? all.find((x) => x.image)?.image} alt={g.nameHi} className="h-24 w-full" />
+              <span className="font-heading text-lg font-bold leading-tight">{g.nameHi}</span>
+              <span className="flex items-center gap-1 text-base font-semibold text-primary"><Layers className="size-5" aria-hidden="true" />{all.length} तरह का</span>
+              <span className={cn('text-sm', all.some((x) => x.stock > 0) ? 'text-muted-foreground' : 'font-semibold text-destructive')}>{all.some((x) => x.stock > 0) ? 'दबाकर चुनें' : 'माल खत्म'}</span>
+            </button>
+          ) : (
             <button key={p.uuid} type="button" onClick={() => setPicked(p)} className="relative flex flex-col gap-2 rounded-3xl bg-card p-3 text-left shadow-sm active:scale-[0.98]">
-              <Pic src={p.image} alt={p.nameHi} className="h-24 w-full" />
+              <Pic src={p.image ?? p.familyPhoto} alt={p.nameHi} className="h-24 w-full" />
               {p.favorite && <Star className="absolute right-4 top-4 size-5 fill-accent text-accent" aria-hidden="true" />}
               <span className="font-heading text-lg font-bold leading-tight">{p.nameHi}</span>
               <span className="text-base"><strong className="tabular">{rupees(priceFor(p, customer))}</strong> / {priceUnit(p)}</span>
               <span className={cn('text-sm', p.stock <= p.minStock ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{p.stock <= 0 ? 'माल खत्म' : `${qtyLabel(p, p.stock)} बचा`}</span>
             </button>)}</More>
         </div>
-        {products && !visible.length && <Empty>{products.length ? 'यह सामान नहीं मिला' : 'अभी कोई सामान नहीं जोड़ा'}{can('product.manage') && <button type="button" onClick={() => go({ name: 'product' })} className="mx-auto mt-3 flex min-h-12 items-center gap-2 font-bold text-primary"><Plus className="size-6" aria-hidden="true" />नया सामान जोड़ें</button>}</Empty>}
+        {products && !visible.length && <Empty>{products.length ? 'यह सामान नहीं मिला' : 'अभी कोई सामान नहीं जोड़ा'}{can('product.manage') && <button type="button" onClick={() => go({ name: 'library', add: 'product', q: query || undefined })} className="mx-auto mt-3 flex min-h-12 items-center gap-2 font-bold text-primary"><Plus className="size-6" aria-hidden="true" />नया सामान जोड़ें</button>}</Empty>}
       </div>
 
       {cart.lines.length > 0 && (
@@ -122,7 +153,7 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
       )}
 
       <QuantitySheet product={picked} pricePaise={picked ? priceFor(picked, customer) : 0} precision={Number(shop?.settings.weighing_precision_g ?? 5)} onClose={() => setPicked(null)} onAdd={add} />
-      <Sheet open={!!choices} onClose={() => setChoices(null)} title="कौन सा?"><div className="flex flex-col gap-2">{choices?.list.slice(0, 12).map((p) => <Row key={p.uuid} icon={<Pic src={p.image} alt={p.nameHi} className="size-12" />} title={p.nameHi} right={rupees(p.pricePaise)} onClick={() => choices.then(p)} />)}</div></Sheet>
+      <Sheet open={!!choices} onClose={() => setChoices(null)} title={choices?.title ?? 'कौन सा?'}><div className="grid grid-cols-2 gap-3">{choices?.list.slice(0, 30).map((p) => <VariantCard key={p.uuid} p={p.pricePaise === priceFor(p, customer) ? p : { ...p, pricePaise: priceFor(p, customer) }} photo={p.familyPhoto} onClick={() => choices.then(p)} />)}</div></Sheet>
       <Sheet open={open === 'misc'} onClose={() => setOpen(null)} title="बिना सूची का सामान"><Misc onAdd={(l) => { setCart({ ...cart, lines: [...cart.lines, l] }); setOpen(null) }} /></Sheet>
       <Sheet open={open === 'held'} onClose={() => setOpen(null)} title="रुके हुए बिल">
         <div className="flex flex-col gap-2">

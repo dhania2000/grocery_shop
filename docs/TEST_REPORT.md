@@ -5,8 +5,8 @@ Run on 23 December 2026, Windows 11, Node 24, MySQL 8.0, Microsoft Edge.
 | Check | Result |
 |---|---|
 | Type check (`pnpm typecheck`) | no errors |
-| Unit and database tests (`pnpm test`) | 80 of 80 passed |
-| Browser tests on the production build (`pnpm test:e2e`) | 6 of 6 passed |
+| Unit and database tests (`pnpm test`) | 109 of 109 passed |
+| Browser tests on the production build (`pnpm test:e2e`) | 10 of 10 passed |
 | Production build | passed |
 
 Database tests run against a real MySQL, not a stand-in. After each file the books are checked: debits = credits, and customer, supplier, stock, cash, bank and wallet balances equal their ledgers.
@@ -37,6 +37,21 @@ Database tests run against a real MySQL, not a stand-in. After each file the boo
 | 24 | Backup restored into an empty database | access: 24 |
 
 The browser tests also open every screen at 390 px and check for errors, sideways scrolling and buttons under 44 px.
+
+## Product library
+
+| Acceptance test | Where |
+|---|---|
+| 1, 2 Sugar and all its types | library: the shared library; browser: zlibrary |
+| 3, 13 Activate a variant; own price | library: 3–13; browser |
+| 4, 5, 6, 7 New type, packaged variant, parent, plain item | library: own type…; browser (type made offline) |
+| 8, 9, 10, 11, 12 250 g, ₹20, one packet; separate stock; no extra stock rows | library: 250 g, 20 rupees…; browser |
+| 14 Search and spoken sentences | library: 14; words |
+| 15 Other shops | library: 15 and 19; shops |
+| 16, 17 Old bills; archived items | library: 16, 17 and 19 |
+| 18 Phone 360 and 390, tablet 820, computer 1366 | browser: zlibrary |
+| 19 Roles | library: 15 and 19 |
+| 20 Everything from before | all other tests |
 
 ## Speed
 

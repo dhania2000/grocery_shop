@@ -17,7 +17,7 @@ export async function migrate(uri, log = console.log) {
     const applied = new Set(done.map((r) => r.name))
     // Databases created earlier through phpMyAdmin already hold the base schema and maybe later files.
     const has = async (table) => (await conn.query('SHOW TABLES LIKE ?', [table]))[0].length > 0
-    const already = { 'apni_dukaan.sql': await has('organizations'), '002_business_engine.sql': await has('supplier_ledger') }
+    const already = { 'apni_dukaan.sql': await has('organizations'), '002_business_engine.sql': await has('supplier_ledger'), '003_product_library.sql': await has('catalog_reviews') }
     const files = ['apni_dukaan.sql', ...(await readdir(path.join(root, 'migrations'))).filter((f) => f.endsWith('.sql')).sort()]
     for (const f of files) {
       if (applied.has(f)) continue

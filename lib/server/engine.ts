@@ -4,6 +4,7 @@ import type { z } from 'zod'
 import type { Me, Permission } from '@/lib/permissions'
 import { fiscalYear, istDate, unitsPer, type SellMode } from '@/lib/core'
 import { AuthError, UserError } from './errors'
+import { libraryReady } from './library'
 import { getPool } from './mysql'
 
 export type Row = RowDataPacket & Record<string, any>
@@ -189,7 +190,7 @@ export async function moveMoney(ctx: Ctx, m: Money, paise: number, kind: string,
 export const modeOf = (p: Row): SellMode => (p.sell_mode === 'packed' ? 'packed' : p.sell_mode === 'loose_volume' ? 'volume' : 'weight')
 
 export type StockMove = {
-  type: 'opening' | 'purchase' | 'sale' | 'sale_return' | 'purchase_return' | 'adjustment' | 'damage' | 'expiry' | 'theft' | 'own_use' | 'stock_count'
+  type: 'opening' | 'purchase' | 'sale' | 'sale_return' | 'purchase_return' | 'adjustment' | 'damage' | 'expiry' | 'theft' | 'own_use' | 'stock_count' | 'transfer'
   /** + in, − out; base units */
   qty: number
   /** Value of goods coming in. Goods going out always leave at average cost. */
@@ -346,6 +347,8 @@ export async function runCommand(registry: Record<string, Handler>, me: Me, cmd:
   const id = String(cmd?.id ?? '')
   const h = Object.hasOwn(registry, String(cmd?.type)) ? registry[cmd.type] : undefined
   if (!UUID.test(id) || !h) return { id, ok: false, error: 'गलत अनुरोध' }
+  // Before any transaction: adding tables while one is open would wait for itself.
+  await libraryReady()
   const conn = await getPool().getConnection()
   try {
     if (!h.perm.some((p) => me.permissions.includes(p))) {

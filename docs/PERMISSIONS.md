@@ -1,5 +1,7 @@
 # Permissions
 
+Product library: looking needs any stock, purchase or item right; adding, editing, placing, hiding and sending to the shared list need `product.manage`; repacking needs `stock.adjust`; deciding on the shared list needs `settings.manage` in the first shop; family reports need `report.profit`.
+
 The server checks these on every request. ⚠ marks a sensitive right. The owner can change roles or make new ones in the app (कर्मचारी → किस काम वाले को क्या करने दें); this is the starting set.
 
 | Permission | काम | मालिक | सेल्समैन | कैशियर | CSC ऑपरेटर | मुनीम | मैनेजर | ई-मित्र कर्मचारी | माल संभालने वाला |

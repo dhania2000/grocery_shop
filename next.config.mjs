@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 const dev = process.env.NODE_ENV !== 'production'
 // Next.js puts small inline scripts in every page, so 'unsafe-inline' stays; nothing may load from another site.
 const csp = [
@@ -10,7 +12,8 @@ const nextConfig = {
   poweredByHeader: false,
   images: { unoptimized: true },
   serverExternalPackages: ['mysql2', 'exceljs'],
-  env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
+  // The app adds the library's tables by itself; only server code reads LIBRARY_SQL.
+  env: { LIBRARY_SQL: readFileSync(new URL('./database/migrations/003_product_library.sql', import.meta.url), 'utf8'), NEXT_PUBLIC_BUILD: Date.now().toString(36) },
   headers: async () => [
     {
       source: '/:path*',

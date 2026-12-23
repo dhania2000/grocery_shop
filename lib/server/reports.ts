@@ -1,5 +1,6 @@
 import type { Me, Permission } from '@/lib/permissions'
 import { AuthError, UserError } from './errors'
+import { needLibrary } from './library'
 import { getPool } from './mysql'
 
 export type Col = { key: string; label: string; type?: 'money' | 'num' | 'date' | 'time' }
@@ -52,6 +53,23 @@ export async function profit(shop: number, from: string, to: string) {
   return { income, cogs, loss, expenses, totalIncome, opex, grossGrocery: of('4000') - cogs, grossProfit: totalIncome - cogs, netProfit: totalIncome - cogs - loss - opex, unverifiedBills: u.n as number, uncostedCreditPaise: q.p as number, pendingCommission: c.p as number }
 }
 
+/**
+ * Sales, purchases and stock of every item with its family beside it. The shop's own wording and grouping win over the shared ones.
+ * What is inside a packet counts as weight or volume, so 1 kg packets and loose kilos can be added up; if any part has another unit, no total is shown.
+ */
+const family = `WITH item AS (SELECT p.id, p.name_hi item, p.is_active active, COALESCE(pr.id, g.id, -p.id) pid, IF(g.level='type', g.id, NULL) tid, COALESCE(po.name_hi, pr.name_hi, go.name_hi, g.name_hi, p.name_hi) parent, IF(g.level='type', COALESCE(go.name_hi, g.name_hi), 'बिना प्रकार') type,
+    IF(p.sell_mode='packed', COALESCE(p.net_qty,1), 1) f, IF(p.sell_mode='packed', IF(p.net_qty IS NULL,'pc',COALESCE(p.net_unit,'g')), p.base_unit_code) u, ${per} per, ${unit} unit, p.selling_price_paise price, COALESCE(b.qty_on_hand,0) stock, COALESCE(b.value_paise,0) worth, COALESCE(b.avg_cost_paise_per_sale_unit,0) rate,
+    COALESCE(x.sold,0) sold, COALESCE(x.total,0) total, COALESCE(x.cost,0) cost, COALESCE(x.unknown,0) unknown, COALESCE(y.bought,0) bought
+  FROM products p LEFT JOIN catalog_groups g ON g.id=p.group_id LEFT JOIN catalog_groups go ON go.master_id=g.id AND go.shop_id=p.shop_id LEFT JOIN catalog_groups pr ON pr.id=COALESCE(go.parent_id, g.parent_id) LEFT JOIN catalog_groups po ON po.master_id=pr.id AND po.shop_id=p.shop_id
+  LEFT JOIN inventory_balances b ON b.product_id=p.id
+  LEFT JOIN (SELECT i.product_id, SUM(i.qty_base-i.returned_qty_base) sold, ROUND(SUM((i.line_total_paise-i.tax_paise)*(1-i.returned_qty_base/i.qty_base))) total, ROUND(SUM(COALESCE(i.line_cost_paise,0)*(1-i.returned_qty_base/i.qty_base))) cost, SUM(i.line_cost_paise IS NULL) unknown FROM sale_items i JOIN sales s ON s.id=i.sale_id WHERE ${live} AND i.product_id IS NOT NULL AND ${within('s.created_at')} GROUP BY i.product_id) x ON x.product_id=p.id
+  LEFT JOIN (SELECT i.product_id, SUM(i.landed_cost_paise) bought FROM purchase_invoice_items i JOIN purchase_invoices pi ON pi.id=i.purchase_invoice_id WHERE pi.shop_id={shop} AND ${within('pi.created_at')} GROUP BY i.product_id) y ON y.product_id=p.id
+  WHERE p.shop_id={shop} AND p.deleted_at IS NULL)`
+const twice = (a: Args) => [a.from, a.to, a.from, a.to]
+const physical = (q: string) => `IF(COUNT(DISTINCT IF(${q}<>0,u,NULL))=1, ROUND(SUM(${q}*f)/IF(MAX(IF(${q}<>0,u,NULL))='pc',1,1000),2), NULL)`
+const physicalUnit = (q: string) => `IF(COUNT(DISTINCT IF(${q}<>0,u,NULL))=1, CASE MAX(IF(${q}<>0,u,NULL)) WHEN 'g' THEN 'किलो' WHEN 'ml' THEN 'लीटर' ELSE 'पीस' END, '')`
+const familyNote = 'मात्रा तभी जुड़ती है जब सबकी नाप एक हो। बिल पर दी गई छूट इसमें नहीं घटी है। "अधूरा" मतलब खरीद भाव पता नहीं।'
+
 const statementCols = [at('t', 'तारीख'), t('what', 'विवरण'), m('plus', 'बढ़ा'), m('minus', 'घटा'), m('balance', 'बाकी')]
 const aging = (due: string) => [0, 7, 30, 60].map((lo, i, a) => `SUM(IF(age>=${lo}${a[i + 1] ? ` AND age<${a[i + 1]}` : ''},${due},0)) b${i}`).join(', ')
 const agingCols = [t('name', 'नाम'), t('mobile', 'मोबाइल'), m('b0', '0–6 दिन'), m('b1', '7–29 दिन'), m('b2', '30–59 दिन'), m('b3', '60+ दिन'), m('total', 'कुल')]
@@ -69,6 +87,12 @@ export const REPORTS: Record<string, Def> = {
     sql: `SELECT name, total, cost, total-cost profit, ROUND((total-cost)*100/NULLIF(total,0),1) margin, IF(unknown>0,'अधूरा','पक्का') sure FROM (SELECT i.item_name name, ROUND(SUM((i.line_total_paise-i.tax_paise)*(1-i.returned_qty_base/i.qty_base))) total, ROUND(SUM(COALESCE(i.line_cost_paise,0)*(1-i.returned_qty_base/i.qty_base))) cost, SUM(i.line_cost_paise IS NULL) unknown FROM sale_items i JOIN sales s ON s.id=i.sale_id WHERE ${live} AND ${within('s.created_at')} GROUP BY i.product_id, i.item_name) x ORDER BY profit DESC` },
   category_sales: { title: 'श्रेणी के हिसाब से बिक्री', group: 'बिक्री', perm: 'report.view', cols: [t('name', 'श्रेणी'), m('total', 'बिक्री')], args: range,
     sql: `SELECT COALESCE(c.name_hi,'बिना सूची का सामान') name, SUM(i.line_total_paise) total FROM sale_items i JOIN sales s ON s.id=i.sale_id LEFT JOIN products p ON p.id=i.product_id LEFT JOIN product_categories c ON c.id=p.category_id WHERE ${live} AND ${within('s.created_at')} GROUP BY c.id ORDER BY total DESC` },
+  parent_report: { title: 'मुख्य सामान के हिसाब से', group: 'सामान का परिवार', perm: 'report.profit', cols: [t('name', 'मुख्य सामान'), n('variants', 'चालू सामान'), n('qty', 'बिका'), t('unit', 'नाप'), m('total', 'बिक्री'), m('bought', 'खरीद'), m('profit', 'कमाई'), t('sure', 'भरोसा')], args: twice, note: familyNote,
+    sql: `${family} SELECT MAX(parent) name, SUM(active) variants, ${physical('sold')} qty, ${physicalUnit('sold')} unit, SUM(total) total, SUM(bought) bought, SUM(total)-SUM(cost) profit, IF(SUM(unknown)>0,'अधूरा','पक्का') sure FROM item GROUP BY pid ORDER BY total DESC, name` },
+  type_report: { title: 'प्रकार के हिसाब से', group: 'सामान का परिवार', perm: 'report.profit', cols: [t('parent', 'मुख्य सामान'), t('name', 'प्रकार'), n('qty', 'बिका'), t('unit', 'नाप'), m('total', 'बिक्री'), m('bought', 'खरीद'), n('stock', 'बचा'), t('stockUnit', 'नाप'), m('worth', 'बचे माल की कीमत'), m('profit', 'कमाई'), t('sure', 'भरोसा')], args: twice, note: familyNote,
+    sql: `${family} SELECT MAX(parent) parent, MAX(type) name, ${physical('sold')} qty, ${physicalUnit('sold')} unit, SUM(total) total, SUM(bought) bought, ${physical('stock')} stock, ${physicalUnit('stock')} stockUnit, SUM(worth) worth, SUM(total)-SUM(cost) profit, IF(SUM(unknown)>0,'अधूरा','पक्का') sure FROM item GROUP BY pid, tid ORDER BY parent, total DESC, name` },
+  variant_report: { title: 'हर सामान की पूरी जानकारी', group: 'सामान का परिवार', perm: 'report.profit', cols: [t('parent', 'मुख्य सामान'), t('name', 'सामान'), n('stock', 'बचा'), t('unit', 'नाप'), m('rate', 'औसत खरीद'), m('new', 'बेचने का भाव'), n('moves', 'आना-जाना'), n('sold', 'बिका'), m('total', 'बिक्री'), m('profit', 'कमाई'), n('margin', '%'), t('sure', 'भरोसा')], args: (a) => [...twice(a), a.from, a.to], note: familyNote,
+    sql: `${family} SELECT parent, item name, ROUND(stock/per,3) stock, unit, rate, price \`new\`, COALESCE(z.moves,0) moves, ROUND(sold/per,3) sold, total, total-cost profit, ROUND((total-cost)*100/NULLIF(total,0),1) margin, IF(unknown>0,'अधूरा','पक्का') sure FROM item LEFT JOIN (SELECT product_id, COUNT(*) moves FROM inventory_movements WHERE shop_id={shop} AND ${within('created_at')} GROUP BY product_id) z ON z.product_id=item.id ORDER BY parent, total DESC, name` },
   employee_sales: { title: 'कर्मचारी के हिसाब से बिक्री', group: 'बिक्री', perm: 'report.view', cols: [t('name', 'कर्मचारी'), n('bills', 'बिल'), m('total', 'बिक्री'), m('discount', 'छूट')], args: range,
     sql: `SELECT COALESCE(u.name,'-') name, COUNT(*) bills, SUM(s.total_paise) total, SUM(s.item_discount_paise+s.bill_discount_paise) discount FROM sales s LEFT JOIN users u ON u.id=s.created_by WHERE ${live} AND ${within('s.created_at')} GROUP BY u.id ORDER BY total DESC` },
   method_sales: { title: 'पैसे कैसे मिले', group: 'बिक्री', perm: 'report.view', cols: [t('name', 'तरीका'), n('bills', 'बिल'), m('total', 'रकम')], args: range,
@@ -220,6 +244,7 @@ export async function runReport(me: Me, key: string, range: Omit<Args, 'shop'>):
   if (!me.permissions.includes(def.perm)) throw new AuthError('यह रिपोर्ट देखने की अनुमति नहीं है')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.from) || !/^\d{4}-\d{2}-\d{2}$/.test(a.to)) throw new UserError('तारीख गलत है')
   if (def.run) return { title: def.title, note: def.note, ...(await def.run(a)) }
+  if (def.sql!.includes('catalog_groups')) await needLibrary()
   const rows = await all(a.shop, def.sql!, def.args?.(a) ?? [])
   const totals: Record<string, number> = {}
   for (const c of def.cols) if (c.type === 'money' && !['rate', 'old', 'new', 'best', 'last', 'balance'].includes(c.key)) totals[c.key] = rows.reduce((s, r) => s + Number(r[c.key] ?? 0), 0)

@@ -7,6 +7,7 @@
 | Owner setup, login, sessions, PIN | ✓ | ✓ | ✓ | ✓ | ✓ | D B | – | Fingerprint login (WebAuthn) not built |
 | Home, simple / advanced view | ✓ | ✓ | – | – | ✓ | B | – | |
 | Items: add, edit, photo, voice form, categories | ✓ | ✓ | ✓ | ✓ | ✓ | U D B | – | |
+| Product library: parent, type, variant; own additions; repacking; shared-list approval; family reports | ✓ | ✓ | ✓ | ✓ | ✓ | U D B | – | 10 of 321 photos exist; AI photos not connected |
 | Items: Excel/CSV in and out, bulk price, offer | ✓ | ✓ | ✓ | ✓ | ✓ | L | – | |
 | Billing by weight, amount, piece; held bills | ✓ | ✓ | ✓ | ✓ | ✓ | D B | – | |
 | Returns, cancelled bills | ✓ | ✓ | ✓ | ✓ | ✓ | D | – | |

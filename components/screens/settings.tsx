@@ -95,7 +95,7 @@ function Rules({ onDone }: { onDone: () => void }) {
 }
 function Look() {
   const p = usePrefs()
-  return <><p className="text-lg">यह सिर्फ इसी फ़ोन पर बदलेगा।</p><Chips label="अक्षर" options={[['normal', 'सामान्य'], ['big', 'बड़े अक्षर'], ['huge', 'बहुत बड़े']]} value={p.size} onChange={(size) => setPrefs({ size })} /><Check label="होम पर सारे काम दिखाएँ" checked={p.advanced} onChange={(advanced) => setPrefs({ advanced })} /><Check label="गहरे रंग (धूप में साफ दिखे)" checked={p.contrast} onChange={(contrast) => setPrefs({ contrast })} /><Check label="हिलना-डुलना कम करें" checked={p.still} onChange={(still) => setPrefs({ still })} /></>
+  return <><p className="text-lg">यह सिर्फ इसी फ़ोन पर बदलेगा।</p><Chips label="अक्षर" options={[['normal', 'सामान्य'], ['big', 'बड़े अक्षर'], ['huge', 'बहुत बड़े']]} value={p.size} onChange={(size) => setPrefs({ size })} /><Check label="सामान जोड़ते समय बोलकर बताए" checked={p.talk} onChange={(talk) => setPrefs({ talk })} /><Check label="होम पर सारे काम दिखाएँ" checked={p.advanced} onChange={(advanced) => setPrefs({ advanced })} /><Check label="गहरे रंग (धूप में साफ दिखे)" checked={p.contrast} onChange={(contrast) => setPrefs({ contrast })} /><Check label="हिलना-डुलना कम करें" checked={p.still} onChange={(still) => setPrefs({ still })} /></>
 }
 /** Shown only to accounts that still sign in with a mobile number. */
 function AddEmail() {
