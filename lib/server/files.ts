@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import type { Me, Permission } from '@/lib/permissions'
-import { AuthError, UserError } from './errors'
+import { AuthError, LostFileError, UserError } from './errors'
 import { sharedPhoto } from './library'
 import { sha256 } from './hash'
 import { getPool } from './mysql'
@@ -23,7 +23,7 @@ async function load(id: number, key: string, size: number) {
   const buf = Buffer.from(parts.map((p) => p.data).join(''), 'base64')
   if (parts.length && buf.length === size) return buf
   // Added before files moved into the database: taken over the first time it is opened.
-  const old = await readFile(path.join(root(), key)).catch(() => { throw new UserError('फ़ाइल सर्वर पर नहीं है, फिर से जोड़ें') })
+  const old = await readFile(path.join(root(), key)).catch(() => { throw new LostFileError('फ़ाइल सर्वर पर नहीं है, फिर से जोड़ें') })
   await keep(id, old)
   return old
 }

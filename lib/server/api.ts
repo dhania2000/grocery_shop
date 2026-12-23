@@ -1,5 +1,5 @@
 import { getMe } from './auth'
-import { AuthError, UserError } from './errors'
+import { AuthError, LostFileError, UserError } from './errors'
 import type { Me } from '@/lib/permissions'
 
 const HEADERS = { 'Cache-Control': 'private, no-store' }
@@ -33,6 +33,7 @@ export function route<A extends unknown[]>(run: (me: Me, req: Request, ...rest: 
       return await run(me, req, ...rest)
     } catch (e) {
       if (e instanceof AuthError) return json({ error: e.message }, 403)
+      if (e instanceof LostFileError) return json({ error: e.message }, 410)
       if (e instanceof UserError) return json({ error: e.message }, 400)
       console.error('[api]', new URL(req.url).pathname, e)
       return json({ error: 'सर्वर में दिक्कत आई, फिर से कोशिश करें' }, 500)
