@@ -4,7 +4,7 @@ import { dbUrl } from '@/scripts/db-url.mjs'
 /**
  * Connection to the owner's self-hosted MySQL 8 / MariaDB 10.6+ database
  * (schema: database/apni_dukaan.sql). Configure with:
- *   DATABASE_URL=mysql://USER:PASSWORD@HOST:3306/DATABASE
+ *   DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_NAME
  */
 export const SHOP_ID = 1
 export const ORG_ID = 1
@@ -15,9 +15,21 @@ export function isDbConfigured() {
   return Boolean(dbUrl())
 }
 
+/** Why the database could not be used, in words the owner can act on. Never contains a value from the settings. */
+export function dbProblem(e: unknown) {
+  const code = String((e as { code?: string } | null)?.code ?? '')
+  if (code === 'ER_ACCESS_DENIED_ERROR') return 'DB_USERNAME या DB_PASSWORD गलत है। सही हों तो DB_HOST में 127.0.0.1 की जगह localhost डालकर देखें।'
+  if (code === 'ER_DBACCESS_DENIED_ERROR') return 'DB_NAME गलत है, या इस user को यह डेटाबेस खोलने की अनुमति नहीं है।'
+  if (code === 'ER_BAD_DB_ERROR') return 'DB_NAME गलत है। इस नाम का डेटाबेस नहीं मिला।'
+  if (code === 'ER_NO_SUCH_TABLE') return 'डेटाबेस जुड़ गया, पर टेबल नहीं बनी हैं। phpMyAdmin में दोनों SQL फ़ाइलें चढ़ाएँ।'
+  if (['ENOTFOUND', 'EAI_AGAIN'].includes(code)) return 'DB_HOST गलत है। इस नाम का सर्वर नहीं मिला।'
+  if (['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ECONNRESET'].includes(code)) return 'DB_HOST या DB_PORT पर डेटाबेस जवाब नहीं दे रहा।'
+  return `डेटाबेस नहीं खुला${code ? ` (${code})` : ''}। सर्वर का Runtime log देखें।`
+}
+
 export function getPool() {
   const uri = dbUrl()
-  if (!uri) throw new Error('DATABASE_URL is not set')
+  if (!uri) throw new Error('DB_HOST, DB_USERNAME and DB_NAME are not set')
   if (!globalForPool.adPool) {
     globalForPool.adPool = mysql.createPool({
       uri,

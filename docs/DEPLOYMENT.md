@@ -11,7 +11,9 @@
 
 | Name | Needed | Meaning |
 |---|---|---|
-| `DATABASE_URL` | yes | `mysql://user:password@127.0.0.1:3306/name`. In the password write `@` as `%40`, `#` as `%23`, `/` as `%2F`, `:` as `%3A`, `%` as `%25` |
+| `DB_HOST` | yes | `127.0.0.1`, or the host the panel shows |
+| `DB_PORT` | no | 3306 if left out |
+| `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` | yes | full names as the panel shows them. The password may hold any character. A single `DATABASE_URL` is read only when no `DB_` value is set |
 | `SETUP_KEY` | first run | 8+ letters, asked when the owner account is made. May be removed afterwards |
 | `BACKUP_KEY` | yes | 16+ letters. **Without it no backup can be made or opened.** Keep a copy on paper |
 | `CRON_SECRET` | yes | 16+ letters for the daily job |
@@ -25,7 +27,8 @@ Make a long random text: `node -e "console.log(require('crypto').randomBytes(32)
 1. hPanel → Databases → make a MySQL database and user.
 2. hPanel → Websites → Node.js app → connect this GitHub repository, branch `main`. The build uses Webpack because Turbopack needs a newer Linux than Hostinger's. Build `pnpm install && pnpm build`, start `pnpm start`, Node 22 or 24. The panel runs the pnpm version named in `package.json`; keep it on pnpm 10, because the panel cannot start pnpm 11 or 12.
 3. Put the settings above in the app's environment variables.
-4. Make the tables once, over SSH in the app folder: `DATABASE_URL=… pnpm db:migrate`. If there is no SSH, run it from your own computer with remote MySQL allowed for your address, then turn remote access off again.
+4. Make the tables once, over SSH in the app folder: `pnpm db:migrate` with the `DB_` values set. If there is no SSH, run it from your own computer with remote MySQL allowed for your address, then turn remote access off again.
+   Without SSH you can also import `database/apni_dukaan.sql` and then `database/migrations/002_business_engine.sql` in phpMyAdmin.
 5. Turn on SSL for the domain, open it, and make the owner account **at once**.
 6. hPanel → Cron jobs, every 6 hours:
    `curl -fsS -X POST -H "Authorization: Bearer CRON_SECRET" https://your-domain/api/cron`
@@ -67,6 +70,7 @@ Put `DB_PASSWORD`, `BACKUP_KEY`, `SETUP_KEY` and `CRON_SECRET` in `.env`, then `
 ## 4. Watch it
 
 - `GET /api/health` → 200 `{ok:true}`, or 503 when the database is away. Point any free uptime service at it.
+- If the database cannot be used, the login page says why (wrong password, wrong name, no tables, no answer).
 - Errors go to the app's normal output (`journalctl -u apni-dukaan`, `docker compose logs app`, or the panel's log).
 - A failed backup makes a notice in the app.
 
@@ -82,7 +86,7 @@ Restore only works into an **empty** database, so live data cannot be overwritte
 
 1. Check the file: `BACKUP_KEY=… pnpm restore file.adb --check`
 2. Make a new empty database and an empty `STORAGE_DIR`.
-3. `DATABASE_URL=…new… BACKUP_KEY=… STORAGE_DIR=… pnpm restore file.adb` (it makes the tables itself)
+3. `DB_NAME=…new… BACKUP_KEY=… STORAGE_DIR=… pnpm restore file.adb` (it makes the tables itself)
 4. Point the app to the new database, restart, then Reports → हिसाब की जाँच → जाँच करें. All must show ✓.
 
 Practise this once before going live, and every few months.

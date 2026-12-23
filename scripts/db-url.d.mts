@@ -1,1 +1,3 @@
-export function dbUrl(env?: Record<string, string | undefined>): string | undefined
+type Env = Record<string, string | undefined>
+export function missingDb(env?: Env): string[]
+export function dbUrl(env?: Env): string | undefined
