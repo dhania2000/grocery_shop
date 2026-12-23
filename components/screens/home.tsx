@@ -14,26 +14,26 @@ import { useNav, type Route } from '../nav'
 import { ScreenHeader } from '../shared'
 import { Results } from './search'
 
-type Tile = { label: string; hint: string; icon: LucideIcon; to: Route; tone?: string; more?: boolean }
+type Tile = { label: string; hint: string; icon: LucideIcon; img?: string; to: Route; tone?: string; more?: boolean }
 export const TILES: Tile[] = [
-  { label: 'सामान बेचें', hint: 'बिल बनाएँ', icon: ShoppingBasket, to: { name: 'pos' }, tone: 'bg-accent text-accent-foreground' },
-  { label: 'उधार लिखें', hint: 'किसने उधार लिया', icon: NotebookPen, to: { name: 'khata', intent: 'credit' }, tone: 'bg-destructive text-destructive-foreground' },
-  { label: 'पैसे वापस लें', hint: 'उधार का पैसा मिला', icon: HandCoins, to: { name: 'khata', intent: 'payment' }, tone: 'bg-secondary text-secondary-foreground' },
-  { label: 'ग्राहक खाते', hint: 'किससे कितना लेना है', icon: BookOpen, to: { name: 'khata' } },
-  { label: 'पैसे निकालें', hint: 'AEPS, जमा, रिचार्ज का हिसाब', icon: Landmark, to: { name: 'banking' } },
-  { label: 'ऑनलाइन काम', hint: 'ई-मित्र और CSC', icon: Monitor, to: { name: 'services' } },
-  { label: 'दुकान का माल', hint: 'क्या कितना बचा है', icon: Warehouse, to: { name: 'stock' } },
-  { label: 'माल खरीदें', hint: 'आया हुआ माल चढ़ाएँ', icon: Truck, to: { name: 'purchase' } },
+  { label: 'सामान बेचें', img: 'sell', hint: 'बिल बनाएँ', icon: ShoppingBasket, to: { name: 'pos' }, tone: 'bg-accent text-accent-foreground' },
+  { label: 'उधार लिखें', img: 'khata', hint: 'किसने उधार लिया', icon: NotebookPen, to: { name: 'khata', intent: 'credit' }, tone: 'bg-destructive text-destructive-foreground' },
+  { label: 'पैसे वापस लें', img: 'payment', hint: 'उधार का पैसा मिला', icon: HandCoins, to: { name: 'khata', intent: 'payment' }, tone: 'bg-secondary text-secondary-foreground' },
+  { label: 'ग्राहक खाते', img: 'customers', hint: 'किससे कितना लेना है', icon: BookOpen, to: { name: 'khata' } },
+  { label: 'पैसे निकालें', img: 'banking', hint: 'AEPS, जमा, रिचार्ज का हिसाब', icon: Landmark, to: { name: 'banking' } },
+  { label: 'ऑनलाइन काम', img: 'services', hint: 'ई-मित्र और CSC', icon: Monitor, to: { name: 'services' } },
+  { label: 'दुकान का माल', img: 'stock', hint: 'क्या कितना बचा है', icon: Warehouse, to: { name: 'stock' } },
+  { label: 'माल खरीदें', img: 'purchase', hint: 'आया हुआ माल चढ़ाएँ', icon: Truck, to: { name: 'purchase' } },
   { label: 'नया सामान जोड़ें', hint: 'नाम, फोटो, भाव, स्टॉक', icon: PackagePlus, to: { name: 'product' } },
-  { label: 'खर्च लिखें', hint: 'बिजली, किराया, घर का खर्च', icon: Receipt, to: { name: 'expense' } },
-  { label: 'गल्ले का हिसाब', hint: 'सुबह खोलें, शाम को गिनें', icon: Wallet, to: { name: 'galla' } },
-  { label: 'आज का हिसाब', hint: 'बिक्री और असली कमाई', icon: Calculator, to: { name: 'today' } },
+  { label: 'खर्च लिखें', img: 'expense', hint: 'बिजली, किराया, घर का खर्च', icon: Receipt, to: { name: 'expense' } },
+  { label: 'गल्ले का हिसाब', img: 'cash', hint: 'सुबह खोलें, शाम को गिनें', icon: Wallet, to: { name: 'galla' } },
+  { label: 'आज का हिसाब', img: 'today', hint: 'बिक्री और असली कमाई', icon: Calculator, to: { name: 'today' } },
   { label: 'सप्लायर खाते', hint: 'किसको कितना देना है', icon: Users, to: { name: 'suppliers' }, more: true },
   { label: 'पुराने बिल', hint: 'बिल देखें, माल वापस लें', icon: History, to: { name: 'sales' }, more: true },
   { label: 'रिपोर्ट', hint: 'सारे हिसाब, छापें या डाउनलोड करें', icon: BarChart3, to: { name: 'reports' }, more: true },
   { label: 'बैंक और वॉलेट', hint: 'खाते, पैसे इधर-उधर', icon: PiggyBank, to: { name: 'accounts' }, more: true },
   { label: 'कर्मचारी', hint: 'किसको क्या काम करने दें', icon: UserCog, to: { name: 'staff' }, more: true },
-  { label: 'सेटिंग', hint: 'दुकान, रसीद, PIN, बैकअप', icon: Settings, to: { name: 'settings' }, more: true },
+  { label: 'सेटिंग', img: 'more', hint: 'दुकान, रसीद, PIN, बैकअप', icon: Settings, to: { name: 'settings' }, more: true },
 ]
 
 export function HomeScreen() {
@@ -74,17 +74,30 @@ export function HomeScreen() {
             </button>
           ) : <section className="rounded-3xl bg-primary p-5 text-primary-foreground"><p className="opacity-90">नमस्ते</p><p className="font-heading text-3xl font-extrabold">{me.name}</p><p className="opacity-90">{me.roleHi}</p></section>}
           {!!chips?.length && <div className="flex flex-wrap gap-2">{chips}</div>}
-          <nav aria-label="काम चुनें" className="grid grid-cols-3 gap-3 md:grid-cols-4">
-            {tiles.map((t, i) => { const Icon = t.icon; return (
-              <button key={t.label} type="button" onClick={() => go(t.to)} className={cn('flex min-h-28 flex-col items-center justify-center gap-2 rounded-3xl p-2 text-center shadow-sm active:scale-[0.97]', t.tone ?? 'bg-card', i === 0 && 'col-span-3 min-h-24 flex-row gap-4 md:col-span-4')}>
-                <Icon className={i === 0 ? 'size-10' : 'size-9'} aria-hidden="true" /><span className={cn('font-heading font-bold leading-tight', i === 0 ? 'text-3xl' : 'text-lg')}>{t.label}</span>
-              </button>) })}
+          <nav aria-label="काम चुनें" className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-6">
+            {tiles.map((t, i) => (
+              <button key={t.label} type="button" onClick={() => go(t.to)} aria-label={`${t.label}, ${t.hint}`} className={cn('group flex flex-col items-center justify-center gap-1 rounded-3xl border border-border bg-card p-2 pb-3 text-center shadow-[0_1px_2px_oklch(0.21_0.04_275/0.06)] transition-transform active:scale-[0.97]', i === 0 && 'col-span-3 flex-row justify-start gap-4 border-primary bg-primary p-3 text-primary-foreground md:col-span-4 lg:col-span-6')}>
+                <TileArt tile={t} big={i === 0} />
+                <span className={cn('flex flex-col', i === 0 && 'items-start text-left')}>
+                  <span className={cn('font-heading font-bold leading-tight text-balance', i === 0 ? 'text-3xl' : 'text-base')}>{t.label}</span>
+                  {i === 0 && <span className="text-lg opacity-85">{t.hint}</span>}
+                </span>
+              </button>
+            ))}
           </nav>
         </>
       )}
     </div>
   )
 }
+/** Picture first: the illustration is what a non-reader recognises; the icon is the fallback. */
+function TileArt({ tile, big, small }: { tile: Tile; big?: boolean; small?: boolean }) {
+  const Icon = tile.icon
+  const size = big ? 'size-24' : small ? 'size-14' : 'size-20'
+  if (!tile.img) return <span className={cn('flex shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground', size)}><Icon className={small ? 'size-7' : 'size-9'} aria-hidden="true" /></span>
+  return <img src={`/illus/${tile.img}.webp`} alt="" aria-hidden="true" width={160} height={160} loading={big ? 'eager' : 'lazy'} className={cn('shrink-0 rounded-2xl object-cover', size)} />
+}
+
 export function SyncBadge() {
   const { go } = useNav()
   const s = useSync()
@@ -102,8 +115,8 @@ export function MoreScreen() {
     <div>
       <ScreenHeader title="सारे काम" />
       <div className="grid gap-3 px-4 pt-4 md:grid-cols-2">
-        {me && TILES.filter((t) => canRoute(me, t.to)).map((t) => { const Icon = t.icon; return (
-          <button key={t.label} type="button" onClick={() => go(t.to)} className="flex min-h-20 items-center gap-4 rounded-3xl bg-card p-4 text-left shadow-sm"><span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground"><Icon className="size-7" aria-hidden="true" /></span><span><span className="block font-heading text-xl font-bold">{t.label}</span><span className="text-muted-foreground">{t.hint}</span></span></button>) })}
+        {me && TILES.filter((t) => canRoute(me, t.to)).map((t) => (
+          <button key={t.label} type="button" onClick={() => go(t.to)} className="flex min-h-20 items-center gap-4 rounded-3xl border border-border bg-card p-3 text-left"><TileArt tile={t} small /><span><span className="block font-heading text-xl font-bold">{t.label}</span><span className="text-muted-foreground">{t.hint}</span></span></button>))}
         <button type="button" onClick={() => void sync()} className="min-h-14 rounded-2xl border-2 text-lg font-semibold">अभी सारा हिसाब ताज़ा करें</button>
       </div>
     </div>
