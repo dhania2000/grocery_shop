@@ -4,7 +4,7 @@
 
 ## 1. What you need
 
-- Node 24, MySQL 8 / MariaDB 10.6+, a domain with HTTPS. Without HTTPS phones block the camera, voice, install and offline use, and the login cookie is not kept.
+- Node 22.12+ or 24, MySQL 8 / MariaDB 10.6+, a domain with HTTPS. Without HTTPS phones block the camera, voice, install and offline use, and the login cookie is not kept.
 - Two folders **outside** the app folder, for files and backups.
 
 ## 2. Settings (environment variables)
@@ -23,7 +23,7 @@ Make a long random text: `node -e "console.log(require('crypto').randomBytes(32)
 ## 3a. Hostinger: Node.js web app
 
 1. hPanel → Databases → make a MySQL database and user.
-2. hPanel → Websites → Node.js app → connect this GitHub repository, branch `main`. Build `pnpm install && pnpm build`, start `pnpm start`, Node 24.
+2. hPanel → Websites → Node.js app → connect this GitHub repository, branch `main`. Build `pnpm install && pnpm build`, start `pnpm start`, Node 22 or 24. The panel runs the pnpm version named in `package.json`; keep it on pnpm 10, because the panel cannot start pnpm 11 or 12.
 3. Put the settings above in the app's environment variables.
 4. Make the tables once, over SSH in the app folder: `DATABASE_URL=… pnpm db:migrate`. If there is no SSH, run it from your own computer with remote MySQL allowed for your address, then turn remote access off again.
 5. Turn on SSL for the domain, open it, and make the owner account **at once**.
@@ -31,7 +31,7 @@ Make a long random text: `node -e "console.log(require('crypto').randomBytes(32)
    `curl -fsS -X POST -H "Authorization: Bearer CRON_SECRET" https://your-domain/api/cron`
    It does its work once a day; extra calls do nothing. If it is not set up, the first person to open the app each day triggers it.
 
-Panel names change; look for the nearest match. Shared plans may not keep a Node app running or may not offer Node 24: then use a VPS.
+Panel names change; look for the nearest match. Shared plans may not keep a Node app running or may not offer Node 22: then use a VPS.
 
 ## 3b. VPS without Docker
 

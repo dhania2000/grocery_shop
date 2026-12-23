@@ -12,7 +12,7 @@ One app for the owner and the staff; each person sees only what their role allow
 
 ## Start on your computer
 
-Needs Node 24, pnpm and MySQL 8 (or MariaDB 10.6+).
+Needs Node 22.12+ or 24, pnpm 10 and MySQL 8 (or MariaDB 10.6+).
 
 ```
 pnpm install
