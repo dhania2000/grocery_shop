@@ -4,10 +4,10 @@ Written by `node scripts/product-images.mjs list`. Every line of IMAGE_MANIFEST.
 
 | | Count |
 |---|---|
-| Photos needed | 2917 |
-| of these, parent products | 780 |
+| Photos needed | 2918 |
+| of these, parent products | 781 |
 | In the app and checked | 10 |
-| Pending | 2907 |
+| Pending | 2908 |
 
 **The pending ones have not been made.** No image generator was available where this was built, and paid generation needs the owner's approval first. Until then the app shows the parent's photo marked "नमूना फोटो", or the first letter marked "फोटो बाकी". A shop's own photo always wins.
 

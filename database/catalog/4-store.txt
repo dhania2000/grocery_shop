@@ -231,3 +231,10 @@ cattlebran|पशु चोकर|Cattle Wheat Bran|chokar,चापड़|g 0 2
 khali|खली|Oil Cake|khal|g 0 25000 50000|सरसों खली=Mustard Cake;बिनौला खली=Cottonseed Cake;मूंगफली खली=Groundnut Cake;तिल खली=Sesame Cake
 churi|चूरी|Pulse Husk Feed|chunni|g 0 25000 50000|चना चूरी=Chickpea Churi;मूंग चूरी=Moong Churi;उड़द चूरी=Urad Churi;ग्वार कोरमा=Guar Korma
 mineralmix|पशु मिनरल मिक्स|Cattle Mineral Mixture|mineral|g 1000 5000|मिनरल मिक्सचर पाउडर=Mineral Mixture Powder;पशु नमक ईंट=Cattle Salt Lick@g 2000
+
+# tobacco|तंबाकू|Tobacco and Pan Masala|p
+cigarette|सिगरेट|Cigarettes|cigarette,cigrate,cigret,sigret,tambaku|n 1 10 20|
+ganesh!|गणेश तंबाकू|Ganesh Tobacco|गणेश,ganesh,ganesh tambaku,khaini|p|
+dilbagh!|दिलबाग|Dilbagh|dilbag,दिलबाग पान मसाला,pan masala|p|
+rajnigandha!|रजनीगंधा|Rajnigandha|rajanigandha,रजनीगंधा पान मसाला,pan masala|p|
+tansen!|तानसेन|Tansen|tansain,तानसेन पान मसाला,pan masala|p|

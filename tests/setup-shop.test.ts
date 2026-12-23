@@ -47,6 +47,15 @@ describe('the catalog', () => {
     expect(names('छोटी माचिस')).toEqual(['छोटी माचिस', 'छोटी माचिस 10 पीस'])
     expect(names('साधारण सरसों का तेल')).toContain('सरसों का तेल 1 लीटर')
   })
+  test('the tobacco shelf has what was asked for, found by everyday spellings, and no brand is to be drawn', async () => {
+    const v = buildView(lib, [], [])
+    expect(v.parents.filter((p) => p.category === 'तंबाकू').map((p) => p.nameHi)).toEqual(['सिगरेट', 'गणेश तंबाकू', 'दिलबाग', 'रजनीगंधा', 'तानसेन'])
+    for (const [q, name] of [['cigrate', 'सिगरेट'], ['ganesh', 'गणेश तंबाकू'], ['dilbagh', 'दिलबाग'], ['rajnigandha', 'रजनीगंधा'], ['tansen', 'तानसेन']]) expect(searchLibrary(v, q, undefined, findIn).parents.map((g) => g.nameHi), q).toContain(name)
+    const { wanted } = await import('../scripts/product-images.mjs')
+    const { readCatalog } = await import('../scripts/catalog.mjs')
+    const codes = (wanted(readCatalog().seed) as { code: string }[]).map((x) => x.code)
+    expect(['cigarette', 'ganesh', 'dilbagh', 'rajnigandha', 'tansen'].filter((c) => codes.includes(c))).toEqual(['cigarette'])
+  })
   test('has nothing that needs a prescription', () => {
     expect(lib.groups.filter((g) => /paracetamol|antibiotic|crocin|disprin|aspirin|ibuprofen|cough syrup|injection|tablet strip/i.test(`${g.nameEn} ${g.aliases.join(' ')}`)).map((g) => g.nameEn)).toEqual([])
   })

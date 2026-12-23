@@ -4,6 +4,7 @@
 //   # code|हिंदी|English|sizes          a category ("?" after the code = switched off until a shop asks for it)
 //   code|हिंदी|English|aliases|sizes|type;type;…    a parent; type = हिंदी=English[=aliases][@sizes]
 //   + code,code:type                    things from other categories that this one shows as well
+//   code!                               a brand's own product: its packet is photographed by the shop, never drawn
 //   ^old/id                             keeps the id this entry had in the first library, so shops' links stay whole
 //   sizes: g|m|n then numbers (0 = loose), n = pieces in the pack, p = one piece
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -34,7 +35,9 @@ export function readCatalog() {
     else {
       const p = line.split('|')
       if (p.length !== 6) { bad(`${p.length} parts, not 6`); continue }
-      const [code, old] = p[0].split('^')
+      const [name, old] = p[0].split('^')
+      const code = name.replace('!', '')
+      const brand = name.endsWith('!')
       const size = p[4] || cat.sizes
       const photo = (name) => { const url = `/products/${cat.code}/${name}.webp`; return existsSync(path.join(root, 'public', url)) ? url : undefined }
       const types = (p[5] ? p[5].split(';') : [`${p[1]}=${p[2]}`]).map((t) => {
@@ -47,7 +50,7 @@ export function readCatalog() {
         return { id: was ?? `${code}/${tc}`, code: tc, hi: m[1].trim(), en: m[2].trim(), aliases: uniq(list(m[3]), [m[1], m[2]]), ...(extra('@') && extra('@') !== size ? { sizes: extra('@') } : {}), ...(image ? { image } : {}) }
       }).filter(Boolean)
       const image = photo(code)
-      parents.push({ id: old ?? code, code, hi: p[1], en: p[2], category: cat.hi, aliases: uniq(list(p[3]), [p[1], p[2]]), sizes: size, ...(image ? { image } : {}), types })
+      parents.push({ id: old ?? code, code, hi: p[1], en: p[2], category: cat.hi, aliases: uniq(list(p[3]), [p[1], p[2]]), sizes: size, ...(brand ? { brand } : {}), ...(image ? { image } : {}), types })
     }
   }
   const byCode = new Map(parents.map((p) => [p.code, p]))
@@ -95,6 +98,8 @@ export function report(seed) {
   const broken = [...parents, ...types].filter((x) => x.image && !existsSync(path.join(root, 'public', x.image)))
   // A type that is the only one of its parent uses the parent's photo.
   const looks = parents.filter((p) => p.types.length > 1).flatMap((p) => p.types)
+  const brands = parents.filter((p) => p.brand)
+  const drawn = parents.filter((p) => !p.brand)
   const row = (c) => { const ps = parents.filter((p) => p.category === c.hi); return `| ${c.hi}${c.optional ? ' (off until asked)' : ''} | ${c.en} | ${ps.length}${c.also.length ? ` + ${c.also.length} shared` : ''} | ${ps.reduce((n, p) => n + p.types.length, 0)} | ${ps.reduce((n, p) => n + p.types.reduce((m, t) => m + count(t.sizes ?? p.sizes), 0), 0)} |` }
   return `# Catalog report
 
@@ -111,7 +116,7 @@ Written by \`node scripts/catalog.mjs\` from \`database/catalog/*.txt\`. The num
 | Types with a photo of their own | ${photo(looks)} of ${looks.length} | every one that looks different |
 | Broken photo links | ${broken.length} | 0 |
 
-**Photos: ${parents.length + looks.length - photo(parents) - photo(looks)} are pending.** No new photo was generated; see IMAGE_MANIFEST.md.
+**Photos: ${drawn.length + looks.length - photo(drawn) - photo(looks)} are pending.** No new photo was generated; see IMAGE_MANIFEST.md. The shop photographs ${brands.length} branded products itself (${brands.map((p) => p.en).join(', ')}).
 
 Checked by the script on every run: names in Hindi and English, no parent or type name used twice, no id used twice, no alias that is another parent's name, sizes that can be read, starter packs and shared shelves that point at real entries.
 

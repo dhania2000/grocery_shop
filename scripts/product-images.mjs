@@ -30,7 +30,8 @@ const looks = () => new Map(read('database/catalog/looks.txt').filter((l) => l &
 export function wanted(seed) {
   const look = looks()
   const shelf = new Map(seed.categories.map((c) => [c.hi, c.code]))
-  return seed.parents.flatMap((p) => {
+  // A brand's packet is never drawn: the shop takes a photo of the real one.
+  return seed.parents.filter((p) => !p.brand).flatMap((p) => {
     const cat = shelf.get(p.category)
     const base = (en) => (look.get(p.code) ?? look.get(`*${cat}`) ?? 'Show {x} as it is seen on the counter of an Indian shop, as one single item without any label or writing.').replaceAll('{x}', en)
     const row = (x, code, level) => ({ code, level, hi: x.hi, en: x.en, category: cat, target: `/products/${cat}/${code}.webp`, look: level === 'type' ? `${base(x.en)} This is the kind called "${x.en}"; show what makes it different from other kinds of ${p.en}.` : base(x.en) })

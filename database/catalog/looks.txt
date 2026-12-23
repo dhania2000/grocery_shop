@@ -23,3 +23,4 @@ masoor|Show lentils in a bowl: orange-red when split and skinned, brown when who
 moong|Show moong in a bowl: small and pale yellow when split and skinned, green when whole or with the skin on.
 mustardoil|Show golden mustard oil in a transparent generic bottle without a label, with mustard seeds beside it.
 ghee|Show natural semi-solid golden ghee in a transparent jar without a label.
+cigarette|Show a few plain white cigarettes with tan filters lying side by side, unlit, with no packet, no brand and no writing.

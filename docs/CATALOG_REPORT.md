@@ -4,16 +4,16 @@ Written by `node scripts/catalog.mjs` from `database/catalog/*.txt`. The numbers
 
 | | Count | Target |
 |---|---|---|
-| Categories | 40 | 40+ |
-| Parent products | 780 | 500+ |
-| Product types | 2287 | 1,500+ |
-| Variant templates | 6459 | 3,000+ |
+| Categories | 41 | 40+ |
+| Parent products | 785 | 500+ |
+| Product types | 2292 | 1,500+ |
+| Variant templates | 6466 | 3,000+ |
 | Starter packs | 10 | 10 |
-| Parents with a photo of their own | 10 of 780 | all |
+| Parents with a photo of their own | 10 of 785 | all |
 | Types with a photo of their own | 0 of 2137 | every one that looks different |
 | Broken photo links | 0 | 0 |
 
-**Photos: 2907 are pending.** No new photo was generated; see IMAGE_MANIFEST.md.
+**Photos: 2908 are pending.** No new photo was generated; see IMAGE_MANIFEST.md. The shop photographs 4 branded products itself (Ganesh Tobacco, Dilbagh, Rajnigandha, Tansen).
 
 Checked by the script on every run: names in Hindi and English, no parent or type name used twice, no id used twice, no alias that is another parent's name, sizes that can be read, starter packs and shared shelves that point at real entries.
 
@@ -59,6 +59,7 @@ Checked by the script on every run: names in Hindi and English, no parent or typ
 | त्योहार और मौसमी | Festival and Seasonal | 22 + 5 shared | 67 | 122 |
 | जनरल सामान | General Store Accessories | 29 | 91 | 148 |
 | पशु और पालतू जानवर | Pet and Animal Essentials | 12 | 32 | 86 |
+| तंबाकू | Tobacco and Pan Masala | 5 | 5 | 7 |
 
 | Starter pack | English | Items |
 |---|---|---|
