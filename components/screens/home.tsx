@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { AlertTriangle, BarChart3, Bell, BookOpen, Calculator, CloudOff, HandCoins, History, Landmark, LibraryBig, Monitor, NotebookPen, PackagePlus, PiggyBank, RefreshCw, Receipt, Settings, ShoppingBasket, Truck, UserCog, Users, Wallet, Warehouse, type LucideIcon } from 'lucide-react'
+import { istDate } from '@/lib/core'
 import { rupees } from '@/lib/money'
 import { canRoute } from '@/lib/permissions'
 import { usePrefs } from '@/lib/prefs'
@@ -30,7 +31,7 @@ export const TILES: Tile[] = [
   { label: 'सामान की लाइब्रेरी', hint: 'फोटो देखकर चुनें और जोड़ें', icon: LibraryBig, to: { name: 'library' } },
   { label: 'नया सामान जोड़ें', hint: 'फोटो, नाम, भाव, स्टॉक', icon: PackagePlus, to: { name: 'library', add: 'product' } },
   { label: 'खर्च लिखें', img: 'expense', hint: 'बिजली, किराया, घर का खर्च', icon: Receipt, to: { name: 'expense' } },
-  { label: 'गल्ले का हिसाब', img: 'cash', hint: 'सुबह खोलें, शाम को गिनें', icon: Wallet, to: { name: 'galla' } },
+  { label: 'गल्ले का हिसाब', img: 'cash', hint: 'खोलें, रकम बदलें, शाम को बंद करें', icon: Wallet, to: { name: 'galla' } },
   { label: 'आज का हिसाब', img: 'today', hint: 'बिक्री और असली कमाई', icon: Calculator, to: { name: 'today' } },
   { label: 'सप्लायर खाते', hint: 'किसको कितना देना है', icon: Users, to: { name: 'suppliers' }, more: true },
   { label: 'पुराने बिल', hint: 'बिल देखें, माल वापस लें', icon: History, to: { name: 'sales' }, more: true },
@@ -40,6 +41,7 @@ export const TILES: Tile[] = [
   { label: 'सेटिंग', img: 'more', hint: 'दुकान, रसीद, PIN, बैकअप', icon: Settings, to: { name: 'settings' }, more: true },
 ]
 
+const istHour = () => new Date(Date.now() + 330 * 60000).getUTCHours()
 export function HomeScreen() {
   const { go } = useNav()
   const { me, can } = useMe()
@@ -51,7 +53,8 @@ export function HomeScreen() {
   const seesMoney = can('report.view')
   const chip = (show: unknown, label: string, to: Route, bad?: boolean) => (show && canRoute(me, to) ? <button key={label} type="button" onClick={() => go(to)} className={cn('min-h-12 rounded-full px-4 font-semibold', bad ? 'bg-destructive/10 text-destructive' : 'bg-accent/30 text-accent-foreground')}>{label}</button> : null)
   const chips = s && [
-    chip(!s.session && can('cash.open_close'), 'आज का गल्ला खोलें', { name: 'galla' }), chip(s.reviews, `${s.reviews} गल्ले का फर्क देखें`, { name: 'galla' }, true), chip(s.lowStock, `${s.lowStock} सामान कम है`, { name: 'stock' }, true), chip(s.expired, `${s.expired} सामान की तारीख निकली`, { name: 'stock' }, true),
+    chip(can('cash.open_close') && s.openDay && s.openDay < istDate(Date.now()), 'पिछला गल्ला बंद करें', { name: 'galla' }, true), chip(can('cash.open_close') && s.sessionOpen && istHour() >= 18, 'आज का गल्ला बंद करें', { name: 'galla' }),
+    chip(!s.session && !s.openDay && can('cash.open_close'), 'आज का गल्ला खोलें', { name: 'galla' }), chip(s.reviews, `${s.reviews} गल्ले का फर्क देखें`, { name: 'galla' }, true), chip(s.lowStock, `${s.lowStock} सामान कम है`, { name: 'stock' }, true), chip(s.expired, `${s.expired} सामान की तारीख निकली`, { name: 'stock' }, true),
     chip(s.stuckBank, `${s.stuckBank} बैंक लेन-देन रुके`, { name: 'banking' }), chip(s.settlePaise && can('settlement.manage'), `${rupees(s.settlePaise)} कंपनी से आना बाकी`, { name: 'banking' }), chip(s.pendingJobs, `${s.pendingJobs} काम चालू`, { name: 'services' }), chip(can('audit.view') && shop?.deniedToday, `${shop?.deniedToday} बार बिना अनुमति कोशिश`, { name: 'reports', key: 'audit' }, true),
   ].filter(Boolean)
   const tiles = TILES.filter((t) => (advanced || !t.more) && canRoute(me, t.to))

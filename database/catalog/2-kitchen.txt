@@ -1,0 +1,156 @@
+# bakery|ब्रेड और बेकरी|Bread and Bakery|p
+bread^bread|ब्रेड|Bread|double roti,bread|g 200 400|सफेद ब्रेड=White Bread^bread/white;ब्राउन ब्रेड=Brown Bread^bread/brown;मल्टीग्रेन ब्रेड=Multigrain Bread;आटा ब्रेड=Whole Wheat Bread;दूध ब्रेड=Milk Bread;फ्रूट ब्रेड=Fruit Bread;गार्लिक ब्रेड=Garlic Bread
+pav|पाव|Pav Bun|pav,laadi pav|n 1 6 12|लादी पाव=Ladi Pav^bread/pav;गेहूं पाव=Wheat Pav
+bun|बन|Bun|bun|n 1 2 4|मीठा बन=Sweet Bun;क्रीम बन=Cream Bun;मस्का बन=Butter Bun;फ्रूट बन=Fruit Bun
+burgerbun|बर्गर बन|Burger Bun|burger bun|n 2 4 6|सादा बर्गर बन=Plain Burger Bun;तिल वाला बर्गर बन=Sesame Burger Bun;हॉट डॉग बन=Hot Dog Bun
+cake^cake|केक|Cake|cake|p|स्लाइस केक=Sliced Cake^cake/slice@g 30 60 200;फ्रूट केक=Fruit Cake@g 60 200 400;चॉकलेट केक=Chocolate Cake@g 60 200 400;प्लम केक=Plum Cake@g 200 400;स्विस रोल=Swiss Roll;जन्मदिन केक=Birthday Cake@g 500 1000
+cupcake|कपकेक|Cupcake|cup cake|n 1 6|वनीला कपकेक=Vanilla Cupcake^cake/cup;चॉकलेट कपकेक=Chocolate Cupcake
+muffin|मफिन|Muffin|muffin|n 1 6|चॉकलेट मफिन=Chocolate Muffin;फ्रूट मफिन=Fruit Muffin
+breadstick|ब्रेड स्टिक|Bread Sticks|soup stick|g 0 100 200|सादी ब्रेड स्टिक=Plain Bread Sticks;लहसुन ब्रेड स्टिक=Garlic Bread Sticks
+pizzabase|पिज्जा बेस|Pizza Base|pizza base|n 1 2 3|मैदा पिज्जा बेस=Regular Pizza Base;गेहूं पिज्जा बेस=Wheat Pizza Base
+pastry|पैक्ड पेस्ट्री|Packed Pastry|pastry|n 1 2|चॉकलेट पेस्ट्री=Chocolate Pastry;पाइनएप्पल पेस्ट्री=Pineapple Pastry;ब्लैक फॉरेस्ट पेस्ट्री=Black Forest Pastry
+croissant|पफ और क्रीम रोल|Puffs and Cream Rolls|cream roll,patties|n 1 6|क्रीम रोल=Cream Roll;वेज पफ=Vegetable Puff=patties;डोनट=Doughnut
+kulcha|कुलचा और रोटी|Kulcha and Flatbreads|roti|n 2 4 5|सादा कुलचा=Plain Kulcha;पैक्ड रोटी=Packed Chapati;टॉर्टिला रैप=Tortilla Wrap;पीटा ब्रेड=Pita Bread
+
+# instant|झटपट खाना|Instant and Ready to Cook|g 100 200 500
+noodles^noodles|इंस्टेंट नूडल्स|Instant Noodles|नूडल्स,noodles|g 35 70 140 280 560|मसाला इंस्टेंट नूडल्स=Masala Instant Noodles^noodles/instant;आटा नूडल्स=Atta Noodles;चिकन नूडल्स=Chicken Flavour Noodles;कोरियन नूडल्स=Korean Spicy Noodles;ओट्स नूडल्स=Oats Noodles
+cupnoodles|कप नूडल्स|Cup Noodles|cup noodles|g 70|मसाला कप नूडल्स=Masala Cup Noodles;सब्जी कप नूडल्स=Vegetable Cup Noodles
+hakka|हक्का नूडल्स|Hakka Noodles|chowmein,chow mein|g 0 150 300 900|सादा हक्का नूडल्स=Plain Hakka Noodles^noodles/hakka;आटा हक्का नूडल्स=Wheat Hakka Noodles;चावल नूडल्स=Rice Noodles
+pasta|पास्ता|Pasta|pasta|g 0 70 200 500 1000|पेने पास्ता=Penne Pasta^noodles/pasta;फुसिली पास्ता=Fusilli Pasta;स्पेगेटी=Spaghetti;मसाला इंस्टेंट पास्ता=Instant Masala Pasta;शंख पास्ता=Shell Pasta
+macaroni|मैकरोनी|Macaroni|macaroni|g 0 200 500 1000|कोहनी मैकरोनी=Elbow Macaroni;आटा मैकरोनी=Wheat Macaroni
+instantpoha|इंस्टेंट पोहा|Instant Poha|ready poha|g 50 80 200|
+instantupma|इंस्टेंट उपमा|Instant Upma|upma mix|g 60 200 500|सूजी उपमा मिक्स=Rava Upma Mix;सेवई उपमा मिक्स=Vermicelli Upma Mix
+instantoats|इंस्टेंट ओट्स|Instant Oats|masala oats|g 40 200 500|मसाला ओट्स=Masala Oats;फ्रूट ओट्स=Fruit Oats
+soup|सूप पाउडर|Soup Powder|soup|g 12 45 60|टमाटर सूप=Tomato Soup;मिक्स वेज सूप=Mixed Vegetable Soup;स्वीट कॉर्न सूप=Sweet Corn Soup;मंचाऊ सूप=Manchow Soup;हॉट एंड सॉर सूप=Hot and Sour Soup
+dosamix|डोसा मिक्स|Dosa Mix|dosa|g 200 500 1000|सादा डोसा मिक्स=Plain Dosa Mix;रवा डोसा मिक्स=Rava Dosa Mix;रागी डोसा मिक्स=Ragi Dosa Mix
+idlimix|इडली मिक्स|Idli Mix|idli|g 200 500 1000|चावल इडली मिक्स=Rice Idli Mix;रवा इडली मिक्स=Rava Idli Mix
+batter|इडली डोसा घोल|Idli Dosa Batter|batter|g 500 1000|
+dhoklamix|ढोकला मिक्स|Dhokla Mix|dhokla,khaman|g 200 500|खमण ढोकला मिक्स=Khaman Dhokla Mix;रवा ढोकला मिक्स=Rava Dhokla Mix
+vadamix|वड़ा और पकौड़ा मिक्स|Vada and Pakoda Mix|vada mix|g 200 500|मेदू वड़ा मिक्स=Medu Vada Mix;पकौड़ा मिक्स=Pakoda Mix;दही वड़ा मिक्स=Dahi Vada Mix
+gulabjamunmix|गुलाब जामुन मिक्स|Gulab Jamun Mix|gulab jamun|g 100 200 500 1000|
+sweetmix|मिठाई मिक्स|Instant Sweet Mix|kheer mix|g 100 200|खीर मिक्स=Kheer Mix;जलेबी मिक्स=Jalebi Mix;कुल्फी मिक्स=Kulfi Mix;हलवा मिक्स=Halwa Mix;जेली क्रिस्टल=Jelly Crystals@g 90
+cakemix|केक मिक्स|Cake Mix|cake mix|g 175 500|चॉकलेट केक मिक्स=Chocolate Cake Mix;वनीला केक मिक्स=Vanilla Cake Mix;पैनकेक मिक्स=Pancake Mix
+instantkhichdi|इंस्टेंट खिचड़ी|Instant Khichdi|khichdi mix|g 50 200 500|मूंग दाल खिचड़ी मिक्स=Moong Dal Khichdi Mix;मसाला खिचड़ी मिक्स=Masala Khichdi Mix
+gravymix|रेडी टू कुक सब्जी|Ready to Cook Gravy|gravy mix|g 50 100 200|पनीर ग्रेवी मिक्स=Paneer Gravy Mix;अदरक लहसुन पेस्ट=Ginger Garlic Paste;मखनी ग्रेवी=Makhani Gravy;चाइनीज़ ग्रेवी मिक्स=Chinese Gravy Mix
+readymeal|रेडी टू ईट भोजन|Ready to Eat Meals|ready to eat|g 200 300|दाल मखनी पैक=Ready Dal Makhani;पनीर मखनी पैक=Ready Paneer Makhani;राजमा मसाला पैक=Ready Rajma Masala;छोले पैक=Ready Chole;पुलाव पैक=Ready Pulao
+soyachunks|सोया चंक्स|Soya Chunks|सोया बड़ी,न्यूट्री,soya badi,nutri|g 0 50 200 500 1000|बड़ा सोया चंक्स=Large Soya Chunks^pulses/soya;छोटा सोया चंक्स=Mini Soya Chunks
+soyagranules|सोया ग्रेन्यूल्स|Soya Granules|soya keema|g 0 200 500 1000|
+tomatopuree|टमाटर प्यूरी|Tomato Puree|tomato puree|g 200 1000|टमाटर प्यूरी पैक=Tomato Puree Pack;टमाटर पेस्ट=Tomato Paste
+cannedfood|डिब्बाबंद खाना|Canned Food|tin food|g 200 400 850|डिब्बाबंद स्वीट कॉर्न=Canned Sweet Corn;बेक्ड बीन्स=Baked Beans;डिब्बाबंद मशरूम=Canned Mushroom;डिब्बाबंद अनानास=Canned Pineapple;डिब्बाबंद मिक्स फ्रूट=Canned Fruit Cocktail
+coconutmilk|नारियल दूध|Coconut Milk|nariyal doodh|m 200 400|नारियल दूध पैक=Coconut Milk Pack;नारियल दूध पाउडर=Coconut Milk Powder@g 100 300
+
+# baking|बेकिंग का सामान|Baking and Cooking Ingredients|g 50 100
+bakingpowder|बेकिंग पाउडर|Baking Powder|baking powder|g 0 50 100 500|
+bakingsoda|बेकिंग सोडा|Baking Soda|मीठा सोडा,खाने का सोडा,meetha soda|g 0 50 100 500|
+fruitsalt|फ्रूट सॉल्ट|Fruit Salt|fruit salt|g 5 30 100|सादा फ्रूट सॉल्ट=Regular Fruit Salt;नींबू फ्रूट सॉल्ट=Lemon Fruit Salt
+yeast|यीस्ट|Yeast|khameer|g 10 25 100 500|इंस्टेंट यीस्ट=Instant Dry Yeast;एक्टिव ड्राई यीस्ट=Active Dry Yeast
+custard|कस्टर्ड पाउडर|Custard Powder|custard|g 75 100 500|वनीला कस्टर्ड=Vanilla Custard;आम कस्टर्ड=Mango Custard;स्ट्रॉबेरी कस्टर्ड=Strawberry Custard
+vanilla|वनीला एसेंस|Vanilla Essence|vanilla|m 20 50 100 500|
+foodcolor|फूड कलर|Food Colour|khane ka rang|g 10 20 100|नारंगी फूड कलर=Orange Food Colour;लाल फूड कलर=Red Food Colour;पीला फूड कलर=Yellow Food Colour;हरा फूड कलर=Green Food Colour;लिक्विड फूड कलर=Liquid Food Colour@m 10 20
+flavour|फूड फ्लेवर|Food Flavours|essence|m 20 50|केवड़ा जल=Kewra Water@m 100 200 500;गुलाब जल खाने वाला=Edible Rose Water@m 100 200 500;केसर एसेंस=Kesar Essence;अनानास एसेंस=Pineapple Essence;इलायची एसेंस=Cardamom Essence
+chocosyrup|चॉकलेट सिरप|Chocolate Syrup|chocolate syrup|g 100 200 600|चॉकलेट सिरप बोतल=Chocolate Syrup Bottle;स्ट्रॉबेरी सिरप=Strawberry Syrup;कैरेमल सिरप=Caramel Syrup;मेपल सिरप=Maple Syrup@g 200 350
+gelatin|जिलेटिन|Gelatin|gelatin|g 20 50 100|
+agar|अगर-अगर|Agar Agar|china grass,चाइना ग्रास|g 10 50 100|अगर-अगर पाउडर=Agar Agar Powder;चाइना ग्रास पट्टी=China Grass Strips
+icingsugar|आइसिंग शुगर|Icing Sugar|icing sugar|g 100 200 500|
+breadcrumbs|ब्रेड क्रम्स|Bread Crumbs|bread crumbs|g 200 500 1000|सफेद ब्रेड क्रम्स=White Bread Crumbs;ऑरेंज ब्रेड क्रम्स=Orange Bread Crumbs
+citric|नींबू सत|Citric Acid|टाटरी,नींबू का फूल,tatri,nimbu sat|g 0 50 100 500|
+ajinomoto|चाइनीज़ नमक|Monosodium Glutamate|msg|g 50 100 500|
+silverleaf|चांदी का वर्क|Edible Silver Leaf|chandi vark|n 5 10 50|
+sprinkles|केक सजावट|Cake Sprinkles|sprinkles|g 50 100|रंगीन स्प्रिंकल=Rainbow Sprinkles;चोको चिप्स=Choco Chips@g 100 250 500;टूटी फ्रूटी=Tutti Frutti=chaman cherry@g 0 100 200 500;चेरी=Glace Cherry@g 100 250 500
+alum|फिटकरी|Alum|fitkari|g 0 50 100|
+
+# sauce|अचार, सॉस और चटनी|Pickles, Sauces and Chutneys|g 200 500 1000
+mangopickle|आम का अचार|Mango Pickle|aam achar|g 0 200 400 1000 5000|मसाला आम का अचार=Spiced Mango Pickle;मीठा आम का अचार=Sweet Mango Pickle=chhunda;पंजाबी आम का अचार=Punjabi Mango Pickle;कैरी लहसुन अचार=Mango Garlic Pickle
+lemonpickle|नींबू का अचार|Lemon Pickle|nimbu achar|g 0 200 400 1000|खट्टा नींबू अचार=Tangy Lemon Pickle;मीठा नींबू अचार=Sweet Lemon Pickle
+chillipickle|मिर्च का अचार|Chilli Pickle|mirch achar|g 0 200 400 1000|हरी मिर्च का अचार=Green Chilli Pickle;भरवां लाल मिर्च अचार=Stuffed Red Chilli Pickle;अथाना मिर्च=Athana Chilli
+mixpickle|मिक्स अचार|Mixed Pickle|achar|g 0 200 400 1000 5000|साधारण मिक्स अचार=Regular Mixed Pickle^sauce/pickle;पचरंगा अचार=Pachranga Pickle;कटहल अचार=Jackfruit Pickle
+garlicpickle|लहसुन का अचार|Garlic Pickle|lehsun achar|g 0 200 400|
+amlapickle|आंवले का अचार|Amla Pickle|amla achar|g 0 200 400 1000|मसाला आंवला अचार=Spiced Amla Pickle;आंवला मुरब्बा=Amla Murabba@g 500 1000
+carrotpickle|गाजर का अचार|Carrot Pickle|gajar achar|g 0 200 400|
+murabba|मुरब्बा|Fruit Preserve|murabba|g 500 1000|सेब मुरब्बा=Apple Murabba;गाजर मुरब्बा=Carrot Murabba;बेल मुरब्बा=Bael Murabba
+ketchup|टमाटर केचप|Tomato Ketchup|टमाटर सॉस,सॉस,ketchup,sauce|g 8 90 200 500 1000|साधारण टमाटर केचप=Regular Tomato Ketchup^sauce/ketchup;तीखा टमाटर केचप=Hot and Sweet Ketchup;बिना प्याज लहसुन केचप=No Onion No Garlic Ketchup
+chillisauce|चिली सॉस|Chilli Sauce|chilli sauce|g 90 200 650|हरी चिली सॉस=Green Chilli Sauce;लाल चिली सॉस=Red Chilli Sauce;स्वीट चिली सॉस=Sweet Chilli Sauce
+soyasauce|सोया सॉस|Soy Sauce|soya sauce|m 90 200 650|डार्क सोया सॉस=Dark Soy Sauce^sauce/soya;लाइट सोया सॉस=Light Soy Sauce
+vinegar|सिरका|Vinegar|sirka|m 180 500 1000|सफेद सिरका=White Vinegar^sauce/vinegar;सेब का सिरका=Apple Cider Vinegar;गन्ने का सिरका=Sugarcane Vinegar;जामुन का सिरका=Jamun Vinegar
+mayo|मेयोनीज|Mayonnaise|mayonnaise|g 100 250 500 875|वेज मेयोनीज=Eggless Mayonnaise;तंदूरी मेयोनीज=Tandoori Mayonnaise;गार्लिक मेयोनीज=Garlic Mayonnaise;सैंडविच स्प्रेड=Sandwich Spread
+mustardsauce|मस्टर्ड सॉस|Mustard Sauce|kasundi|g 100 200|पीली मस्टर्ड सॉस=Yellow Mustard Sauce;कसुंदी=Bengali Kasundi
+schezwan|शेजवान सॉस|Schezwan Sauce|schezwan chutney|g 80 250 500|
+pizzasauce|पिज्जा पास्ता सॉस|Pizza Pasta Sauce|pizza sauce|g 100 325|टमाटर पिज्जा सॉस=Tomato Pizza Sauce;सफेद पास्ता सॉस=White Pasta Sauce
+jam|जैम|Jam|jam|g 15 100 200 500|मिक्स फ्रूट जैम=Mixed Fruit Jam^sauce/jam;आम जैम=Mango Jam;स्ट्रॉबेरी जैम=Strawberry Jam;अनानास जैम=Pineapple Jam;संतरा मार्मलेड=Orange Marmalade
+peanutbutter|पीनट बटर|Peanut Butter|peanut butter|g 200 350 1000|चिकना पीनट बटर=Creamy Peanut Butter;दानेदार पीनट बटर=Crunchy Peanut Butter
+chocospread|चॉकलेट स्प्रेड|Chocolate Spread|chocolate spread|g 150 350|
+imlichutney|इमली चटनी|Tamarind Chutney|imli chutney|g 100 200 500|
+greenchutney|हरी चटनी|Green Chutney|hari chutney|g 100 200|धनिया पुदीना चटनी=Coriander Mint Chutney;मोमो चटनी=Momo Chutney
+chutneyother|सूखी और दूसरी चटनी|Other Chutneys|chutney|g 0 100 200|लहसुन चटनी=Garlic Chutney;मूंगफली चटनी=Peanut Chutney Powder;नारियल चटनी पाउडर=Coconut Chutney Powder;पोडी चटनी=Idli Podi
+
+# drinks|पानी, जूस और कोल्ड ड्रिंक|Water, Juices and Cold Drinks|m 200 500 1000
+water^water|पैक्ड पानी|Packaged Water|पानी,पानी की बोतल,pani,water|m 200 250 500 1000 2000 5000 20000|पानी की बोतल=Packaged Drinking Water^water/bottle;मिनरल वाटर=Natural Mineral Water@m 500 1000;पानी का कप=Water Cup@m 200;पानी का कैंपर=Water Jar@m 20000
+sodawater|सोडा|Soda Water|soda|m 250 600 750|सादा सोडा=Plain Soda^soda/plain;टॉनिक वाटर=Tonic Water@m 250 300;जिंजर एल=Ginger Ale@m 250 300;नींबू मसाला सोडा=Masala Lemon Soda=shikanji
+coladrink^soda|कोला ड्रिंक|Cola Drink|कोल्ड ड्रिंक,cold drink,cola|m 200 250 600 750 1250 2000|साधारण कोला=Regular Cola^soda/cola;डाइट कोला=Diet Cola@m 250 300 500;जीरा सोडा ड्रिंक=Jeera Fizzy Drink
+orangedrink|ऑरेंज ड्रिंक|Orange Drink|orange cold drink|m 200 250 600 1250 2000|संतरा फिज़ी ड्रिंक=Fizzy Orange Drink^soda/orange
+lemondrink|लेमन ड्रिंक|Lemon Drink|nimbu drink|m 200 250 600 1250 2000|साफ लेमन ड्रिंक=Clear Lemon Lime Drink^soda/lemon;क्लाउडी लेमन ड्रिंक=Cloudy Lemon Drink;नींबू पानी=Lemonade=nimbu pani@m 200 250 350
+mangodrink|मैंगो ड्रिंक|Mango Drink|aam ka juice,aam ras|m 125 200 600 1200|मैंगो ड्रिंक बोतल=Mango Drink Bottle^juice/mango;कच्चा आम ड्रिंक=Raw Mango Drink;डिब्बाबंद आमरस=Mango Pulp@g 450 850
+applejuice|सेब का जूस|Apple Juice|seb juice|m 200 600 1000|सेब का रस=Clear Apple Juice;सेब फिज़ी ड्रिंक=Fizzy Apple Drink@m 160 250 600
+orangejuice|संतरे का जूस|Orange Juice|santra juice|m 200 1000|
+pomjuice|अनार का जूस|Pomegranate Juice|anar juice|m 200 1000|
+juice^juice|मिक्स फ्रूट जूस|Mixed Fruit Juice|जूस,juice|m 125 200 600 1000|मिक्स फल जूस=Mixed Fruit Juice Pack^juice/mixed;लीची जूस=Litchi Juice^juice/litchi;अमरूद जूस=Guava Juice;अनानास जूस=Pineapple Juice;क्रैनबेरी जूस=Cranberry Juice;अंगूर जूस=Grape Juice
+healthjuice|सेहत वाला जूस|Wellness Juice|amla juice|m 500 1000|आंवला जूस=Amla Juice;एलोवेरा जूस=Aloe Vera Juice;जामुन करेला जूस=Jamun Karela Juice
+coconutwater|नारियल पानी|Coconut Water|nariyal pani|m 200 1000|
+energydrink|एनर्जी ड्रिंक|Energy Drink|energy drink|m 185 250 500|
+sportsdrink|स्पोर्ट्स ड्रिंक|Sports Drink|sports drink|m 250 500|ऑरेंज स्पोर्ट्स ड्रिंक=Orange Sports Drink;नीला स्पोर्ट्स ड्रिंक=Blue Sports Drink
+squash|फ्रूट स्क्वैश|Fruit Squash|squash|m 750|ऑरेंज स्क्वैश=Orange Squash;नींबू स्क्वैश=Lemon Squash;आम स्क्वैश=Mango Squash;लीची स्क्वैश=Litchi Squash;अनानास स्क्वैश=Pineapple Squash
+jaljeeradrink|पैक्ड जलजीरा|Packed Jaljeera Drink|jaljeera drink|m 160 200 250|
+icedtea|आइस्ड टी ड्रिंक|Iced Tea Drink|ice tea|m 250 350|नींबू आइस्ड टी=Lemon Iced Tea;आड़ू आइस्ड टी=Peach Iced Tea
+
+# vrat|व्रत का सामान|Fasting Products|g 100 200 500
+vratnamkeen|व्रत नमकीन|Fasting Namkeen|falahari namkeen|g 0 100 200 400|साबूदाना नमकीन=Sago Namkeen;आलू लच्छा नमकीन=Potato Lachha Namkeen;मखाना व्रत मिक्स=Makhana Fasting Mix
+vratpapad|व्रत पापड़|Fasting Papad|sabudana papad|g 0 100 200|साबूदाना पापड़=Sago Papad;आलू व्रत पापड़=Potato Fasting Papad
+vratflour|व्रत आटा मिक्स|Fasting Flour Mix|vrat atta|g 200 500|
+rajgira|राजगीरा|Amaranth Grain|रामदाना,चौलाई दाना,rajgira,ramdana|g 0 200 500 1000|साबुत राजगीरा=Whole Amaranth;फूला राजगीरा=Puffed Amaranth@g 0 100 200
+rajgiraladdu|राजगीरा लड्डू|Amaranth Laddu|ramdana laddu|g 0 100 200|
++ sabudana,makhana,kuttuflour,singharaflour,rajgiraflour,samak,peanut,mishri,dates,coconutpowder,chips:sun-dried-raw-potato-chips,salt:rock,chikki
+
+# regional|राजस्थानी और देसी सामान|Regional Rajasthani and Indian Grocery|g 0 100 250 500
+ker|केर|Ker Berries|kair,kair berry||सूखा केर=Dried Ker;केर का अचार=Ker Pickle@g 0 200 400
+sangri|सांगरी|Sangri Beans|sangri||सूखी सांगरी=Dried Sangri;केर सांगरी मिक्स=Ker Sangri Mix
+kumatiya|कुमटिया|Kumatiya Seeds|kumat||
+gunda|गोंदा|Gunda Berries|लसोड़ा,गूंदा,lasoda,gunda||सूखा गोंदा=Dried Gunda;गोंदे का अचार=Gunda Pickle@g 0 200 400
+kachri|काचरी|Kachri|kachri||सूखी काचरी=Dried Kachri;काचरी पाउडर=Kachri Powder@g 0 50 100 200
+panchkuta|पंचकूटा|Panchkuta|panchkuta||
+gatta|गट्टे|Gatta|besan gatte||सूखे गट्टे=Dried Gatta;गट्टा मिक्स=Gatta Mix@g 200 500
+mangodi|मंगोड़ी|Mangodi|मूंग बड़ी,mangodi,moong badi|g 0 200 500 1000|मूंग मंगोड़ी=Moong Mangodi;मोठ मंगोड़ी=Moth Mangodi;पालक मंगोड़ी=Spinach Mangodi
+badi|बड़ी|Dal Vadi|badi,wadi|g 0 200 500|उड़द बड़ी=Urad Vadi;पंजाबी मसाला बड़ी=Punjabi Masala Vadi;कद्दू बड़ी=Petha Vadi
+bikaneripapad|बीकानेरी पापड़|Bikaneri Papad|bikaneri papad|g 0 200 400 1000|बीकानेरी मूंग पापड़=Bikaneri Moong Papad;मसाला पापड़=Bikaneri Masala Papad;चना मेथी पापड़=Chana Methi Papad
+bajrakhichdi|बाजरा खिचड़ी मिक्स|Bajra Khichdi Mix|khichda|g 0 500 1000|बाजरा मोठ खिचड़ी=Bajra Moth Khichdi;कूटा बाजरा=Pounded Bajra
+rabdimix|राबड़ी मिक्स|Raab Mix|raab,rabdi mix|g 200 500|बाजरा राबड़ी मिक्स=Bajra Raab Mix;मक्का राबड़ी मिक्स=Maize Raab Mix
+churma|चूरमा मिक्स|Churma Mix|churma,dal bati|g 0 200 500 1000|चूरमा मिक्स पैक=Ready Churma Mix;चूरमा लड्डू=Churma Laddu;बाटी आटा=Bati Flour@g 0 1000 5000
+gond|गोंद|Edible Gum|gond,dink||बबूल गोंद=Acacia Gum;धावड़ा गोंद=Dhavda Gum;कमरकस=Kamarkas Gum
+gondkatira|गोंद कतीरा|Tragacanth Gum|gond katira|g 0 50 100 250|
+khus|खस|Vetiver Root|khas grass|g 0 50 100|
+drymethi|सूखी मेथी|Dried Fenugreek|sukhi methi|g 0 50 100 200|नागौरी सूखी मेथी=Nagauri Dried Methi;घर की सूखी मेथी=Home Dried Methi
+localmasala|स्थानीय मसाले|Local Spices|local masala||लाल मिर्च लहसुन मसाला=Chilli Garlic Masala;पिसा मिक्स मसाला=Ground Home Mix Masala;केर सांगरी मसाला=Ker Sangri Masala
+drysabji|सूखी सब्जियां|Dried Vegetables|sukhi sabji||सूखी ग्वार फली=Dried Cluster Beans;सूखा करेला=Dried Bitter Gourd;सूखी भिंडी=Dried Okra;सूखी टिंडसी=Dried Tinda;फोफलिया=Dried Fofliya
+localsweet|स्थानीय मिठाइयां|Local Sweets|local mithai|g 0 250 500 1000|घेवर=Ghewar;मावा कचौरी=Mawa Kachori;बालूशाही=Balushahi;अलवर मिल्क केक=Alwar Milk Cake;मथुरा पेड़ा=Mathura Peda;गोंद लड्डू=Gond Laddu;मेथी लड्डू=Methi Laddu;सत्तू मिठाई=Sattu Sweet
+localnamkeen|स्थानीय नमकीन|Local Namkeen|local namkeen|g 0 200 400 1000|जोधपुरी मिर्ची नमकीन=Jodhpuri Spicy Namkeen;इंदौरी मिक्स नमकीन=Indori Mix Namkeen;फाफड़ा=Fafda;कानपुरी मिक्स नमकीन=Kanpuri Mix Namkeen;पापड़ी=Papdi
+karonda|करोंदा और कैर जैसे फल|Carissa and Wild Berries|karonda||करोंदा अचार=Karonda Pickle;फालसा=Phalsa Berries@g 0 250;खेजड़ी खोखा=Khejri Pods=khokha
+thekua|पूर्वी भारत का सामान|Bihar and Eastern UP Foods|thekua|g 0 200 500|ठेकुआ=Thekua;तिलकुट=Tilkut;लिट्टी मिक्स=Litti Mix;अनरसा=Anarsa
+gujaratifood|गुजराती सामान|Gujarati Foods|undhiyu|g 0 200 500|हांडवो आटा=Handvo Flour;ढोकला आटा=Dhokla Flour;फुलवड़ी=Fulwadi;थेपला=Thepla@g 200 400
++ bajra,bajraflour,jowar,barley,moth,lobia,mishri,gud,sattu,chillipowder:mathania-chilli-powder,redchilli:mathania-chilli,bhujia,sev:ratlami-sev,packedsweet
+
+# frozen|फ्रोज़न और आइसक्रीम|Frozen and Refrigerated|g 200 500 1000
+icecream|आइसक्रीम|Ice Cream|ice cream|m 50 100 500 700 1000|वनीला आइसक्रीम=Vanilla Ice Cream;चॉकलेट आइसक्रीम=Chocolate Ice Cream;स्ट्रॉबेरी आइसक्रीम=Strawberry Ice Cream;बटरस्कॉच आइसक्रीम=Butterscotch Ice Cream;आम आइसक्रीम=Mango Ice Cream;केसर पिस्ता आइसक्रीम=Kesar Pista Ice Cream;कोन आइसक्रीम=Ice Cream Cone@m 60 110;चोको बार=Choco Bar@m 40 60
+kulfi|कुल्फी|Kulfi|kulfi|m 40 60 100|मलाई कुल्फी=Malai Kulfi;पिस्ता कुल्फी=Pista Kulfi;मटका कुल्फी=Matka Kulfi
+icecandy|आइस कैंडी|Ice Candy|chuski,ice lolly|m 30 60|ऑरेंज आइस कैंडी=Orange Ice Candy;काला खट्टा कैंडी=Kala Khatta Candy;आम आइस कैंडी=Mango Ice Candy
+frozenpeas|फ्रोज़न मटर|Frozen Peas|frozen matar|g 200 500 1000|
+frozencorn|फ्रोज़न स्वीट कॉर्न|Frozen Sweet Corn|frozen corn|g 200 500 1000|
+frozenveg|फ्रोज़न मिक्स सब्जी|Frozen Mixed Vegetables|frozen sabji|g 200 500 1000|
+frozenparatha|फ्रोज़न पराठा|Frozen Paratha|paratha|g 300 400 1000|मालाबार पराठा=Malabar Paratha;आलू पराठा=Aloo Paratha;लच्छा पराठा=Lachha Paratha
+frozensamosa|फ्रोज़न समोसा|Frozen Samosa|samosa|g 240 500 1000|आलू समोसा=Aloo Samosa;कॉकटेल समोसा=Cocktail Samosa
+frenchfries|फ्रोज़न फ्रेंच फ्राइज|Frozen French Fries|french fries|g 200 420 1000 2500|
+frozensnack|फ्रोज़न स्नैक्स|Frozen Snacks|frozen tikki|g 200 400 1000|आलू टिक्की=Aloo Tikki;वेज बर्गर पैटी=Veg Burger Patty;वेज नगेट्स=Veg Nuggets;स्प्रिंग रोल=Spring Roll;मोमो=Veg Momos;स्माइली=Potato Smileys;हरा भरा कबाब=Hara Bhara Kabab
+ice|बर्फ|Ice|barf|g 0 1000 5000|बर्फ के टुकड़े=Ice Cubes;बर्फ की सिल्ली=Ice Block
+
+# eggs?|अंडे और वैकल्पिक खाना|Eggs and Optional Foods|n 1 6 12 30
+egg|अंडे|Eggs|अंडा,anda,egg||सफेद अंडे=White Eggs^bread/egg;ब्राउन अंडे=Brown Eggs;देसी अंडे=Desi Eggs
+quailegg|बटेर के अंडे|Quail Eggs|bater anda|n 1 12|
+frozenmeat|फ्रोज़न नॉन वेज|Frozen Non Veg Snacks|chicken|g 250 500 1000|चिकन नगेट्स=Chicken Nuggets;चिकन सॉसेज=Chicken Sausage;फिश फिंगर=Fish Fingers

@@ -26,6 +26,8 @@ export function useTodaySummary() {
       lowStock: products.filter((p) => p.active && p.minStock > 0 && p.stock <= p.minStock).length, expired: products.filter((p) => p.expiredQty > 0).length,
       pendingJobs: jobs.filter((j) => !JOB_CLOSED.includes(j.status)).length, stuckBank: bank.filter((t) => ['pending', 'disputed', 'refund_pending'].includes(t.status)).length,
       settlePaise: sum(bank.filter((t) => t.status === 'success' && ['aeps_withdrawal', 'micro_atm'].includes(t.type)), (t) => t.principalPaise - t.settledPaise),
+      /** A day whose drawer nobody has closed yet: today's, or an earlier one that was forgotten. */
+      openDay: sessions.find((x) => !x.closedAt)?.day ?? null,
       session, sessionOpen: !!session && !session.closedAt,
       cashNowPaise: ref?.cashNowPaise == null ? null : ref.cashNowPaise + sum(box, (o) => o.cash),
       profit: ref?.profit?.day === day ? ref.profit : null, unsent: box.length, unread: ref?.notifications.filter((n) => !n.isRead).length ?? 0, reviews: ref?.reviews.length ?? 0,

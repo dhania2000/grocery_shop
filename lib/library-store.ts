@@ -2,11 +2,11 @@
 
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Product } from './db'
+import { db, type Product, type Ref } from './db'
 import { buildView, familyNames, type Group, type Library } from './library'
-import { send } from './sync'
+import { send, useShop } from './sync'
 
-const load = async () => ({ lib: (await db.meta.get('library'))?.value as Library | undefined, own: await db.groups.toArray() })
+const load = async () => ({ lib: (await db.meta.get('library'))?.value as Library | undefined, own: await db.groups.toArray(), extra: (((await db.meta.get('ref'))?.value as Ref | undefined)?.settings.library_optional ?? '').split(',').filter(Boolean) })
 /** The shared library on this phone, with the shop's own parents and types over it. */
 export async function groupMap() {
   const { lib, own } = await load()
@@ -27,7 +27,13 @@ export async function familyProducts(): Promise<Product[]> {
 
 export function useLibrary() {
   const d = useLiveQuery(async () => ({ ...(await load()), products: await familyProducts() }), [])
-  return useMemo(() => d && { view: buildView(d.lib, d.own, d.products), products: d.products, ready: !!d.lib }, [d])
+  return useMemo(() => d && { view: buildView(d.lib, d.own, d.products, d.extra), products: d.products, ready: !!d.lib, lib: d.lib, extra: d.extra }, [d])
+}
+/** Every shelf a thing can be put on: the shop's own first, then the shared ones. */
+export function useCategories(now?: string) {
+  const shop = useShop()
+  const d = useLiveQuery(load, [])
+  return useMemo(() => [...new Set([...(now ? [now] : []), ...(shop?.categories ?? []), ...(d?.lib?.cats ?? []).filter((c) => !c.optional || d!.extra.includes(c.code)).map((c) => c.hi)])], [now, shop, d])
 }
 
 export type GroupInput = Pick<Group, 'level' | 'nameHi' | 'category'> & Partial<Group>
@@ -45,5 +51,5 @@ export async function saveGroup(g: GroupInput) {
 export const placeProducts = (items: { productUuid: string; groupUuid: string | null }[]) => send('product.group', { items }, {
   apply: async () => { for (const i of items) await db.products.update(i.productUuid, { groupUuid: i.groupUuid, masterUuid: null }) },
 })
-/** Pinned to the top of the bill, or taken out of use. Nothing is ever deleted. */
+/** Pinned to the top of the bill, or taken out of use. Deleting is a separate step (components/remove.tsx). */
 export const markProduct = (uuid: string, set: { favorite?: boolean; active?: boolean }) => send('product.bulk', { uuids: [uuid], ...set }, { apply: () => db.products.update(uuid, set) })

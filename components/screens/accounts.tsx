@@ -8,6 +8,8 @@ import type { Method } from '@/lib/actions'
 import { Card, Check, Chips, Empty, MethodPicker, Note, Page, Row, Rs, Select, Text, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { toast } from 'sonner'
+import { RemoveButton } from '../remove'
 import { BigButton, ScreenHeader, Sheet } from '../shared'
 
 type Acc = NonNullable<ReturnType<typeof useShop>>['banks'][number]
@@ -68,6 +70,7 @@ function Edit({ kind, a, onDone, onFile }: { kind: 'bank' | 'wallet'; a?: Acc; o
       {!a && <Rs label="अभी कितने पैसे हैं" value={f.open} onChange={set('open')} />}
       {a && <Check label="यह खाता चालू है" checked={f.active} onChange={set('active')} />}
       <BigButton disabled={busy || !f.name.trim() || (kind === 'wallet' && !f.prov)} onClick={async () => { if (await run(() => post('account.save', { kind, id: a?.id ?? null, name: f.name, bankName: f.bank || null, last4: f.last4 || null, providerId: Number(f.prov) || null, openingPaise: toPaise(f.open), lowAlertPaise: toPaise(f.low), active: f.active }), 'सेव हो गया')) onDone() }}>सेव करें</BigButton>
+      {a && ((a.balancePaise ?? 0) ? <p className="text-muted-foreground">खाता हटाने के लिए पहले इसके पैसे दूसरी जगह भेजें।</p> : <RemoveButton label="खाता हटाएँ" title={`${a.name} हटाएँ?`} onYes={async () => { const r = await post('account.delete', { kind, id: a.id }); if (r.kept) toast.info('इसमें पुराना लेन-देन है, इसलिए खाता बंद कर दिया गया।') }} onDone={onDone}><p className="text-lg">पुराना लेन-देन वैसे ही रहेगा। लेन-देन हो तो खाता सिर्फ बंद होगा।</p></RemoveButton>)}
       {a && <>
         <BigButton variant="outline" onClick={() => go({ name: 'reports', key: `${kind}_book`, uuid: String(a.id) })}>सारा लेन-देन</BigButton>
         <BigButton variant="outline" onClick={onFile}>स्टेटमेंट फ़ाइल से मिलाएँ</BigButton>

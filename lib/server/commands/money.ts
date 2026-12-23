@@ -41,6 +41,35 @@ export const moneyCommands = {
     },
   }),
 
+  /**
+   * The drawer holds another sum than the app says. The books never change silently: what the difference was is written down with it.
+   * start: the very first count was typed wrong. owner: the owner put money in or took it out. difference: nobody knows, so it is a loss or a gain.
+   */
+  'cash.correct': command({
+    perm: ['cash.approve'],
+    schema: z.object({ expectedPaise: z.number().int(), actualPaise: paise, why: z.enum(['start', 'owner', 'difference']), reason: optText(255) }),
+    async run(ctx, i) {
+      const s = await one(ctx, `SELECT cs.* FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=? AND cs.status='open' ORDER BY cs.id DESC LIMIT 1`, [ctx.me.shopId])
+      if (!s) throw new UserError('पहले गल्ला खोलें')
+      const book = await glBalance(ctx, '1000')
+      // Someone sold something in between: the person must look at the new figure first.
+      if (book !== i.expectedPaise) throw new UserError('इस बीच गल्ले का हिसाब बदल गया। नई रकम देखकर फिर से करें')
+      const d = i.actualPaise - book
+      if (d === 0) throw new UserError('गल्ले में पहले से इतने ही लिखे हैं')
+      if (i.why === 'difference' && (i.reason ?? '').length < 3) throw new UserError('फर्क क्यों है, यह लिखना ज़रूरी है')
+      if (i.why === 'start') {
+        const n = await one(ctx, 'SELECT COUNT(*) n FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=?', [ctx.me.shopId])
+        if (n!.n !== 1) throw new UserError('शुरुआती रकम सिर्फ पहले दिन बदल सकती है')
+        if (s.opening_paise + d < 0) throw new UserError('शुरुआती रकम शून्य से कम नहीं हो सकती')
+        await exec(ctx, 'UPDATE cash_sessions SET opening_paise=opening_paise+? WHERE id=?', [d, s.id])
+        await post(ctx, 'cash_opening', s.id, i.reason ?? 'शुरुआती रकम ठीक की', [dr('1000', d), cr('3900', d)])
+      } else if (i.why === 'owner') await post(ctx, d > 0 ? 'owner_capital' : 'owner_drawing', null, i.reason ?? (d > 0 ? 'मालिक ने पैसे डाले' : 'मालिक ने पैसे निकाले'), [dr('1000', d), d > 0 ? cr('3000', d) : dr('3010', -d)])
+      else await post(ctx, 'cash_correct', s.id, i.reason!, [dr('1000', d), d < 0 ? dr('5300', -d) : cr('4900', d)])
+      await audit(ctx, 'cash_correct', 'cash_session', s.id, { old: book, new: { actual: i.actualPaise, why: i.why }, reason: i.reason ?? undefined })
+      return { differencePaise: d }
+    },
+  }),
+
   'cash.close': command({
     perm: ['cash.open_close'],
     schema: z.object({ countedPaise: paise, denominations, reason: optText(255) }),
@@ -272,7 +301,7 @@ export const moneyCommands = {
     schema: z.object({
       shop: z.object({ name: text(150).min(1), nameHi: optText(150), address: optText(300), village: optText(120), district: optText(120), pincode: optText(10), mobile, gstin: optText(15), cscId: optText(40), emitraCode: optText(40) }).optional(),
       settings: z.partialRecord(z.enum(['language', 'gst_enabled', 'gst_state', 'weighing_precision_g', 'round_bill_to_rupee', 'default_credit_limit_paise', 'receipt_footer', 'receipt_header', 'receipt_width', 'voice_enabled', 'cash_approval_limit_paise',
-        'expiry_warning_days', 'document_retention_days', 'backup_keep', 'setup_done', 'upi_id', 'logo']), z.string().max(500)).optional(),
+        'expiry_warning_days', 'document_retention_days', 'backup_keep', 'setup_done', 'upi_id', 'logo', 'library_optional']), z.string().max(500)).optional(),
     }),
     async run(ctx, i) {
       if (i.settings?.upi_id && !/^[\w.-]{2,}@[A-Za-z]{2,}$/.test(i.settings.upi_id)) throw new UserError('UPI ID गलत है')

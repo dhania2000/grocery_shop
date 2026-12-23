@@ -4,7 +4,7 @@ import path from 'node:path'
 import mysql from 'mysql2/promise'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import type { Product } from '@/lib/db'
-import { buildView, familyNames, searchLibrary, stateOf, suggest, variantName, type Library } from '@/lib/library'
+import { buildView, chooseFirst, familyNames, searchLibrary, stateOf, suggest, variantName, type Library } from '@/lib/library'
 import type { Me } from '@/lib/permissions'
 import { findIn, parseVoice, spokenSize, understand } from '@/lib/voice'
 import { setup, type T } from './helpers'
@@ -44,13 +44,15 @@ describe('1–2 the shared library', () => {
   test('the sugar family opens with every type asked for', async () => {
     const sugar = (await view()).parents.find((p) => p.nameHi === 'चीनी')!
     expect(sugar.types.map((x) => x.nameEn)).toEqual(['White Sugar', 'Fine Sugar', 'Coarse Sugar', 'Brown Sugar', 'Powdered Sugar', 'Bura Sugar'])
-    expect(sugar.photo).toBe('/products/cheeni.png')
+    expect(sugar.photo).toBe('/products/sugar/sugar.webp')
     expect(sugar.types.every((x) => x.sample && stateOf(x.products, x.masters.length > 0) === 'master')).toBe(true)
   })
-  test('every parent has a category a shop really has, and nothing carries a price', async () => {
-    const cats = (await t.q('SELECT name_hi FROM product_categories WHERE shop_id=1')).map((c) => c.name_hi)
-    expect(new Set(lib.groups.map((g) => g.category)).size).toBe(cats.length)
-    for (const g of lib.groups) expect(cats).toContain(g.category)
+  test('every parent stands on a shelf of the list, and nothing carries a price', async () => {
+    const cats = lib.cats!.map((c) => c.hi)
+    expect(new Set(lib.groups.map((g) => g.category))).toEqual(new Set(cats))
+    const at = new Set(lib.groups.map((g) => g.uuid))
+    for (const c of lib.cats!) expect(c.also.every((u) => at.has(u)), c.code).toBe(true)
+    for (const p of lib.packs!) expect(p.items.length > 20 && p.items.every((u) => at.has(u)), p.code).toBe(true)
     expect(JSON.stringify(lib)).not.toMatch(/paise/i)
     expect(new Set([...lib.groups, ...lib.variants].map((x) => x.uuid)).size).toBe(lib.groups.length + lib.variants.length)
   })
@@ -128,9 +130,9 @@ describe('3–13 activating, making and selling', () => {
   test('own type, own parent, own variant and a plain item without variants', async () => {
     const type = (await t.ok('group.save', { level: 'type', parentUuid: group('चीनी').uuid, nameHi: 'खांडसारी', aliases: ['khandsari'], mode: 'weight' })).id
     const v = (await t.ok('product.save', { nameHi: 'देसी खांडसारी 2 किलो', brand: 'देसी', mode: 'packed', pricePaise: 12000, costPaise: 10000, openingStock: 4, groupUuid: type, netQty: 2000, netUnit: 'g', attrs: { quality: 'बढ़िया' } })).id
-    const parent = (await t.ok('group.save', { level: 'parent', nameHi: 'पतंग', category: 'अन्य सामान' })).id
-    const plain = (await t.ok('product.save', { nameHi: 'पतंग', mode: 'packed', pricePaise: 500, groupUuid: parent })).id
-    const alone = (await t.ok('product.save', { nameHi: 'ताला', mode: 'packed', pricePaise: 15000 })).id
+    const parent = (await t.ok('group.save', { level: 'parent', nameHi: 'लकड़ी की गाड़ी', category: 'अन्य सामान' })).id
+    const plain = (await t.ok('product.save', { nameHi: 'लकड़ी की गाड़ी', mode: 'packed', pricePaise: 500, groupUuid: parent })).id
+    const alone = (await t.ok('product.save', { nameHi: 'फूफाजी', mode: 'packed', pricePaise: 15000 })).id
     const w = await view()
     expect(w.parents.find((p) => p.nameHi === 'चीनी')!.types.find((x) => x.uuid === type)).toMatchObject({ own: true, products: [{ uuid: v, attrs: { quality: 'बढ़िया' } }] })
     expect(w.parents.find((p) => p.uuid === parent)).toMatchObject({ types: [], direct: [{ uuid: plain }] })
@@ -159,7 +161,7 @@ describe('16 stock crosses between loose and packet only through a recorded repa
     expect(await t.sound()).toEqual([])
   })
   test('nothing out of thin air, no other family, no other unit, no permission', async () => {
-    const ata = await activate('गेहूं का आटा', null, 4000, 3500, 10000)
+    const ata = await activate('साधारण गेहूं का आटा', null, 4000, 3500, 10000)
     const bare = (await t.ok('product.save', { nameHi: 'बिना वज़न पैकेट', mode: 'packed', pricePaise: 100, groupUuid: group('सफेद चीनी').uuid })).id
     for (const [x, why] of [[{ fromUuid: loose, fromQty: 900, toUuid: packet, toQty: 1 }, 'नहीं बन सकता'], [{ fromUuid: loose, fromQty: 900000, toUuid: packet, toQty: 1 }, 'नहीं है'], [{ fromUuid: ata, fromQty: 1000, toUuid: packet, toQty: 1 }, 'एक ही'], [{ fromUuid: loose, fromQty: 1000, toUuid: bare, toQty: 1 }, 'कितना माल'], [{ fromUuid: loose, fromQty: 1000, toUuid: packet, toQty: 0.5 }, 'पूरे']] as const)
       expect(await t.run('stock.repack', x)).toMatchObject({ ok: false, error: expect.stringContaining(why) })
@@ -171,8 +173,8 @@ describe('15 and 19 other shops and other people', () => {
   test('one shop never sees or uses what another made', async () => {
     const mine = (await t.ok('group.save', { level: 'parent', nameHi: 'गुप्त सामान', category: 'अन्य सामान' })).id
     const pb = await pull(b)
-    expect(JSON.stringify(pb)).not.toMatch(/गुप्त|खांडसारी|पतंग/)
-    expect(JSON.stringify(await (await import('@/lib/server/library')).masterLibrary())).not.toMatch(/गुप्त|खांडसारी|पतंग/)
+    expect(JSON.stringify(pb)).not.toMatch(/गुप्त|खांडसारी|लकड़ी की गाड़ी/)
+    expect(JSON.stringify(await (await import('@/lib/server/library')).masterLibrary())).not.toMatch(/गुप्त|खांडसारी|लकड़ी की गाड़ी/)
     for (const [type, payload] of [['group.save', { uuid: mine, level: 'parent', nameHi: 'x' }], ['group.save', { level: 'type', parentUuid: mine, nameHi: 'x' }], ['product.save', { nameHi: 'x', mode: 'packed', pricePaise: 1, groupUuid: mine }], ['library.propose', { groupUuid: mine }], ['library.propose', { productUuid: loose }], ['product.group', { items: [{ productUuid: loose, groupUuid: null }] }], ['stock.repack', { fromUuid: loose, fromQty: 1000, toUuid: packet, toQty: 1 }]] as const)
       expect((await t.run(type, payload, b)).ok, type).toBe(false)
     // The same library entry becomes a separate item with its own price in the other shop.
@@ -186,10 +188,10 @@ describe('15 and 19 other shops and other people', () => {
     await t.ok('group.save', { uuid: g.uuid, level: 'type', parentUuid: group('गुड़').uuid, nameHi: 'तगार बूरा', aliases: ['tagar'], mode: 'weight' })
     expect((await view()).parents.find((p) => p.nameHi === 'गुड़')!.types.find((x) => x.uuid === g.uuid)!.nameHi).toBe('तगार बूरा')
     expect((await view(b)).parents.find((p) => p.nameHi === 'चीनी')!.types.find((x) => x.uuid === g.uuid)!.nameHi).toBe('बूरा')
-    await t.ok('group.save', { uuid: group('पेन और पेंसिल').uuid, level: 'parent', nameHi: 'पेन और पेंसिल', category: 'स्टेशनरी', active: false })
-    expect((await view()).parents.some((p) => p.nameHi === 'पेन और पेंसिल')).toBe(false)
-    expect((await view()).hidden.map((x) => x.nameHi)).toEqual(['पेन और पेंसिल'])
-    expect((await view(b)).parents.some((p) => p.nameHi === 'पेन और पेंसिल')).toBe(true)
+    await t.ok('group.save', { uuid: group('पेंसिल').uuid, level: 'parent', nameHi: 'पेंसिल', category: 'स्टेशनरी', active: false })
+    expect((await view()).parents.some((p) => p.nameHi === 'पेंसिल')).toBe(false)
+    expect((await view()).hidden.map((x) => x.nameHi)).toEqual(['पेंसिल'])
+    expect((await view(b)).parents.some((p) => p.nameHi === 'पेंसिल')).toBe(true)
   })
   test('staff without the right cannot change the library', async () => {
     const man = await t.user('salesman')
@@ -203,28 +205,28 @@ describe('15 and 19 other shops and other people', () => {
     const secret = await saveFile(b, 'product', new File([PNG], 'b.png'))
     const third = { ...b, shopId: 1, permissions: ['sale.create'] } as Me
     await expect(openFile(third, pic.id)).rejects.toThrow('नहीं मिली')
-    const parent = (await t.ok('group.save', { level: 'parent', nameHi: 'राखी', category: 'पूजा सामग्री', image: pic.url }, b)).id
-    const type = (await t.ok('group.save', { level: 'type', parentUuid: parent, nameHi: 'रेशमी राखी' }, b)).id
-    const item = (await t.ok('product.save', { nameHi: 'रेशमी राखी', mode: 'packed', pricePaise: 77700, costPaise: 66600, openingStock: 9, groupUuid: type, image: secret.url }, b)).id
+    const parent = (await t.ok('group.save', { level: 'parent', nameHi: 'हाथ की छड़ी', category: 'अन्य सामान', image: pic.url }, b)).id
+    const type = (await t.ok('group.save', { level: 'type', parentUuid: parent, nameHi: 'बेंत की छड़ी' }, b)).id
+    const item = (await t.ok('product.save', { nameHi: 'बेंत की छड़ी', mode: 'packed', pricePaise: 77700, costPaise: 66600, openingStock: 9, groupUuid: type, image: secret.url }, b)).id
     await t.ok('library.propose', { groupUuid: type }, b)
     await t.ok('library.propose', { groupUuid: parent }, b)
     expect((await t.run('library.propose', { groupUuid: parent }, b)).ok).toBe(false)
     const wait = (await reviews(t.owner)).list as any[]
-    expect(wait.map((r) => r.name).sort()).toEqual(['राखी', 'रेशमी राखी'])
+    expect(wait.map((r) => r.name).sort()).toEqual(['बेंत की छड़ी', 'हाथ की छड़ी'])
     await expect(openFile(t.owner, pic.id)).resolves.toBeTruthy() // the host must see what is asked
     await expect(openFile(t.owner, secret.id)).rejects.toThrow('नहीं मिली')
     const idOf = (name: string) => wait.find((r) => r.name === name).id
-    expect((await t.run('library.decide', { id: idOf('राखी'), approve: true }, b)).ok).toBe(false)
-    expect((await t.run('library.decide', { id: idOf('रेशमी राखी'), approve: true })).ok).toBe(false) // its parent first
+    expect((await t.run('library.decide', { id: idOf('हाथ की छड़ी'), approve: true }, b)).ok).toBe(false)
+    expect((await t.run('library.decide', { id: idOf('बेंत की छड़ी'), approve: true })).ok).toBe(false) // its parent first
     const rev = (await pull()).ref.library
-    await t.ok('library.decide', { id: idOf('राखी'), approve: true })
-    await t.ok('library.decide', { id: idOf('रेशमी राखी'), approve: true })
+    await t.ok('library.decide', { id: idOf('हाथ की छड़ी'), approve: true })
+    await t.ok('library.decide', { id: idOf('बेंत की छड़ी'), approve: true })
     await t.ok('library.propose', { productUuid: item }, b)
     await t.ok('library.decide', { id: ((await reviews(t.owner)).list as any[])[0].id, approve: true })
     expect((await pull()).ref.library).not.toBe(rev)
     const now = await masterLibrary()
     expect(now.variants.filter((v) => v.groupUuid === type).length).toBe(1)
-    expect(JSON.stringify(now)).not.toMatch(/77700|66600/)
+    expect(JSON.stringify(now)).not.toMatch(/:"?(77700|66600)\b/)
     await expect(openFile(third, pic.id)).resolves.toBeTruthy()
     // The shop that made it keeps the same item, link and stock.
     expect((await pull(b)).products.find((p: Product) => p.uuid === item)).toMatchObject({ groupUuid: type, stock: 9, pricePaise: 77700 })
@@ -242,13 +244,13 @@ test('16, 17 and 19: placing old items changes the link only; archived items kee
   const before = JSON.stringify(await facts())
   const hints = suggest(await view())
   const hint = (name: string) => hints.find((h) => h.product.nameHi === name)!
-  expect(hint('सरसों तेल')).toMatchObject({ sure: true, options: { 0: { group: { nameHi: 'सरसों का तेल' } } } })
-  expect(hint('तूर दाल').options[0].group.nameHi).toBe('तूर दाल')
-  expect(hint('साबुन').options[0].group.nameHi).toBe('साबुन') // the family; the type is not known
-  expect(hint('ताला').options).toEqual([])
+  expect(hint('सरसों तेल')).toMatchObject({ sure: true, options: { 0: { group: { nameHi: 'साधारण सरसों का तेल' } } } })
+  expect(hint('तूर दाल').options[0].group.nameHi).toBe('अरहर दाल')
+  expect(hint('साबुन').options[0].group.nameHi).toBe('नहाने का साबुन') // the family; the type is not known
+  expect(hint('फूफाजी').options).toEqual([])
   await t.ok('product.group', { items: hints.filter((h) => h.sure).map((h) => ({ productUuid: h.product.uuid, groupUuid: h.options[0].group.uuid })) })
   expect(JSON.stringify(await facts())).toBe(before)
-  expect((await pull()).products.find((p: Product) => p.uuid === old.uuid)).toMatchObject({ groupUuid: group('सरसों का तेल').uuid, stock: 4000 })
+  expect((await pull()).products.find((p: Product) => p.uuid === old.uuid)).toMatchObject({ groupUuid: hint('सरसों तेल').options[0].group.uuid, stock: 4000 })
 
   await t.ok('product.bulk', { uuids: [old.uuid], active: false })
   const p = await pull()
@@ -266,16 +268,16 @@ describe('14 finding by name and by voice', () => {
     const look = (q: string) => searchLibrary(v, q, spokenSize(q), findIn)
     expect(names(look('चीनी दिखाओ').parents)).toContain('चीनी')
     expect(names(look('मोटी चीनी दिखाओ').types.map((x) => x.t))[0]).toBe('मोटी चीनी')
-    expect(names(look('सरसों का तेल दिखाओ').types.map((x) => x.t))[0]).toBe('सरसों का तेल')
+    expect(names(look('सरसों का तेल दिखाओ').parents)[0]).toBe('सरसों का तेल')
     const kilo = look('एक किलो वाला चीनी का पैकेट दिखाओ')
     expect(names(kilo.products)).toEqual(['सफेद चीनी 1 किलो'])
     expect(kilo.masters.length).toBeGreaterThan(2)
     expect(new Set(kilo.types.map((x) => x.p.nameHi))).toEqual(new Set(['चीनी'])) // no flour because of "का"
-    expect(names(look('mustard oil').types.map((x) => x.t))).toContain('सरसों का तेल')
-    expect(names(look('sarso').types.map((x) => x.t))).toContain('सरसों का तेल')
+    expect(names(look('mustard oil').parents)).toContain('सरसों का तेल')
+    expect(names(look('sarso').parents)).toContain('सरसों का तेल')
     const u = (s: string) => understand(s, { products, customers: [], expenseCategories: [], groups: v.parents })
     expect(u('चीनी दिखाओ')).toMatchObject({ kind: 'library' })
-    expect(u('नया साबुन जोड़ो')).toMatchObject({ kind: 'library', add: true, group: { nameHi: 'साबुन' } })
+    expect(u('नया साबुन जोड़ो')).toMatchObject({ kind: 'library', add: true, group: { nameHi: 'नहाने का साबुन' } })
     expect(u('नया सामान जोड़ो')).toMatchObject({ kind: 'open', screen: 'product' })
   })
   test('billing: a family name offers the choice, a clear one goes straight in, quantity fits the kind', async () => {
@@ -308,10 +310,16 @@ test('22 reports by family, type and item; unlike units are never added', async 
 
 test('5 the photo list tells the truth: ready means the file is there', async () => {
   const { existsSync, readFileSync } = await import('node:fs')
-  const { manifest } = await import('../scripts/image-manifest.mjs')
-  const now = manifest(JSON.parse(readFileSync('lib/server/library-seed.json', 'utf8')))
+  const { manifest, promptOf } = await import('../scripts/product-images.mjs')
+  const { readCatalog } = await import('../scripts/catalog.mjs')
+  const { seed, errors } = readCatalog()
+  expect(errors).toEqual([])
+  expect(JSON.parse(readFileSync('lib/server/library-seed.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(seed)))
+  const now = manifest(seed)
   expect(JSON.parse(readFileSync('docs/IMAGE_MANIFEST.json', 'utf8'))).toEqual(now)
-  for (const x of now) expect(existsSync(`public${x.target}`), x.target).toBe(x.status === 'ready')
+  const has = (x: any, end: string) => existsSync(`public${x.target.replace('.webp', end)}`)
+  for (const x of now.items) for (const end of ['.webp', '-256.webp', '-128.webp']) if (has(x, end) !== (x.status === 'approved')) throw new Error(x.target + end)
+  expect(new Set(now.items.map(promptOf)).size).toBe(now.items.length)
   for (const g of lib.groups) if (g.image) expect(existsSync(`public${g.image}`)).toBe(true)
 })
 

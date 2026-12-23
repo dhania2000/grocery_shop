@@ -87,6 +87,21 @@ Answer: `{ "results": [ { "id", "ok": true, "data" } ] }` or `{ "id", "ok": fals
 | `notification.read` | sale.create, service.manage, report.view, product.manage, customer.manage | ids: [integer] |
 | `document.retention` | settings.manage | attachmentId: integer; until?: string / null |
 | `legacy.import` | settings.manage | products: [{nameHi, nameEn?, category, mode, pricePaise, costPaise, stock, minStock}]; customers: [{name, mobile?, village?, type, balancePaise}]; suppliers: [{name, mobile?, village?, balancePaise}] |
+| `cash.correct` | cash.approve | expectedPaise: z.number().int(), actualPaise: paise, why: z.enum(['start', 'owner', 'difference']), reason: optText(255) |
+| `product.delete` | product.manage | uuids: z.array(uuid).min(1).max(500), /** Yes: what is left on the shelf is written off as a loss. */ writeOff: z.boolean().default(false) |
+| `customer.delete` | customer.manage | uuid |
+| `supplier.delete` | purchase.manage, supplier.pay | uuid |
+| `item.restore` | product.manage, customer.manage, purchase.manage, supplier.pay | kind: z.enum(['product', 'customer', 'supplier']), uuids: z.array(uuid).min(1).max(500) |
+| `group.delete` | product.manage | uuid |
+| `service.delete` | settings.manage | id |
+| `provider.delete` | settlement.manage | id |
+| `rate.delete` | settlement.manage | id |
+| `account.delete` | account.manage | kind: z.enum(['bank', 'wallet']), id |
+| `role.delete` | user.manage | code: z.string().regex(/^[a-z0-9_]{1,40}$/) |
+| `credit.reverse` | credit.write_off | entryUuid: uuid, reason |
+| `supplier.reverse` | supplier.pay | entryUuid: uuid, reason |
+| `product.activate` | product.manage | masters: z.array(uuid).min(1).max(1000) |
+| `product.fill` | product.manage | rows: z.array(z.object({ uuid, pricePaise: positive, costPaise: paise.optional(), stock: z.number().min(0).max(1e9).default(0) |
 
 `product.save` also takes `groupUuid?`, `masterUuid?`, `netQty?`, `netUnit?`, `attrs?` (left out = unchanged); price 0 = kept but cannot be sold. `GET /api/query?kind=library` gives the shared list, `kind=library-reviews` the requests.
 

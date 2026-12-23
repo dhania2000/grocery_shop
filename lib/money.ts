@@ -8,6 +8,12 @@ export function rupees(paise: number) {
   return `${sign}₹${inr.format(Math.abs(paise) / 100)}`
 }
 
+/** A selling price that leaves this much percent over the cost, in steps people pay: 50 paise, or whole rupees from ₹10 up. */
+export function marginPrice(costPaise: number, percent: number) {
+  const p = costPaise * (1 + percent / 100)
+  const step = p >= 1000 ? 100 : 50
+  return costPaise > 0 ? Math.ceil((p - 0.001) / step) * step : 0
+}
 export function toPaise(rupeeInput: string | number) {
   const n = typeof rupeeInput === 'number' ? rupeeInput : Number.parseFloat(rupeeInput)
   if (!Number.isFinite(n)) return 0

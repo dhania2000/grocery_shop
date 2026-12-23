@@ -115,6 +115,16 @@ export async function post<K extends keyof Commands>(type: K, payload: Commands[
   return results[0].data
 }
 
+/** An entry written a moment ago has a number of this phone's own until it is synced. Gives the number the server knows it by. */
+export async function serverUuid(table: 'ledger' | 'supplierLedger', e: { uuid: string; amountPaise: number; createdAt: number; customerUuid?: string; supplierUuid?: string; txnType?: string; kind?: string }) {
+  await sync()
+  const list = (await db[table].toArray()) as (typeof e)[]
+  if (list.some((x) => x.uuid === e.uuid)) return e.uuid
+  const same = list.filter((x) => x.customerUuid === e.customerUuid && x.supplierUuid === e.supplierUuid && x.txnType === e.txnType && x.kind === e.kind && x.amountPaise === e.amountPaise && Math.abs(x.createdAt - e.createdAt) < 1500)
+  if (same.length !== 1) throw new Error('सूची अभी बदली है। एंट्री फिर से चुनें')
+  return same[0].uuid
+}
+
 export async function upload(kind: string, file: Blob, extra: { job?: string; name?: string } = {}) {
   const f = new FormData()
   f.set('kind', kind)

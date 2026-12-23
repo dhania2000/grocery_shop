@@ -2,13 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Supplier } from '@/lib/db'
+import { db, type Supplier, type SupplierEntry } from '@/lib/db'
 import { paySupplier, saveSupplier, type Method } from '@/lib/actions'
 import { rupees, timeHi, toPaise } from '@/lib/money'
 import { search } from '@/lib/search'
-import { Empty, METHOD, MethodPicker, Mobile, More, Page, Row, Rs, SearchBox, Text, useRun } from '../kit'
+import { post, serverUuid } from '@/lib/sync'
+import { Confirm, Empty, METHOD, MethodPicker, Mobile, More, Page, Row, Rs, SearchBox, Text, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { RemoveButton } from '../remove'
 import { BigButton, Numpad, ScreenHeader, Sheet } from '../shared'
 
 export function SuppliersScreen({ id }: { id?: string }) {
@@ -42,6 +44,7 @@ function Detail({ s }: { s: Supplier }) {
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState<Method>({ method: 'cash' })
   const [note, setNote] = useState('')
+  const [entry, setEntry] = useState<SupplierEntry | null>(null)
   const [busy, run] = useRun()
   return (
     <div>
@@ -54,7 +57,8 @@ function Detail({ s }: { s: Supplier }) {
           <BigButton variant="outline" onClick={() => setView('edit')}>जानकारी बदलें</BigButton>
           {can('supplier.pay') && <BigButton variant="outline" onClick={() => go({ name: 'reports', key: 'supplier_statement', uuid: s.uuid })}>पूरा हिसाब</BigButton>}
         </div>
-        <More list={ledger ?? []}>{(l) => <Row key={l.uuid} title={l.note ?? (l.kind === 'purchase' ? 'माल खरीदा' : 'पैसे दिए')} sub={`${timeHi(l.createdAt)}${l.method ? ` · ${METHOD[l.method] ?? l.method}` : ''}`} right={`${l.kind === 'purchase' ? '+' : '−'}${rupees(l.amountPaise)}`} rightSub={`बाकी ${rupees(l.balanceAfterPaise)}`} tone={l.kind === 'purchase' ? 'bad' : 'good'} />}</More>
+        <More list={ledger ?? []}>{(l) => <Row key={l.uuid} title={l.note ?? (l.kind === 'purchase' ? 'माल खरीदा' : 'पैसे दिए')} sub={`${timeHi(l.createdAt)}${l.method ? ` · ${METHOD[l.method] ?? l.method}` : ''}`} right={`${l.kind === 'purchase' ? '+' : '−'}${rupees(l.amountPaise)}`} rightSub={l.undone ? 'रद्द' : `बाकी ${rupees(l.balanceAfterPaise)}`} tone={l.kind === 'purchase' ? 'bad' : 'good'} onClick={can('supplier.pay') && l.kind === 'payment' && l.method && !l.undone ? () => setEntry(l) : undefined} />}</More>
+        {s.balancePaise ? <p className="text-muted-foreground">हिसाब शून्य होने पर इस सप्लायर को हटा सकते हैं।</p> : <RemoveButton label="सप्लायर हटाएँ" title={`${s.name} को हटाएँ?`} onYes={() => post('supplier.delete', { uuid: s.uuid })} onDone={() => go({ name: 'suppliers' })}><p className="text-lg">सूची से हट जाएगा। पुरानी खरीद और हिसाब वैसे ही रहेंगे। बाद में सेटिंग की "हटाई हुई चीज़ें" से वापस ला सकते हैं।</p></RemoveButton>}
       </Page>
       <Sheet open={view === 'pay'} onClose={() => setView(null)} title="पैसे दें">
         <div className="flex flex-col gap-4">
@@ -65,6 +69,7 @@ function Detail({ s }: { s: Supplier }) {
           <BigButton disabled={busy || toPaise(amount) <= 0} onClick={async () => { if (await run(() => paySupplier(s.uuid, { ...method, paise: toPaise(amount) }, note), 'सेव हो गया')) { setView(null); setAmount('') } }}>{rupees(toPaise(amount))} दिए</BigButton>
         </div>
       </Sheet>
+      <Confirm open={!!entry} onClose={() => setEntry(null)} title="यह एंट्री हटाएँ?" danger reason yes="हाँ, हटाएँ" onYes={async (reason) => post('supplier.reverse', { entryUuid: await serverUuid('supplierLedger', entry!), reason })}><p className="text-lg">{rupees(entry?.amountPaise ?? 0)} दिए थे। हटाने पर पैसा वापस उसी जगह जुड़ जाएगा और बाकी बढ़ जाएगा।</p></Confirm>
       <Sheet open={view === 'edit'} onClose={() => setView(null)} title="सप्लायर की जानकारी">{view === 'edit' && <SupplierForm s={s} onDone={() => setView(null)} />}</Sheet>
     </div>
   )

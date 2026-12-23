@@ -123,7 +123,7 @@ test('the product library: activate, create, sell by family, repack, offline', a
   await page.getByLabel('सामान का नाम', { exact: true }).fill('मोटी चीनी')
   await expect(page.getByRole('region', { name: 'मिलते-जुलते सामान' })).toBeVisible()
   await shot(page, 'L12-same')
-  await page.getByLabel('सामान का नाम', { exact: true }).fill('टॉर्च')
+  await page.getByLabel('सामान का नाम', { exact: true }).fill('बांसुरी')
   await btn(page, 'आगे')
   await shot(page, 'L13-place')
   await btn(page, 'अकेला सामान है')
@@ -132,7 +132,7 @@ test('the product library: activate, create, sell by family, repack, offline', a
   await shot(page, 'L14-price')
   await money(page, '80', '120', '3')
   await btn(page, 'सेव करें')
-  await expect.poll(() => stock(page, 'टॉर्च')).toBe(3)
+  await expect.poll(() => stock(page, 'बांसुरी')).toBe(3)
 
   await expect.poll(() => page.evaluate(async () => !!(await caches.match('/', { cacheName: 'ad-page' })))).toBe(true)
   await context.setOffline(true)

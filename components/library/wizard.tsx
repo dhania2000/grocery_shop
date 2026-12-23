@@ -7,11 +7,11 @@ import { toast } from 'sonner'
 import { saveProduct } from '@/lib/actions'
 import { db, type Mode, type Product } from '@/lib/db'
 import { ATTRS, lookalikes, netLabel, sizeLabel, suggest, variantName, type Attrs, type MasterVariant, type ParentView, type TypeView, type View } from '@/lib/library'
-import { saveGroup } from '@/lib/library-store'
+import { saveGroup, useCategories } from '@/lib/library-store'
 import { priceUnit, qtyLabel, rupees, toPaise } from '@/lib/money'
 import { shrink } from '@/lib/photo'
 import { usePrefs } from '@/lib/prefs'
-import { upload, useShop } from '@/lib/sync'
+import { upload } from '@/lib/sync'
 import { cn } from '@/lib/utils'
 import { parseItem, speak } from '@/lib/voice'
 import { Check, Note, Page, Pic, Row, Select, Text, useListen, useRun } from '../kit'
@@ -72,7 +72,7 @@ export function NetSize({ net, unit, onChange }: { net: number | null; unit: str
 /** Adds one thing in short steps. What it asks depends on where it was opened; nothing already known is asked again. */
 export function Wizard({ what, view, products, onExit }: { what: Adding; view: View; products: Product[]; onExit: () => void }) {
   const { go } = useNav()
-  const shop = useShop()
+  const cats = useCategories()
   const { talk } = usePrefs()
   const suppliers = useLiveQuery(() => db.suppliers.toArray(), [])
   const master = what.kind === 'master' ? what.master : undefined
@@ -157,7 +157,7 @@ export function Wizard({ what, view, products, onExit }: { what: Adding; view: V
           {homes.map((o) => <button key={o.group.uuid} type="button" aria-pressed={f.place === o.group.uuid} onClick={() => set({ place: o.group.uuid, category: o.parent.category })} className={cn('flex min-h-20 items-center gap-4 rounded-3xl border-2 bg-card p-3 text-left', f.place === o.group.uuid && picked)}><Pic src={o.group.image ?? o.parent.image} alt={o.group.nameHi} className="size-16" /><span className="font-heading text-xl font-bold">{o.group.nameHi} में रखें</span></button>)}
           <button type="button" aria-pressed={f.place === 'alone'} onClick={() => set({ place: 'alone' })} className={cn(big, f.place === 'alone' && picked)}>अकेला सामान है</button>
           <button type="button" aria-pressed={f.place === 'family'} onClick={() => set({ place: 'family' })} className={cn(big, f.place === 'family' && picked)}>इसके और भी प्रकार या साइज़ होंगे</button>
-          {(f.place === 'alone' || f.place === 'family') && <Select label="श्रेणी" value={f.category} onChange={(category) => set({ category })}>{[...new Set([f.category, ...(shop?.categories ?? [])])].map((c) => <option key={c}>{c}</option>)}</Select>}
+          {(f.place === 'alone' || f.place === 'family') && <Select label="श्रेणी" value={f.category} onChange={(category) => set({ category })}>{cats.map((c) => <option key={c}>{c}</option>)}</Select>}
         </div>}
 
         {step === 'under' && parent && <div className="grid grid-cols-2 gap-3">{parent.types.map((t) => <button key={t.uuid} type="button" aria-pressed={type?.uuid === t.uuid} onClick={() => { setType(t); next() }} className={cn('flex flex-col gap-2 rounded-3xl border-2 bg-card p-3 text-left', type?.uuid === t.uuid && 'border-primary')}><Pic src={t.photo} alt={t.nameHi} className="aspect-square w-full" /><span className="font-heading text-lg font-bold">{t.nameHi}</span></button>)}</div>}

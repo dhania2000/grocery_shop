@@ -10,13 +10,14 @@ import { readLegacy } from '@/lib/legacy'
 import { clearPin, getPin, setPin } from '@/lib/pin'
 import { setPrefs, usePrefs } from '@/lib/prefs'
 import { forgetDevice, getJson, post, useShop } from '@/lib/sync'
+import { Removed } from '../remove'
 import { Card, Check, Chips, Confirm, Empty, Mobile, Note, Page, PhotoButton, Pic, Row, Rs, Text, useRun } from '../kit'
 import { InstallPage } from '../install'
 import { MyPhoto } from '../my-photo'
 import { useMe } from '../me'
 import { BigButton, ScreenHeader } from '../shared'
 
-type Tab = 'shop' | 'receipt' | 'rules' | 'look' | 'safety' | 'backup' | 'import' | 'install' | 'logout'
+type Tab = 'shop' | 'receipt' | 'rules' | 'look' | 'safety' | 'backup' | 'import' | 'install' | 'logout' | 'gone'
 export function SettingsScreen() {
   const { me, can } = useMe()
   const shop = useShop()
@@ -25,7 +26,7 @@ export function SettingsScreen() {
   const list: [Tab, string, string, boolean][] = [
     ['shop', 'दुकान की जानकारी', 'नाम, पता, मोबाइल, UPI', own], ['receipt', 'रसीद', 'कागज़ की चौड़ाई, लोगो, लिखावट', own], ['rules', 'हिसाब के नियम', 'उधार की सीमा, GST, गोल रकम', own],
     ['look', 'दिखावट', 'बड़े अक्षर, सारे काम होम पर', true], ['safety', 'PIN और पासवर्ड', 'फ़ोन पर ताला, दूसरे फ़ोन से निकलें', true], ['backup', 'बैकअप', 'हिसाब की सुरक्षित कॉपी', can('backup.manage')],
-    ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['install', 'ऐप का शॉर्टकट लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
+    ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['gone', 'हटाई हुई चीज़ें', 'सामान, ग्राहक, सप्लायर वापस लाएँ', can('product.manage') || can('customer.manage') || can('purchase.manage')], ['install', 'ऐप का शॉर्टकट लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
   ]
   const t = list.find((x) => x[0] === tab)
   if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page><MyCard />{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
@@ -38,7 +39,7 @@ export function SettingsScreen() {
         {shop && tab === 'shop' && <Shop onDone={back} />}
         {shop && tab === 'receipt' && <ReceiptSet onDone={back} />}
         {shop && tab === 'rules' && <Rules onDone={back} />}
-        {tab === 'look' && <Look />}{tab === 'safety' && <Safety />}{tab === 'backup' && <Backup />}{tab === 'import' && <Import onDone={back} />}{tab === 'install' && <Install />}{tab === 'logout' && <Logout />}
+        {tab === 'gone' && <Removed />}{tab === 'look' && <Look />}{tab === 'safety' && <Safety />}{tab === 'backup' && <Backup />}{tab === 'import' && <Import onDone={back} />}{tab === 'install' && <Install />}{tab === 'logout' && <Logout />}
       </Page>
     </div>
   )

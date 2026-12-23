@@ -1,0 +1,277 @@
+# flour|आटा और अनाज|Flour and Grains|g 0 500 1000
+atta^flour|गेहूं का आटा|Wheat Flour|आटा,atta,aata,gehu ka aata|g 0 1000 2000 5000 10000 25000|साधारण गेहूं का आटा=Regular Wheat Flour^flour/wheat;चक्की आटा=Chakki Atta;बारीक गेहूं का आटा=Fine Wheat Flour;मल्टीग्रेन आटा=Multigrain Flour^flour/multigrain@g 0 1000 5000;ऑर्गेनिक गेहूं का आटा=Organic Wheat Flour@g 1000 5000;शरबती गेहूं का आटा=Sharbati Wheat Flour;खपली गेहूं का आटा=Khapli Wheat Flour@g 500 1000
+suji^sooji|सूजी|Semolina|रवा,suji,sooji,rava,rawa|g 0 500 1000|बारीक सूजी=Fine Semolina=bareek rava^sooji/fine;मोटी सूजी=Coarse Semolina=mota rava^sooji/coarse;भुनी सूजी=Roasted Semolina;बंसी रवा=Bansi Rava;इडली रवा=Idli Rava
+maida|मैदा|Refined Wheat Flour|maida|g 0 500 1000 5000|साधारण मैदा=Regular Maida^flour/refined;बेकरी मैदा=Bakery Maida
+besan|बेसन|Gram Flour|चने का आटा,besan,chane ka aata|g 0 500 1000 5000|बारीक बेसन=Fine Gram Flour^flour/gram;मोटा बेसन=Coarse Gram Flour=laddu besan;भुना बेसन=Roasted Gram Flour
+dalia|दलिया|Broken Wheat|daliya,lapsi|g 0 500 1000|गेहूं दलिया=Wheat Dalia^dalia/wheat;बारीक दलिया=Fine Dalia;मोटा दलिया=Coarse Dalia;भुना दलिया=Roasted Dalia;बाजरा दलिया=Pearl Millet Dalia;मक्का दलिया=Maize Dalia;जौ का दलिया=Barley Dalia;मल्टीग्रेन दलिया=Multigrain Dalia
+poha|पोहा|Flattened Rice|चूड़ा,poha,chuda,chura|g 0 500 1000|पतला पोहा=Thin Poha^poha/thin;मीडियम पोहा=Medium Poha;मोटा पोहा=Thick Poha^poha/thick;लाल पोहा=Red Poha;मक्का पोहा=Corn Poha;ज्वार पोहा=Sorghum Poha;रागी पोहा=Ragi Poha
+sattu|सत्तू|Roasted Gram Flour|sattu|g 0 250 500 1000|चने का सत्तू=Gram Sattu;जौ का सत्तू=Barley Sattu;मिक्स सत्तू=Mixed Sattu;गेहूं का सत्तू=Wheat Sattu
+riceflour|चावल का आटा|Rice Flour|chawal ka aata||सफेद चावल का आटा=White Rice Flour^flour/rice;लाल चावल का आटा=Red Rice Flour;भुना चावल का आटा=Roasted Rice Flour=appam flour
+maizeflour|मक्के का आटा|Maize Flour|makka aata,makki||पीले मक्के का आटा=Yellow Maize Flour^flour/maize;सफेद मक्के का आटा=White Maize Flour;मक्के की सूजी=Corn Grits=corn rava
+bajraflour|बाजरे का आटा|Pearl Millet Flour|bajra aata||साधारण बाजरे का आटा=Regular Pearl Millet Flour^flour/bajra;ताज़ा पिसा बाजरे का आटा=Fresh Ground Pearl Millet Flour@g 0
+jowarflour|ज्वार का आटा|Sorghum Flour|jowar aata||साधारण ज्वार का आटा=Regular Sorghum Flour^flour/jowar;लाल ज्वार का आटा=Red Sorghum Flour
+ragiflour|रागी का आटा|Finger Millet Flour|मंडुआ का आटा,ragi aata,nachni,mandua||साधारण रागी का आटा=Regular Ragi Flour;अंकुरित रागी का आटा=Sprouted Ragi Flour
+barleyflour|जौ का आटा|Barley Flour|jau ka aata||
+milletflour|दूसरे मोटे अनाज का आटा|Other Millet Flours|millet flour||कंगनी का आटा=Foxtail Millet Flour;कोदो का आटा=Kodo Millet Flour;कुटकी का आटा=Little Millet Flour
+kuttuflour|कुट्टू का आटा|Buckwheat Flour|kuttu aata|g 0 250 500|
+singharaflour|सिंघाड़े का आटा|Water Chestnut Flour|singhara aata|g 0 250 500|
+rajgiraflour|राजगीरा आटा|Amaranth Flour|रामदाना का आटा,rajgira aata,amaranth|g 0 250 500|
+soyaflour|सोयाबीन आटा|Soybean Flour|soya aata||साधारण सोया आटा=Regular Soya Flour;कम वसा सोया आटा=Low Fat Soya Flour
+cornflour|कॉर्न फ्लोर|Corn Flour|corn flour|g 0 100 200 500 1000|
+arrowroot|अरारोट पाउडर|Arrowroot Powder|ararot|g 0 50 100 200 500|
+wheat|गेहूं|Wheat Grain|गेहूँ,gehu,gehun|g 0 10000 25000 50000|साधारण गेहूं=Regular Wheat^grain/wheat;शरबती गेहूं=Sharbati Wheat;लोकवन गेहूं=Lokwan Wheat;दुरम गेहूं=Durum Wheat=kathia;खपली गेहूं=Khapli Wheat;काला गेहूं=Black Wheat@g 0 1000 5000
+bajra|बाजरा|Pearl Millet|bajra|g 0 1000 5000 25000|देसी बाजरा=Desi Pearl Millet^grain/bajra;हाइब्रिड बाजरा=Hybrid Pearl Millet;छिलका उतरा बाजरा=Hulled Pearl Millet
+maize|मक्का|Maize Grain|मकई,makka,makai,corn|g 0 1000 5000 25000|पीला मक्का=Yellow Maize^grain/maize;सफेद मक्का=White Maize;पॉपकॉर्न मक्का=Popping Corn@g 0 200 500 1000
+jowar|ज्वार|Sorghum|jowar|g 0 1000 5000 25000|सफेद ज्वार=White Sorghum^grain/jowar;लाल ज्वार=Red Sorghum
+ragi|रागी|Finger Millet|मंडुआ,नाचनी,ragi|g 0 500 1000 5000|
+barley|जौ|Barley|jau|g 0 500 1000 5000|साबुत जौ=Whole Barley^grain/barley;पर्ल जौ=Pearl Barley@g 0 500
+millets|छोटे मोटे अनाज|Small Millets|shree anna,millets|g 0 500 1000|कंगनी=Foxtail Millet=kangni;कोदो=Kodo Millet;कुटकी=Little Millet;चेना=Proso Millet;हरी कंगनी=Browntop Millet
+oats|ओट्स|Oats|जई,oats|g 200 400 1000|सादा ओट्स=Plain Oats^dalia/oats;रोल्ड ओट्स=Rolled Oats;स्टील कट ओट्स=Steel Cut Oats
+quinoa|क्विनोआ|Quinoa|quinoa|g 250 500 1000|सफेद क्विनोआ=White Quinoa;लाल क्विनोआ=Red Quinoa
+bran|खाने का चोकर|Edible Bran|bran|g 0 500 1000|गेहूं का चोकर=Wheat Bran;ओट्स का चोकर=Oat Bran
+murmura|मुरमुरा|Puffed Rice|लाई,परमल,murmura,mamra,laiya|g 0 200 500|सादा मुरमुरा=Plain Puffed Rice^puffed/murmura;बासमती मुरमुरा=Basmati Puffed Rice;कोल्हापुरी मुरमुरा=Kolhapuri Puffed Rice;मसाला मुरमुरा=Masala Puffed Rice@g 0 100 200
+kheel|खील|Popped Paddy|लावा,kheel,lava,dhani|g 0 200 500|धान की खील=Paddy Kheel;ज्वार की खील=Sorghum Kheel=jowar dhani;राजगीरा की खील=Popped Amaranth
+sabudana|साबूदाना|Tapioca Pearls|sabudana,sago|g 0 250 500 1000|छोटा साबूदाना=Small Sago;मीडियम साबूदाना=Medium Sago^puffed/sabudana;बड़ा साबूदाना=Large Sago;नायलॉन साबूदाना=Nylon Sago
+makhana|मखाना|Fox Nuts|फूल मखाना,makhana,phool makhana|g 0 100 250 500 1000|बड़ा मखाना=Large Fox Nuts;मीडियम मखाना=Medium Fox Nuts^dryfruit/makhana;छोटा मखाना=Small Fox Nuts
+riceseviyan|चावल की सेवई|Rice Vermicelli|rice sevai,idiyappam|g 200 500|
+wheatseviyan|गेहूं की सेवई|Wheat Vermicelli|सेवइयां,seviyan,sewai|g 0 200 500 1000|सादी सेवई=Plain Vermicelli^noodles/vermicelli;भुनी सेवई=Roasted Vermicelli;बारीक सेवई=Fine Vermicelli=sutarfeni;हाथ की सेवई=Handmade Vermicelli@g 0 500;रागी सेवई=Ragi Vermicelli@g 200 500
+phirni|फेनी|Pheni|feni,pheni|g 0 200 500|सादी फेनी=Plain Pheni;मीठी फेनी=Sweet Pheni
+cereal|नाश्ते के फ्लेक्स|Breakfast Cereal|cornflakes|g 250 500 1000|कॉर्न फ्लेक्स=Corn Flakes;व्हीट फ्लेक्स=Wheat Flakes;चॉकलेट फ्लेक्स=Chocolate Cereal;म्यूसली=Muesli
+
+# rice|चावल|Rice|g 0 1000 5000 10000 25000
+rice|चावल|Rice|chawal,chaval||बासमती चावल=Basmati Rice^rice/basmati;साधारण चावल=Regular Rice^rice/regular;सेला चावल=Parboiled Sella Rice^rice/sella;स्टीम चावल=Steam Rice^rice/steam;टूटा चावल=Broken Rice=tukda,kanki^rice/broken;ब्राउन चावल=Brown Rice^rice/brown;लाल चावल=Red Rice@g 0 500 1000;काला चावल=Black Rice@g 250 500 1000;सोना मसूरी चावल=Sona Masoori Rice^rice/sona;कोलम चावल=Kolam Rice;इडली चावल=Idli Rice;उकड़ा चावल=Boiled Usna Rice=usna chawal;गोविंद भोग चावल=Gobindobhog Rice;जीरा सांबा चावल=Jeera Samba Rice;परमल चावल=Parmal Rice;मोगरा चावल=Mogra Basmati Rice;दुबार बासमती चावल=Dubar Basmati Rice;पोनी चावल=Ponni Rice;अंबेमोहर चावल=Ambemohar Rice;मटका चावल=Matta Rice;इंद्रायणी चावल=Indrayani Rice;कालानमक चावल=Kalanamak Rice;कतरनी चावल=Katarni Rice;चिन्नौर चावल=Chinnor Rice;मिनिकेट चावल=Miniket Rice;पुराना बासमती चावल=Aged Basmati Rice
+samak|सामक चावल|Barnyard Millet|मोरधन,समा के चावल,samak,sama,moraiyo,bhagar|g 0 250 500 1000|
+
+# pulses|दालें|Pulses and Legumes|g 0 500 1000 5000
+arhar|अरहर दाल|Pigeon Pea Split|तूर दाल,तुअर दाल,arhar,toor,tuvar,toor dal||साधारण अरहर दाल=Regular Arhar Dal^pulses/toor;बिना पॉलिश अरहर दाल=Unpolished Arhar Dal;तेल वाली अरहर दाल=Oily Arhar Dal;फटका अरहर दाल=Fatka Arhar Dal;साबुत अरहर=Whole Pigeon Pea
+chanadal|चना दाल|Split Bengal Gram|chana dal,chane ki dal||साधारण चना दाल=Regular Chana Dal^pulses/chana;मोटी चना दाल=Bold Chana Dal;बिना पॉलिश चना दाल=Unpolished Chana Dal;भुनी चना दाल=Roasted Chana Dal=daria,pottukadalai@g 0 200 500
+moong|मूंग|Green Gram|मूंग दाल,moong,mung||धुली मूंग दाल=Washed Moong Dal=moong mogar^pulses/moong;छिलके वाली मूंग दाल=Split Moong with Skin;साबुत मूंग=Whole Green Gram^pulses/moongs;बिना पॉलिश मूंग दाल=Unpolished Moong Dal;अंकुरित मूंग=Sprouted Moong@g 0 200
+masoor|मसूर|Lentil|मसूर दाल,masoor,masur,malka||लाल मसूर दाल=Red Split Lentil^pulses/masoor;साबुत मसूर=Whole Brown Lentil;मलका मसूर=Malka Masoor;छिलके वाली मसूर दाल=Split Lentil with Skin
+urad|उड़द|Black Gram|उड़द दाल,urad||धुली उड़द दाल=Washed Urad Dal=urad mogar^pulses/urad;छिलके वाली उड़द दाल=Split Urad with Skin;साबुत काली उड़द=Whole Black Gram;उड़द गोटा=Whole White Urad
+kalachana|काला चना|Black Chickpea|देसी चना,kala chana||साधारण काला चना=Regular Black Chickpea^pulses/kala;छोटा देसी चना=Small Desi Chickpea;मोटा काला चना=Bold Black Chickpea;हरा चना=Green Chickpea
+kabulichana|काबुली चना|White Chickpea|सफेद चना,छोले,kabuli chana,chole,safed chana||मीडियम काबुली चना=Medium Kabuli Chana^pulses/kabuli;मोटा काबुली चना=Large Kabuli Chana=dollar chana;छोटा काबुली चना=Small Kabuli Chana
+rajma|राजमा|Kidney Beans|rajma||लाल राजमा=Red Kidney Beans^pulses/rajma;चित्रा राजमा=Chitra Rajma;जम्मू राजमा=Jammu Rajma;काला राजमा=Black Kidney Beans;सफेद राजमा=White Kidney Beans
+lobia|लोबिया|Black Eyed Peas|चौला,चंवला,lobia,chawli,chola||सफेद लोबिया=White Lobia;लाल लोबिया=Red Lobia;चौला दाल=Split Lobia
+moth|मोठ|Moth Bean|moth,matki||साबुत मोठ=Whole Moth Bean^pulses/moth;मोठ दाल=Split Moth Bean=moth mogar
+drypeas|सूखी मटर|Dry Peas|matar,vatana||सफेद मटर=White Dry Peas;हरी सूखी मटर=Green Dry Peas;पीली मटर दाल=Split Yellow Peas
+soybean|सोयाबीन|Soybean|soyabean||पीली सोयाबीन=Yellow Soybean;काली सोयाबीन=Black Soybean=bhatt
+kulthi|कुलथी दाल|Horse Gram|kulthi,gahat,hulga||साबुत कुलथी=Whole Horse Gram;कुलथी की दाल=Split Horse Gram
+mixdal|मिक्स दाल|Mixed Pulses|पंचमेल दाल,panchmel dal||पंचमेल दाल मिक्स=Panchmel Dal Mix;साबुत मिक्स दालें=Mixed Whole Pulses
+beansother|दूसरी फलियां|Other Beans|val,sem||वाल दाल=Field Bean Split;बाकला=Broad Beans;सेम के बीज=Hyacinth Beans
+roastedchana|भुना चना|Roasted Gram|bhuna chana|g 0 100 200 500 1000|छिलके वाला भुना चना=Roasted Gram with Skin;बिना छिलके भुना चना=Skinless Roasted Gram;नमकीन भुना चना=Salted Roasted Gram;मसाला भुना चना=Masala Roasted Gram;हींग चना=Hing Roasted Gram
+chanajor|चना जोर गरम|Chana Jor Garam|chana jor|g 0 100 200 500|सादा चना जोर=Plain Chana Jor;मसाला चना जोर=Masala Chana Jor
+
+# sugar|चीनी और गुड़|Sugar and Sweeteners|g 0 500 1000
+sugar|चीनी|Sugar|cheeni,chini|g 0 500 1000 2000 5000|सफेद चीनी=White Sugar=safed cheeni^sugar/white;बारीक चीनी=Fine Sugar=bareek cheeni^sugar/fine;मोटी चीनी=Coarse Sugar=moti cheeni^sugar/coarse;भूरी चीनी=Brown Sugar=bhuri cheeni^sugar/brown;पिसी चीनी=Powdered Sugar=pisi cheeni^sugar/powdered;बूरा=Bura Sugar=boora,tagar^sugar/bura
+gud^jaggery|गुड़|Jaggery|gud,gur|g 0 500 1000 5000|गुड़ की भेली=Jaggery Block^jaggery/block;गुड़ पाउडर=Jaggery Powder^jaggery/powder;तरल गुड़=Liquid Jaggery=kakvi,raab@g 250 500;केमिकल बिना गुड़=Chemical Free Jaggery;काला गुड़=Dark Jaggery;खजूर गुड़=Date Palm Jaggery=nolen gur,karupatti;मसाला गुड़=Spiced Jaggery=sonth gud;गुड़ क्यूब=Jaggery Cubes@g 250 500
+mishri|मिश्री|Rock Sugar|mishri,misri|g 0 100 250 500 1000|मिश्री दाना=Small Rock Sugar^jaggery/mishri;धागे वाली मिश्री=Thread Rock Sugar;मिश्री कूजा=Rock Sugar Lump
+batasha|बताशे|Sugar Drops|batasha,patasha|g 0 250 500|सफेद बताशे=White Batasha;खांड के खिलौने=Sugar Toys=khand khilone
+khand|खांड|Khand|khandsari,khaand|g 0 500 1000|देसी खांड=Desi Khand;गुड़ वाली शक्कर=Jaggery Shakkar=shakkar
+honey|शहद|Honey|मधु,shahad,madhu|g 50 100 250 500 1000|मल्टीफ्लोरा शहद=Multiflora Honey;जंगली शहद=Forest Honey;तुलसी शहद=Tulsi Honey;सरसों का शहद=Mustard Honey;कच्चा शहद=Raw Honey
+glucose|ग्लूकोज पाउडर|Glucose Powder|glucose|g 100 200 500 1000|सादा ग्लूकोज=Plain Glucose;ऑरेंज ग्लूकोज=Orange Glucose;नींबू ग्लूकोज=Lemon Glucose;आम ग्लूकोज=Mango Glucose
+sweetener|शुगर फ्री स्वीटनर|Sugar Substitute|sugar free|n 100 300|शुगर फ्री गोली=Sweetener Tablets;स्टीविया पाउडर=Stevia Powder@g 50 100;शुगर फ्री पाउडर=Sweetener Powder@g 100 200
+
+# salt|नमक|Salt|g 1000
+salt|नमक|Salt|namak||आयोडीन नमक=Iodised Salt^salt/iodised;साधारण नमक=Plain Salt@g 0 1000;सेंधा नमक=Rock Salt=lahori namak,sendha^salt/rock@g 0 200 500 1000;काला नमक=Black Salt^salt/black@g 0 100 200 500;समुद्री नमक=Sea Salt@g 0 500 1000;मोटा नमक=Coarse Salt=khada namak^salt/coarse@g 0 1000 25000;गुलाबी नमक=Pink Himalayan Salt@g 500 1000;कम सोडियम वाला नमक=Low Sodium Salt;डबल फोर्टिफाइड नमक=Double Fortified Salt;सांभर नमक=Sambhar Lake Salt@g 0 1000
+
+# oil|तेल और घी|Cooking Oil, Ghee and Fats|m 0 200 500 1000 5000 15000
+mustardoil|सरसों का तेल|Mustard Oil|sarso tel,sarson,kadwa tel||साधारण सरसों का तेल=Regular Mustard Oil=सरसों तेल^oil/mustard;कच्ची घानी सरसों का तेल=Kachi Ghani Mustard Oil;पीली सरसों का तेल=Yellow Mustard Oil;रिफाइंड सरसों का तेल=Refined Mustard Oil
+soyaoil|सोयाबीन तेल|Soybean Oil|soya oil,refined||रिफाइंड सोयाबीन तेल=Refined Soybean Oil^oil/soybean;फोर्टिफाइड सोयाबीन तेल=Fortified Soybean Oil@m 500 1000 5000 15000
+sunfloweroil|सूरजमुखी तेल|Sunflower Oil|sunflower oil||रिफाइंड सूरजमुखी तेल=Refined Sunflower Oil^oil/sunflower;कच्ची घानी सूरजमुखी तेल=Cold Pressed Sunflower Oil@m 500 1000
+groundnutoil|मूंगफली तेल|Groundnut Oil|moongfali tel,singtel||फिल्टर मूंगफली तेल=Filtered Groundnut Oil^oil/groundnut;रिफाइंड मूंगफली तेल=Refined Groundnut Oil;कच्ची घानी मूंगफली तेल=Cold Pressed Groundnut Oil
+sesameoil|तिल का तेल|Sesame Oil|til tel,gingelly|m 0 100 200 500 1000|सफेद तिल का तेल=White Sesame Oil^oil/sesame;काले तिल का तेल=Black Sesame Oil;कच्ची घानी तिल का तेल=Cold Pressed Sesame Oil;भुने तिल का तेल=Toasted Sesame Oil@m 100 200
+coconutoil|नारियल तेल|Coconut Oil|nariyal tel|m 100 200 500 1000|खाने का नारियल तेल=Edible Coconut Oil^oil/coconut;वर्जिन नारियल तेल=Virgin Coconut Oil
+ricebranoil|राइस ब्रान तेल|Rice Bran Oil|rice bran||रिफाइंड राइस ब्रान तेल=Refined Rice Bran Oil^oil/ricebran
+palmoil|पाम ऑयल|Palm Oil|palm tel,palmolein|m 0 500 1000 5000 15000|
+cottonoil|कपास बीज का तेल|Cottonseed Oil|binola tel,kapasiya|m 0 1000 5000 15000|
+oliveoil|ऑलिव ऑयल|Olive Oil|जैतून का तेल,jaitun|m 200 500 1000 5000|एक्स्ट्रा वर्जिन ऑलिव ऑयल=Extra Virgin Olive Oil;हल्का ऑलिव ऑयल=Extra Light Olive Oil;पोमेस ऑलिव ऑयल=Pomace Olive Oil
+blendoil|मिश्रित खाद्य तेल|Blended Edible Oil|blended oil|m 1000 5000 15000|सोया सूरजमुखी मिश्रित तेल=Soya Sunflower Blend;राइस ब्रान मिश्रित तेल=Rice Bran Blend
+minoroil|दूसरे खाने के तेल|Other Edible Oils|corn oil|m 100 200 500 1000|मक्के का तेल=Corn Oil;कैनोला तेल=Canola Oil;अलसी का तेल=Flaxseed Oil;तारामीरा का तेल=Taramira Oil;करडी तेल=Safflower Oil
+ghee|घी|Ghee|ghee,desi ghee|g 0 200 500 1000 5000 15000|देसी घी=Desi Ghee=shuddh ghee^ghee/desi;गाय का घी=Cow Ghee^ghee/cow;भैंस का घी=Buffalo Ghee;बिलौना घी=Bilona Ghee@g 200 500 1000;दानेदार घी=Granular Ghee;ए2 गाय का घी=A2 Cow Ghee@g 200 500 1000
+vanaspati|वनस्पति घी|Vanaspati|dalda|g 0 200 500 1000 15000|साधारण वनस्पति=Regular Vanaspati^ghee/vanaspati;बेकरी शॉर्टनिंग=Bakery Shortening@g 500 1000 15000
+margarine|मार्जरीन|Margarine|margarine|g 100 200 500|टेबल मार्जरीन=Table Margarine;बेकरी मार्जरीन=Bakery Margarine@g 500 1000
+
+# wspice|साबुत मसाले|Whole Spices|g 0 50 100 200
+jeera|जीरा|Cumin Seeds|jeera,zeera|g 0 50 100 200 500|साबुत जीरा=Regular Cumin^wspice/cumin;मोटा जीरा=Bold Cumin;भुना जीरा=Roasted Cumin
+coriander|साबुत धनिया|Coriander Seeds|dhaniya,dhania|g 0 100 200 500|हरा साबुत धनिया=Green Coriander Seeds^wspice/corianderseed;बादामी धनिया=Badami Coriander Seeds;धनिया दाल=Split Coriander Seeds=dhana dal
+saunf|सौंफ|Fennel Seeds|saunf||मोटी सौंफ=Bold Fennel^wspice/fennel;बारीक लखनवी सौंफ=Lucknowi Fennel;भुनी सौंफ=Roasted Fennel;मीठी सौंफ=Sugar Coated Fennel
+ajwain|अजवाइन|Carom Seeds|ajwain||साबुत अजवाइन=Regular Ajwain^wspice/ajwain;जंगली अजवाइन=Wild Ajwain
+methi|मेथी दाना|Fenugreek Seeds|methi dana||मोटा मेथी दाना=Bold Fenugreek^wspice/fenugreek;छोटी मेथी=Small Fenugreek
+rai|राई|Mustard Seeds Small|rai||काली राई=Black Rai^wspice/mustard;भूरी राई=Brown Rai;राई दाल=Split Mustard=rai kuria
+sarsondana|सरसों दाना|Mustard Seeds|sarson||काली सरसों=Black Mustard Seeds;पीली सरसों=Yellow Mustard Seeds
+kalonji|कलौंजी|Nigella Seeds|मंगरैल,kalonji,mangrail||
+pepper|काली मिर्च|Black Pepper|kali mirch|g 0 20 50 100 200|साबुत काली मिर्च=Regular Black Pepper^wspice/pepper;मोटी काली मिर्च=Bold Black Pepper;हरी काली मिर्च=Dried Green Pepper
+whitepepper|सफेद मिर्च|White Pepper|safed mirch|g 0 20 50 100|
+clove|लौंग|Cloves|laung,long|g 0 10 20 50 100|साबुत लौंग=Regular Cloves^wspice/clove;मोटी लौंग=Bold Cloves
+cinnamon|दालचीनी|Cinnamon|dalchini|g 0 20 50 100|कैसिया दालचीनी=Cassia Cinnamon^wspice/cinnamon;सिलोन दालचीनी=Ceylon Cinnamon;रोल दालचीनी=Cinnamon Quills
+greencardamom|छोटी इलायची|Green Cardamom|हरी इलायची,इलायची,choti elaichi|g 0 5 10 20 50 100|हरी इलायची=Regular Green Cardamom^wspice/cardamom;मोटी हरी इलायची=Bold Green Cardamom;इलायची दाना=Cardamom Seeds
+blackcardamom|बड़ी इलायची|Black Cardamom|badi elaichi|g 0 20 50 100|
+bayleaf|तेज पत्ता|Bay Leaf|tej patta|g 0 20 50 100|साबुत तेज पत्ता=Regular Bay Leaf^wspice/bayleaf
+staranise|चक्र फूल|Star Anise|chakra phool,badiyan|g 0 20 50|
+nutmeg|जायफल|Nutmeg|jaiphal|g 0 20 50|साबुत जायफल=Shelled Nutmeg;छिलके वाला जायफल=Nutmeg in Shell
+mace|जावित्री|Mace|javitri|g 0 10 20 50|
+redchilli|साबुत लाल मिर्च|Dry Red Chilli|sabut lal mirch|g 0 100 200 500|साधारण लाल मिर्च=Regular Dry Chilli^wspice/chilli;कश्मीरी साबुत मिर्च=Kashmiri Whole Chilli;ब्यादगी मिर्च=Byadgi Chilli;गुंटूर मिर्च=Guntur Chilli;गोल मिर्च=Round Chilli=boriya mirch;मथानिया मिर्च=Mathania Chilli;भावनगरी सूखी मिर्च=Dried Bhavnagri Chilli
+sonth|सूखी अदरक|Dry Ginger|सोंठ,sonth,saunth|g 0 50 100|
+hing|हींग|Asafoetida|hing|g 5 10 20 50 100|दाना हींग=Asafoetida Granules^wspice/hing;बंधानी हींग=Compounded Asafoetida Lump;शुद्ध हींग=Pure Asafoetida
+til|तिल|Sesame Seeds|til|g 0 100 200 500|सफेद तिल=White Sesame;काले तिल=Black Sesame;छिलका उतरे तिल=Hulled Sesame;भुने तिल=Roasted Sesame
+khaskhas|खसखस|Poppy Seeds|posta dana,khus khus|g 0 50 100 200|सफेद खसखस=White Poppy Seeds;नीली खसखस=Blue Poppy Seeds
+kasurimethi|कसूरी मेथी|Dried Fenugreek Leaves|kasuri methi|g 0 25 50 100|
+shahjeera|शाह जीरा|Caraway Seeds|काला जीरा,shahi jeera,kala jeera|g 0 25 50 100|
+drymint|सूखा पुदीना|Dried Mint|sukha pudina|g 0 25 50|
+haldisabut|सूखी हल्दी|Whole Turmeric|haldi gaanth|g 0 100 200 500|हल्दी की गांठ=Turmeric Fingers;गोल हल्दी=Turmeric Bulbs;कस्तूरी हल्दी=Wild Turmeric
+amchursabut|अमचूर के टुकड़े|Dried Mango Slices|sukhi khatai|g 0 100 200|
+imli|इमली|Tamarind|imli|g 0 100 200 500 1000|बीज वाली इमली=Tamarind with Seed;बिना बीज इमली=Seedless Tamarind;इमली पेस्ट=Tamarind Paste@g 200 500
+anardana|अनारदाना|Dried Pomegranate Seeds|anardana|g 0 50 100 200|साबुत अनारदाना=Whole Anardana;पिसा अनारदाना=Ground Anardana
+kokum|कोकम|Kokum|kokum|g 0 100 200|सूखा कोकम=Dried Kokum;नमकीन कोकम=Salted Kokum
+curryleaf|सूखा करी पत्ता|Dried Curry Leaves|मीठी नीम,curry patta|g 20 50|
+kebabchini|दूसरे खड़े मसाले|Other Whole Spices|khade masale|g 0 20 50|पीपली=Long Pepper;कबाब चीनी=Cubeb;पत्थर फूल=Stone Flower=dagad phool;नागकेसर=Cobra Saffron;रतनजोत=Alkanet Root;खड़ा गरम मसाला=Whole Garam Masala Mix@g 0 50 100
+saffron|केसर|Saffron|zafran,kesar|g 0.5 1 2 5|कश्मीरी केसर=Kashmiri Saffron;ईरानी केसर=Iranian Saffron
+
+# gspice|पिसे मसाले|Ground Spices and Masala|g 50 100 200 500
+turmeric|हल्दी पाउडर|Turmeric Powder|हल्दी,haldi|g 0 50 100 200 500 1000|साधारण हल्दी पाउडर=Regular Turmeric Powder^gspice/turmeric;सेलम हल्दी पाउडर=Salem Turmeric Powder;लाकाडोंग हल्दी पाउडर=Lakadong Turmeric Powder@g 100 200
+chillipowder|लाल मिर्च पाउडर|Red Chilli Powder|lal mirch|g 0 50 100 200 500 1000|साधारण लाल मिर्च पाउडर=Regular Chilli Powder^gspice/chilli;तीखी लाल मिर्च पाउडर=Hot Chilli Powder=tikhalal;कम तीखी मिर्च पाउडर=Mild Chilli Powder;मथानिया मिर्च पाउडर=Mathania Chilli Powder;कुटी लाल मिर्च=Chilli Flakes=kuti mirch
+kashmirichilli|कश्मीरी मिर्च पाउडर|Kashmiri Chilli Powder|degi mirch|g 0 50 100 200 500|कश्मीरी लाल मिर्च पाउडर=Kashmiri Lal Mirch Powder;देगी मिर्च पाउडर=Degi Mirch Powder
+corianderpowder|धनिया पाउडर|Coriander Powder|pisa dhaniya|g 0 50 100 200 500 1000|साधारण धनिया पाउडर=Regular Coriander Powder^gspice/coriander;धनिया जीरा पाउडर=Coriander Cumin Powder=dhana jeera
+cuminpowder|जीरा पाउडर|Cumin Powder|pisa jeera|g 0 50 100 200|कच्चा जीरा पाउडर=Regular Cumin Powder^gspice/cumin;भुना जीरा पाउडर=Roasted Cumin Powder
+pepperpowder|काली मिर्च पाउडर|Black Pepper Powder|pisi kali mirch|g 0 20 50 100|बारीक काली मिर्च पाउडर=Fine Black Pepper Powder;कुटी काली मिर्च=Crushed Black Pepper;सफेद मिर्च पाउडर=White Pepper Powder
+garammasala|गरम मसाला|Garam Masala|garam masala|g 0 20 50 100 200 500|साधारण गरम मसाला=Regular Garam Masala^gspice/garam;पंजाबी गरम मसाला=Punjabi Garam Masala;शाही गरम मसाला=Shahi Garam Masala
+sabjimasala|सब्जी मसाला|Vegetable Masala|sabzi masala|g 8 50 100 200|साधारण सब्जी मसाला=Regular Sabzi Masala^mix/sabzi;भिंडी मसाला=Bhindi Masala;आलू सब्जी मसाला=Aloo Sabzi Masala;भरवां सब्जी मसाला=Stuffed Vegetable Masala
+chaatmasala|चाट मसाला|Chaat Masala|chat masala|g 50 100 200|साधारण चाट मसाला=Regular Chaat Masala^mix/chaat;फ्रूट चाट मसाला=Fruit Chaat Masala;पानी पूरी मसाला=Pani Puri Masala=golgappa masala
+cholemasala|छोले मसाला|Chole Masala|chana masala|g 8 50 100 200|साधारण छोले मसाला=Regular Chole Masala^mix/chole;अमृतसरी छोले मसाला=Amritsari Chole Masala
+rajmamasala|राजमा मसाला|Rajma Masala|rajma masala|g 50 100|
+pavbhajimasala|पाव भाजी मसाला|Pav Bhaji Masala|pav bhaji|g 50 100 200|साधारण पाव भाजी मसाला=Regular Pav Bhaji Masala^mix/pavbhaji
+sambarmasala|सांभर मसाला|Sambar Masala|sambhar masala|g 50 100 200|साधारण सांभर मसाला=Regular Sambar Masala^mix/sambar;रसम पाउडर=Rasam Powder
+biryanimasala|बिरयानी मसाला|Biryani Masala|biryani masala|g 50 100|वेज बिरयानी मसाला=Veg Biryani Masala;हैदराबादी बिरयानी मसाला=Hyderabadi Biryani Masala;पुलाव मसाला=Pulao Masala
+kitchenking|किचन किंग मसाला|Kitchen King Masala|kitchen king|g 50 100 200 500|
+teamasala|चाय मसाला|Tea Masala|chai masala|g 0 25 50 100|साधारण चाय मसाला=Regular Tea Masala;अदरक इलायची चाय मसाला=Ginger Cardamom Tea Masala
+jaljeera|जलजीरा|Jaljeera Powder|jaljeera|g 10 50 100 200|साधारण जलजीरा पाउडर=Regular Jaljeera Powder;पुदीना जलजीरा पाउडर=Mint Jaljeera Powder
+amchur|अमचूर पाउडर|Dry Mango Powder|amchoor,khatai|g 0 50 100 200|साधारण अमचूर पाउडर=Regular Amchur Powder^gspice/amchur
+hingpowder|हींग पाउडर|Asafoetida Powder|pisi hing|g 10 25 50 100|मिश्रित हींग पाउडर=Compounded Hing Powder;तेज हींग पाउडर=Strong Hing Powder
+panchphoran|पंचफोरन|Panch Phoron|panch phoran|g 0 50 100|
+raitamasala|रायता मसाला|Raita Masala|raita masala|g 50 100|साधारण रायता मसाला=Regular Raita Masala;छाछ मसाला=Buttermilk Masala=chaas masala
+acharmasala|अचार मसाला|Pickle Masala|achar masala|g 0 100 200 500 1000|आम अचार मसाला=Mango Pickle Masala;मिर्च अचार मसाला=Chilli Pickle Masala;मिक्स अचार मसाला=Mixed Pickle Masala
+dalmasala|दाल मसाला|Dal Masala|dal tadka masala|g 50 100|दाल तड़का मसाला=Dal Tadka Masala;दाल मखनी मसाला=Dal Makhani Masala
+kadhimasala|कढ़ी मसाला|Kadhi Masala|kadhi masala|g 50 100|
+currypowder|करी पाउडर|Curry Powder|curry masala|g 50 100 200|
+noodlemasala|नूडल्स मसाला|Noodles Masala|chowmein masala|g 8 50 100|चाऊमीन मसाला=Chowmein Masala;फ्राइड राइस मसाला=Fried Rice Masala;मंचूरियन मसाला=Manchurian Masala;नूडल्स मसाला पाउच=Noodles Masala Pouch@g 6
+paneermasala|पनीर मसाला|Paneer Masala|paneer masala|g 50 100|साधारण पनीर मसाला=Regular Paneer Masala^mix/paneer;शाही पनीर मसाला=Shahi Paneer Masala;कड़ाही पनीर मसाला=Kadai Paneer Masala
+meatmasala|मीट मसाला|Meat Masala|mutton masala|g 50 100 200|साधारण मीट मसाला=Regular Meat Masala^mix/meat;अंडा करी मसाला=Egg Curry Masala;फिश मसाला=Fish Masala
+chickenmasala|चिकन मसाला|Chicken Masala|chicken masala|g 50 100 200|चिकन करी मसाला=Chicken Curry Masala;बटर चिकन मसाला=Butter Chicken Masala
+tandoorimasala|तंदूरी मसाला|Tandoori Masala|tandoori,tikka masala|g 50 100|
+gingerpowder|जिंजर पाउडर|Ginger Powder|सोंठ पाउडर,sonth powder|g 0 50 100|
+garlicpowder|गार्लिक पाउडर|Garlic Powder|लहसुन पाउडर,lehsun powder|g 50 100|
+onionpowder|प्याज पाउडर|Onion Powder|pyaj powder|g 50 100|प्याज का पाउडर=Fine Onion Powder;सूखा प्याज=Dehydrated Onion Flakes;तला प्याज=Fried Onion=birista@g 100 200 400
+herbs|इटैलियन मसाले|Italian Seasoning|oregano|g 10 20 50 100|ओरिगैनो=Oregano;पिज्जा सीजनिंग=Pizza Seasoning;पेरी पेरी मसाला=Peri Peri Masala;मिक्स हर्ब्स=Mixed Herbs
+milkmasala|दूध मसाला|Milk Masala|doodh masala|g 50 100|
+regionalmasala|क्षेत्रीय मसाले|Regional Masala|desi masala|g 50 100 200|गोडा मसाला=Goda Masala;मालवणी मसाला=Malvani Masala;कांदा लहसुन मसाला=Kanda Lasun Masala;लिट्टी चोखा मसाला=Litti Chokha Masala;दाबेली मसाला=Dabeli Masala;पोहा मसाला=Poha Masala=jeeravan
+
+# dryfruit|मेवे और बीज|Dry Fruits, Nuts and Seeds|g 0 100 250 500 1000
+almond|बादाम|Almonds|badam||कैलिफोर्निया बादाम=California Almonds^dryfruit/almond;मामरा बादाम=Mamra Almonds;गुरबंदी बादाम=Gurbandi Almonds;छिलके वाले बादाम=Almonds in Shell;कटे बादाम=Sliced Almonds@g 100 250;भुने नमकीन बादाम=Roasted Salted Almonds@g 100 200
+cashew|काजू|Cashew Nuts|kaju||साबुत काजू=Whole Cashews^dryfruit/cashew;बड़ा काजू=Large Cashews W180;काजू टुकड़ा=Broken Cashews=tukda;दो फाड़ काजू=Split Cashews;भुना नमकीन काजू=Roasted Salted Cashews@g 100 200;मसाला काजू=Masala Cashews@g 100 200
+raisin|किशमिश|Raisins|kishmish||हरी किशमिश=Green Raisins^dryfruit/raisin;सुनहरी किशमिश=Golden Raisins;अफगानी किशमिश=Afghan Raisins;लाल किशमिश=Red Raisins
+blackraisin|काली किशमिश|Black Raisins|kali kishmish|g 0 100 250 500|बीज वाली काली किशमिश=Seeded Black Raisins;बिना बीज काली किशमिश=Seedless Black Raisins
+pistachio|पिस्ता|Pistachio|pista||नमकीन पिस्ता=Roasted Salted Pistachio;गिरी पिस्ता=Pistachio Kernels;पिस्ता कतरन=Slivered Pistachio@g 50 100
+walnut|अखरोट|Walnuts|akhrot||साबुत अखरोट=Walnuts in Shell;अखरोट गिरी=Walnut Kernels;टुकड़ा अखरोट गिरी=Broken Walnut Kernels
+dates|खजूर|Dates|khajoor|g 0 200 500 1000|साधारण खजूर=Regular Dates;कीमिया खजूर=Kimia Dates;मेडजूल खजूर=Medjool Dates;अजवा खजूर=Ajwa Dates;बिना बीज खजूर=Seedless Dates
+drydates|छुहारा|Dry Dates|chuara,kharik|g 0 250 500|पीला छुहारा=Yellow Dry Dates;काला छुहारा=Black Dry Dates;छुहारा पाउडर=Dry Date Powder@g 250 500
+fig|अंजीर|Dried Figs|anjeer||साधारण अंजीर=Regular Dried Figs;बड़ी अंजीर=Jumbo Dried Figs
+drycoconut|सूखा नारियल|Dry Coconut|गोला,खोपरा,gola,khopra|g 0 250 500 1000|साबुत गोला=Whole Copra^dryfruit/coconut;कटोरी गोला=Copra Halves;गोला कतरन=Copra Slices@g 0 100
+coconutpowder|नारियल बुरादा|Desiccated Coconut|nariyal burada|g 0 100 250 500|बारीक नारियल बुरादा=Fine Desiccated Coconut;मोटा नारियल बुरादा=Coarse Desiccated Coconut
+chironji|चिरौंजी|Charoli Nuts|charoli|g 0 50 100 250|
+munakka|मुनक्का|Munakka Raisins|munakka|g 0 100 250 500|काला मुनक्का=Black Munakka;भूरा मुनक्का=Brown Munakka
+peanut|मूंगफली|Peanuts|मूंगफली दाना,सींगदाना,moongfali,singdana|g 0 250 500 1000|मूंगफली दाना=Raw Peanut Kernels^dryfruit/peanut;छिलके वाली मूंगफली=Peanuts in Shell;मोटा मूंगफली दाना=Bold Peanut Kernels;लाल छोटा मूंगफली दाना=Red Java Peanuts
+roastedpeanut|भुनी मूंगफली|Roasted Peanuts|bhuni moongfali,khari sing|g 0 100 200 500|छिलके वाली भुनी मूंगफली=Roasted Peanuts in Shell;भुना मूंगफली दाना=Roasted Peanut Kernels;खारी सींग=Salted Bharuchi Peanuts
+flax|अलसी|Flax Seeds|alsi|g 0 200 500 1000|साबुत अलसी=Raw Flax Seeds;भुनी अलसी=Roasted Flax Seeds
+chia|चिया सीड्स|Chia Seeds|chia|g 100 200 500|
+pumpkinseed|कद्दू के बीज|Pumpkin Seeds|kaddu ke beej|g 100 200 500|कच्चे कद्दू के बीज=Raw Pumpkin Seeds;भुने कद्दू के बीज=Roasted Pumpkin Seeds
+sunflowerseed|सूरजमुखी के बीज|Sunflower Seeds|surajmukhi beej|g 100 200 500|कच्चे सूरजमुखी बीज=Raw Sunflower Seeds;भुने सूरजमुखी बीज=Roasted Sunflower Seeds
+watermelonseed|तरबूज के बीज|Watermelon Seeds|मगज,magaz,tarbooj beej|g 0 100 250 500|
+melonseed|खरबूजे के बीज|Muskmelon Seeds|kharbuja beej|g 0 100 250|
+mixseed|मिक्स बीज|Mixed Seeds|charmagaz|g 0 100 200 500|चार मगज=Four Melon Seeds;भुने मिक्स बीज=Roasted Seed Mix
+mixdryfruit|मिक्स ड्राई फ्रूट्स|Mixed Dry Fruits|panchmewa||सादा मिक्स मेवा=Plain Nut Mix;भुना नमकीन मेवा=Roasted Salted Nut Mix;पंचमेवा=Panchmeva;ट्रेल मिक्स=Trail Mix@g 200 500
+apricot|खुबानी|Dried Apricot|khubani,jardalu|g 0 200 500|मीठी खुबानी=Turkish Dried Apricot;लद्दाखी खुबानी=Ladakhi Dried Apricot
+berries|सूखी बेरी|Dried Berries|cranberry|g 100 200|सूखी क्रैनबेरी=Dried Cranberry;सूखी ब्लूबेरी=Dried Blueberry;सूखा आलूबुखारा=Dried Prunes
+pinenut|चिलगोजा|Pine Nuts|chilgoza|g 50 100 250|
+
+# tea|चाय और कॉफी|Tea, Coffee and Drink Powders|g 100 250 500
+tea|चाय पत्ती|Tea|चाय,chai,chai patti|g 0 100 250 500 1000|खुली चाय पत्ती=Loose Tea@g 0;दानेदार चाय=CTC Granulated Tea;पत्ती वाली चाय=Leaf Tea^tea/leaf;डस्ट चाय=Dust Tea^tea/dust;मसाला चाय=Masala Tea^tea/masala;इलायची चाय=Cardamom Tea@g 100 250;अदरक चाय=Ginger Tea@g 100 250;असम चाय=Assam Tea;दार्जिलिंग चाय=Darjeeling Tea@g 100 250 500;कांगड़ा चाय=Kangra Tea@g 100 250
+greentea|ग्रीन टी|Green Tea|hari chai|g 100 250|सादी ग्रीन टी=Plain Green Tea^tea/green;तुलसी ग्रीन टी=Tulsi Green Tea;नींबू शहद ग्रीन टी=Lemon Honey Green Tea;कश्मीरी कहवा=Kashmiri Kahwa
+blacktea|ब्लैक टी|Black Tea|kali chai|g 100 250|अर्ल ग्रे चाय=Earl Grey Tea;इंग्लिश ब्रेकफास्ट चाय=English Breakfast Tea
+teabag|टी बैग|Tea Bags|tea bag|n 10 25 100|सादे टी बैग=Regular Tea Bags^tea/bags;ग्रीन टी बैग=Green Tea Bags;मसाला टी बैग=Masala Tea Bags;अदरक टी बैग=Ginger Tea Bags
+herbaltea|हर्बल टी|Herbal Tea|herbal chai|g 50 100|लेमनग्रास चाय=Lemongrass Tea;कैमोमाइल चाय=Chamomile Tea;गुड़हल चाय=Hibiscus Tea;तुलसी चाय=Tulsi Tea
+instanttea|इंस्टेंट चाय|Instant Tea|lemon tea,iced tea|g 14 200 500|लेमन टी=Lemon Tea;आइस्ड टी मिक्स=Iced Tea Mix;इंस्टेंट मसाला चाय=Instant Masala Tea Premix;गुड़ वाली इंस्टेंट चाय=Instant Jaggery Tea
+coffee|इंस्टेंट कॉफी|Instant Coffee|कॉफी,coffee|g 2 10 50 100 200|साधारण इंस्टेंट कॉफी=Regular Instant Coffee^coffee/instant;चिकोरी मिक्स कॉफी=Coffee Chicory Mix;फ्रीज़ ड्राइड कॉफी=Freeze Dried Coffee@g 50 100;कॉफी प्रीमिक्स=Coffee Premix@g 15 500 1000
+filtercoffee|फिल्टर कॉफी|Filter Coffee Powder|filter coffee|g 100 200 500|चिकोरी फिल्टर कॉफी=Filter Coffee with Chicory^coffee/filter;शुद्ध फिल्टर कॉफी=Pure Filter Coffee
+coffeebeans|कॉफी बीन्स|Coffee Beans|coffee beans|g 250 500 1000|अरेबिका बीन्स=Arabica Beans;रोबस्टा बीन्स=Robusta Beans
+cocoa|कोको पाउडर|Cocoa Powder|cocoa|g 50 100 200 500|सादा कोको पाउडर=Natural Cocoa Powder;डार्क कोको पाउडर=Dutch Processed Cocoa Powder
+healthdrink^health|हेल्थ ड्रिंक पाउडर|Milk Drink Powder|health drink|g 75 200 500 1000|चॉकलेट हेल्थ ड्रिंक=Chocolate Drink Powder^health/chocolate;माल्टेड मिल्क पाउडर=Malted Milk Powder^health/malt;केसर बादाम हेल्थ ड्रिंक=Kesar Badam Drink Powder;वनीला हेल्थ ड्रिंक=Vanilla Drink Powder;बच्चों का हेल्थ ड्रिंक=Kids Nutrition Drink Powder;बड़ों का प्रोटीन ड्रिंक=Adult Protein Drink Powder@g 200 500
+milkmix|दूध में मिलाने का मिक्स|Flavoured Milk Mix|badam milk mix|g 100 200 500|केसर दूध मिक्स=Kesar Milk Mix;बादाम दूध मिक्स=Badam Milk Mix;चॉकलेट मिल्कशेक मिक्स=Chocolate Shake Mix;गुलाब दूध मिक्स=Rose Milk Mix
+drinkpowder|फ्रूट ड्रिंक पाउडर|Fruit Drink Powder|drink powder|g 20 100 500 750|ऑरेंज ड्रिंक पाउडर=Orange Drink Powder;मैंगो ड्रिंक पाउडर=Mango Drink Powder;लेमन ड्रिंक पाउडर=Lemon Drink Powder;अंगूर ड्रिंक पाउडर=Grape Drink Powder;अनानास ड्रिंक पाउडर=Pineapple Drink Powder
+sharbat|शरबत|Sharbat Syrup|sharbat|m 200 750|गुलाब शरबत=Rose Syrup^sharbat/rose;खस शरबत=Khus Syrup^sharbat/khus;बेल शरबत=Bael Syrup;चंदन शरबत=Sandal Syrup;केवड़ा शरबत=Kewra Syrup;नींबू शरबत=Lemon Syrup;बादाम शरबत=Almond Syrup;सौंफ शरबत=Fennel Syrup;कच्चा आम शरबत=Raw Mango Syrup=aam panna
+thandai|ठंडाई|Thandai|thandai|g 100 200 500|ठंडाई पाउडर=Thandai Powder;ठंडाई सिरप=Thandai Syrup@m 200 750
+
+# dairy|दूध और डेयरी|Milk and Dairy|g 200 500 1000
+milk|दूध|Milk|doodh|m 0 500 1000|गाय का दूध=Cow Milk^milk/cow;भैंस का दूध=Buffalo Milk^milk/buffalo;फुल क्रीम दूध=Full Cream Milk^milk/full;टोंड दूध=Toned Milk^milk/toned;डबल टोंड दूध=Double Toned Milk;स्किम्ड दूध=Skimmed Milk;टेट्रा पैक दूध=UHT Long Life Milk@m 200 500 1000;बकरी का दूध=Goat Milk;सोया दूध=Soy Milk@m 200 1000;बादाम का दूध=Almond Milk@m 200 1000
+curd|दही|Curd|dahi|g 0 100 200 400 1000|ताज़ा दही=Fresh Curd^dairy/curd;मीठा दही=Sweet Curd=mishti doi;मटका दही=Clay Pot Curd;प्रोबायोटिक दही=Probiotic Curd
+chaach|छाछ|Buttermilk|मट्ठा,chaach,mattha|m 0 200 500 1000|सादी छाछ=Plain Buttermilk^dairy/buttermilk;मसाला छाछ=Masala Buttermilk;पुदीना छाछ=Mint Buttermilk
+lassi|लस्सी|Lassi|lassi|m 0 200 500 1000|मीठी लस्सी=Sweet Lassi^dairy/lassi;नमकीन लस्सी=Salted Lassi;मैंगो लस्सी=Mango Lassi;गुलाब लस्सी=Rose Lassi
+paneer|पनीर|Paneer|paneer|g 0 200 500 1000|ताज़ा पनीर=Fresh Paneer^dairy/paneer;मलाई पनीर=Malai Paneer;कम वसा पनीर=Low Fat Paneer;टोफू=Soya Paneer Tofu=soya paneer
+butter|मक्खन|Butter|makhan|g 100 200 500|नमकीन मक्खन=Salted Butter^dairy/butter;बिना नमक मक्खन=Unsalted Butter;सफेद मक्खन=White Butter@g 0 200 500;गार्लिक मक्खन=Garlic Butter
+cheese|चीज़|Cheese|cheese|g 200 500 1000|चीज़ ब्लॉक=Cheese Block^dairy/cheese;चीज़ स्लाइस=Cheese Slices;चीज़ क्यूब=Cheese Cubes;मोज़ेरेला चीज़=Mozzarella Cheese;चीज़ स्प्रेड=Cheese Spread;कसा हुआ चीज़=Grated Cheese
+milkpowder|दूध पाउडर|Milk Powder|doodh powder|g 20 200 500 1000|फुल क्रीम दूध पाउडर=Full Cream Milk Powder^milk/powder;स्किम्ड दूध पाउडर=Skimmed Milk Powder;डेयरी व्हाइटनर=Dairy Whitener
+condensedmilk|कंडेंस्ड मिल्क|Condensed Milk|condensed milk|g 200 400|मीठा कंडेंस्ड मिल्क=Sweetened Condensed Milk;एवापोरेटेड मिल्क=Evaporated Milk
+cream|फ्रेश क्रीम|Fresh Cream|मलाई,cream,malai|m 200 250 1000|साधारण फ्रेश क्रीम=Regular Fresh Cream^dairy/cream;व्हिपिंग क्रीम=Whipping Cream;खट्टी क्रीम=Sour Cream@g 200
+flavmilk|फ्लेवर्ड मिल्क|Flavoured Milk|flavoured milk|m 180 200|केसर फ्लेवर्ड मिल्क=Kesar Flavoured Milk;बादाम फ्लेवर्ड मिल्क=Badam Flavoured Milk;चॉकलेट मिल्क=Chocolate Milk;स्ट्रॉबेरी मिल्क=Strawberry Milk;इलायची मिल्क=Cardamom Milk;कोल्ड कॉफी=Cold Coffee
+yogurt|योगर्ट|Yogurt|yoghurt|g 100 400|ग्रीक योगर्ट=Greek Yogurt;फ्रूट योगर्ट=Fruit Yogurt
+shrikhand|श्रीखंड|Shrikhand|shrikhand|g 100 250 500|केसर श्रीखंड=Kesar Shrikhand;इलायची श्रीखंड=Elaichi Shrikhand;आम्रखंड=Mango Shrikhand
+khoya|मावा|Khoya|खोया,mawa,khoya|g 0 250 500 1000|चिकना मावा=Smooth Khoya;दानेदार मावा=Granular Khoya;कड़ा मावा=Hard Khoya;धाप मावा=Batti Khoya
+rabri|रबड़ी|Rabri|rabdi|g 0 200 500|
+
+# biscuit|बिस्कुट|Biscuits and Cookies|g 50 100 200
+biscuit|बिस्कुट|Biscuits|biscuit,biskut||ग्लूकोज़ बिस्कुट=Glucose Biscuits^biscuit/glucose@g 50 100 200 800;मैरी बिस्कुट=Marie Biscuits=मारी^biscuit/marie;क्रीम बिस्कुट=Cream Biscuits^biscuit/cream;चॉकलेट बिस्कुट=Chocolate Biscuits^biscuit/chocolate;नारियल बिस्कुट=Coconut Biscuits^biscuit/coconut;बटर बिस्कुट=Butter Biscuits^biscuit/butter;नमकीन बिस्कुट=Salted Biscuits^biscuit/salted;जीरा बिस्कुट=Cumin Biscuits;डाइजेस्टिव बिस्कुट=Digestive Biscuits@g 100 250;ओट्स बिस्कुट=Oats Biscuits;मिल्क बिस्कुट=Milk Biscuits;सैंडविच बिस्कुट=Cheese Sandwich Biscuits;क्रैकर बिस्कुट=Cream Crackers;आटा बिस्कुट=Wheat Atta Biscuits;खुले बेकरी बिस्कुट=Loose Bakery Biscuits@g 0;ऑरेंज क्रीम बिस्कुट=Orange Cream Biscuits;इलायची क्रीम बिस्कुट=Elaichi Cream Biscuits;बिस्कुट स्टिक=Chocolate Coated Biscuit Sticks@g 40 100
+wafer|वेफर बिस्कुट|Wafer Biscuits|wafer|g 30 75 150|चॉकलेट वेफर बिस्कुट=Chocolate Cream Wafers;वनीला वेफर बिस्कुट=Vanilla Cream Wafers;स्ट्रॉबेरी वेफर बिस्कुट=Strawberry Cream Wafers;ऑरेंज वेफर बिस्कुट=Orange Cream Wafers
+cookies|कुकीज|Cookies|cookies|g 0 75 150 200 400|काजू कुकीज=Cashew Cookies;चॉकलेट चिप कुकीज=Choco Chip Cookies;नानखटाई=Nankhatai;पिस्ता बादाम कुकीज=Pista Badam Cookies;फ्रूट कुकीज=Fruit Cookies=karachi biscuit;अजवाइन कुकीज=Ajwain Cookies;गुड़ आटा कुकीज=Jaggery Atta Cookies
+rusk|रस्क|Rusk|टोस्ट,rusk,toast|g 0 200 400|सूजी रस्क=Suji Rusk^bread/rusk;इलायची रस्क=Elaichi Rusk;मिल्क रस्क=Milk Rusk;आटा रस्क=Wheat Rusk;केक रस्क=Cake Rusk
+khari|खारी|Khari Puff|khari|g 0 200 400|सादी खारी=Plain Khari;जीरा खारी=Jeera Khari;मसाला खारी=Masala Khari;मक्खन खारी=Butter Khari
+
+# namkeen|नमकीन|Namkeen and Snacks|g 0 50 200 400 1000
+bhujia|भुजिया|Bhujia|bhujiya||आलू भुजिया=Aloo Bhujia;बीकानेरी भुजिया=Bikaneri Bhujia^namkeen/bhujia;मोठ भुजिया=Moth Bhujia;पुदीना भुजिया=Mint Bhujia;लहसुन भुजिया=Garlic Bhujia
+sev|सेव|Sev|sev||बेसन सेव=Besan Sev^namkeen/sev;रतलामी सेव=Ratlami Sev;नायलॉन सेव=Nylon Sev=bareek sev;मोटी सेव=Thick Sev;लौंग सेव=Clove Sev;टमाटर सेव=Tomato Sev;पालक सेव=Spinach Sev
+mixnamkeen|मिक्स नमकीन|Mixed Namkeen|mixture||खट्टा मीठा नमकीन=Khatta Meetha Mix;नवरत्न मिक्स=Navratan Mix^namkeen/mixture;कॉर्नफ्लेक्स मिक्स=Cornflakes Mixture;मद्रास मिक्सचर=South Indian Mixture;पंचरत्न मिक्स=Panchratan Dry Fruit Mix;बॉम्बे मिक्स=Bombay Mix;ऑल इन वन नमकीन=All in One Mix
+dalmoth|दालमोठ|Dalmoth|dalmoth||आगरा दालमोठ=Agra Dalmoth^namkeen/dal;मसाला दालमोठ=Masala Dalmoth;काजू दालमोठ=Cashew Dalmoth
+moongdalnamkeen|मूंग दाल नमकीन|Fried Moong Dal|moong dal namkeen|g 0 20 50 200 400|
+chanadalnamkeen|चना दाल नमकीन|Fried Chana Dal|chana dal namkeen|g 0 20 50 200 400|सादी चना दाल नमकीन=Salted Fried Chana Dal;मसाला चना दाल नमकीन=Masala Fried Chana Dal
+masalapeanut|मसाला मूंगफली|Masala Peanuts|masala moongfali|g 0 20 50 200 400|बेसन वाली मसाला मूंगफली=Besan Coated Peanuts^namkeen/peanut;नमकीन मूंगफली=Salted Peanuts;नींबू मिर्च मूंगफली=Lemon Chilli Peanuts;टेस्टी नट्स=Crunchy Coated Nuts
+masalapeas|मसाला मटर|Masala Peas|matar namkeen|g 0 20 200 400|हरी मटर नमकीन=Fried Green Peas;चना गरम नमकीन=Fried Spiced Chana
+chivda|चिवड़ा|Chivda|chiwda||पोहा चिवड़ा=Poha Chivda;मक्का चिवड़ा=Corn Chivda;डाइट चिवड़ा=Diet Chivda;आलू चिवड़ा=Potato Chivda=farali
+chips^chips|आलू चिप्स|Potato Chips|चिप्स,chips|g 10 25 50 100|नमकीन आलू चिप्स=Salted Potato Chips^chips/potato;मसाला आलू चिप्स=Masala Potato Chips;क्रीम अनियन चिप्स=Cream and Onion Chips;टमाटर चिप्स=Tomato Chips;काली मिर्च चिप्स=Black Pepper Chips;लहरदार चिप्स=Ridged Chips;कच्चे सूखे आलू चिप्स=Sun Dried Raw Potato Chips@g 0 250 500
+bananachips|केले के चिप्स|Banana Chips|kela wafer|g 0 50 200 400|सादे केले के चिप्स=Salted Banana Chips;काली मिर्च केले के चिप्स=Pepper Banana Chips;मसाला केले के चिप्स=Masala Banana Chips;मीठे केले के चिप्स=Jaggery Banana Chips
+cornsnack|कॉर्न स्नैक्स|Corn Snacks|कुरकुरे,puffs|g 10 25 50 100|मसाला मक्का पफ=Masala Corn Puffs^chips/puffs;चीज़ पफ=Cheese Puffs;टमाटर रिंग=Tomato Rings;मक्का नाचो=Nacho Chips;कॉर्न नट्स=Roasted Corn Nuts;कॉर्न स्टिक=Corn Sticks
+popcorn|पॉपकॉर्न|Popcorn|popcorn|g 20 50 100|तैयार पॉपकॉर्न=Ready Popcorn^chips/popcorn;मक्खन पॉपकॉर्न पैकेट=Butter Instant Popcorn;कैरेमल पॉपकॉर्न=Caramel Popcorn;चीज़ पॉपकॉर्न=Cheese Popcorn
+fryums|फ्रायम्स|Fryums|कचरी,fryums,pipe|g 0 100 200 500|पाइप फ्रायम्स=Pipe Fryums;रंगीन फ्रायम्स=Colour Fryums;पहिया फ्रायम्स=Wheel Fryums;चावल की कचरी=Rice Crackers=chawal papdi;साबूदाना फ्रायम्स=Sago Fryums
+papad|पापड़|Papad|papad|g 0 100 200 500|मूंग पापड़=Moong Papad^papad/moong;उड़द पापड़=Urad Papad^papad/urad;आलू पापड़=Aloo Papad^papad/aloo;चना पापड़=Chana Papad;लहसुन पापड़=Garlic Papad;काली मिर्च पापड़=Pepper Papad;चावल पापड़=Rice Papad;खीचिया पापड़=Khichiya Papad;मिनी पापड़=Mini Papad
+khakhra|खाखरा|Khakhra|khakhra|g 180 200 500|सादा खाखरा=Plain Khakhra;जीरा खाखरा=Jeera Khakhra;मेथी खाखरा=Methi Khakhra;मसाला खाखरा=Masala Khakhra
+mathri|मठरी|Mathri|mathri|g 0 200 400|सादी मठरी=Plain Mathri^namkeen/mathri;मेथी मठरी=Methi Mathri;मसाला मठरी=Masala Mathri;पापड़ी मठरी=Papdi Mathri
+chakli|चकली|Chakli|मुरुक्कू,chakli,murukku|g 0 200 400|भाजनी चकली=Bhajani Chakli;चावल चकली=Rice Murukku;मक्खन चकली=Butter Murukku
+gathiya|गाठिया|Gathiya|ganthiya|g 0 200 400|भावनगरी गाठिया=Bhavnagari Gathiya;पापड़ी गाठिया=Papdi Gathiya;वणेला गाठिया=Vanela Gathiya;तीखा गाठिया=Spicy Gathiya
+shakkarpara|शक्करपारे|Shakkarpara|shakarpara|g 0 200 400|मैदा शक्करपारे=Maida Shakkarpara;गुड़ पारे=Gud Para
+namakpara|नमकपारे|Namakpara|nimki|g 0 200 400|सादे नमकपारे=Plain Namakpara;अजवाइन नमकपारे=Ajwain Namakpara;निमकी=Nimki
+kachori|कचौरी स्नैक्स|Kachori Snacks|kachori|g 0 200 400|मिनी मूंग कचौरी=Mini Moong Kachori;सूखी ड्राई फ्रूट कचौरी=Dry Fruit Mini Kachori;मिनी समोसा=Mini Samosa;भाखरवड़ी=Bhakarwadi
+roastedmakhana|भुने मखाने|Roasted Makhana|bhuna makhana|g 20 50 100|नमकीन भुने मखाने=Salted Roasted Makhana;पेरी पेरी मखाने=Peri Peri Makhana;पुदीना मखाने=Mint Makhana;चीज़ मखाने=Cheese Makhana
+roastedsnack|रोस्टेड स्नैक्स|Roasted Snacks|roasted namkeen|g 0 100 200|भुना गेहूं=Roasted Wheat Snack;सोया स्टिक=Soya Sticks;रागी चिप्स=Ragi Chips;ज्वार पफ=Jowar Puffs;मल्टीग्रेन चिप्स=Multigrain Chips
+bhelpuri|भेल और पानी पूरी|Bhel and Pani Puri|golgappa,bhel|g 0 200 400|कच्ची पानी पूरी पापड़ी=Ready to Fry Golgappa;तैयार पानी पूरी=Ready Golgappa@n 25 50;भेल मिक्स=Bhel Mix;सेव पूरी पापड़ी=Papdi for Chaat
+
+# sweet|चॉकलेट और टॉफी|Chocolate, Toffee and Confectionery|p
+chocolate|चॉकलेट|Chocolate|chocolate|g 10 25 50 100|मिल्क चॉकलेट=Milk Chocolate^chocolate/milk;डार्क चॉकलेट=Dark Chocolate^chocolate/dark;व्हाइट चॉकलेट=White Chocolate;फ्रूट नट चॉकलेट=Fruit and Nut Chocolate;चॉकलेट नट्स=Chocolate Coated Nuts;कैरेमल चॉकलेट बार=Caramel Chocolate Bar;चॉकलेट बटन=Colour Coated Chocolate Buttons;चॉकलेट गिफ्ट पैक=Chocolate Gift Pack@g 100 200 400;कुकिंग चॉकलेट=Cooking Chocolate Compound@g 100 400 500
+chocowafer|चॉकलेट वेफर|Chocolate Wafer Bar|wafer chocolate|g 10 20 40|मिल्क चॉकलेट वेफर=Milk Chocolate Wafer Bar^chocolate/wafer;नारियल चॉकलेट वेफर=Coconut Chocolate Bar
+toffee|टॉफी|Toffee|toffee,goli|n 1 50 100|खट्टी मीठी टॉफी=Tangy Hard Candy^toffee/hard;कैरेमल टॉफी=Caramel Toffee^toffee/eclair;एक्लेयर=Chocolate Eclairs;कॉफी टॉफी=Coffee Toffee;दूध टॉफी=Milk Toffee;नारियल टॉफी=Coconut Toffee;कच्चा आम टॉफी=Raw Mango Candy;इमली टॉफी=Tamarind Candy
+candy|कैंडी|Candy|mithi goli|n 1 50 100|फ्रूट कैंडी=Fruit Candy;ऑरेंज कैंडी=Orange Candy;मिंट कैंडी=Mint Candy=pudina goli;अदरक नींबू कैंडी=Ginger Lemon Candy;पान कैंडी=Paan Candy
+lollipop|लॉलीपॉप|Lollipop|lollipop|n 1 25 50|फ्रूट लॉलीपॉप=Fruit Lollipop^toffee/lollipop;दूध लॉलीपॉप=Milk Lollipop;गम वाला लॉलीपॉप=Gum Filled Lollipop
+gum|च्युइंग गम|Chewing Gum|gum|n 1 10 50|मिंट च्युइंग गम=Mint Chewing Gum^toffee/gum;बबल गम=Bubble Gum;शुगर फ्री गम=Sugar Free Gum;फ्रूट गम=Fruit Gum
+jellycandy|जेली कैंडी|Jelly Candy|jelly|g 10 50 100|जेली बियर=Gummy Bears;कप जेली=Jelly Cups@n 1 24;मार्शमैलो=Marshmallow;खट्टी जेली पट्टी=Sour Belts
+gajak|गजक|Gajak|gajak|g 0 250 500 1000|गुड़ की गजक=Jaggery Gajak;चीनी की गजक=Sugar Gajak;ड्राई फ्रूट गजक=Dry Fruit Gajak;रोल गजक=Gajak Roll
+rewari|रेवड़ी|Rewari|revdi|g 0 250 500|चीनी की रेवड़ी=Sugar Rewari;गुड़ की रेवड़ी=Jaggery Rewari;गुलाब रेवड़ी=Rose Rewari
+chikki|चिक्की|Chikki|मूंगफली पट्टी,तिल पट्टी,chikki,patti|g 0 25 100 200 400|मूंगफली पट्टी=Peanut Chikki;तिल पट्टी=Sesame Chikki=til papdi;राजगीरा चिक्की=Amaranth Chikki;ड्राई फ्रूट चिक्की=Dry Fruit Chikki;चना चिक्की=Roasted Gram Chikki
+sonpapdi|सोन पापड़ी|Soan Papdi|soan papdi|g 0 250 500 1000|साधारण सोन पापड़ी=Regular Soan Papdi;देसी घी सोन पापड़ी=Desi Ghee Soan Papdi;चॉकलेट सोन पापड़ी=Chocolate Soan Papdi
+packedsweet|पैक्ड मिठाई|Packed Sweets|mithai|g 0 250 500 1000|रसगुल्ला डिब्बा=Tinned Rasgulla@g 500 1000;गुलाब जामुन डिब्बा=Tinned Gulab Jamun@g 500 1000;बेसन लड्डू=Besan Laddu;मोतीचूर लड्डू=Motichoor Laddu;काजू कतली=Kaju Katli;पेड़ा=Peda;मिल्क केक=Milk Cake=kalakand;बर्फी=Barfi;आगरा पेठा=Agra Petha;मैसूर पाक=Mysore Pak;पंजीरी=Panjiri
+mouthfreshener|मुखवास|Mouth Freshener|mukhwas|g 0 10 100 200|मीठी सौंफ मुखवास=Sweet Fennel Mukhwas;पान मुखवास=Paan Mukhwas;आंवला मुखवास=Amla Mukhwas;गुलकंद=Gulkand@g 200 400;अनारदाना गोली=Anardana Goli;हाजमा गोली=Digestive Churan Goli

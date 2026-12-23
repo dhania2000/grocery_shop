@@ -13,7 +13,11 @@ export type Group = {
   own?: boolean
 }
 export type MasterVariant = { uuid: string; groupUuid: string; mode: Mode; netQty?: number | null; netUnit?: string | null; brand?: string; attrs?: Attrs; image?: string }
-export type Library = { rev: string; groups: Group[]; variants: MasterVariant[] }
+/** A shelf of the shared list. also = things that live on another shelf and are shown here as well (सेंधा नमक under व्रत). */
+export type Cat = { code: string; hi: string; en: string; optional?: boolean; also: string[] }
+/** Ready-made choice for a kind of shop. first: which size is offered first. Items are parents or types. */
+export type Pack = { code: string; hi: string; en: string; first: 'loose' | 'packed' | 'bulk'; items: string[] }
+export type Library = { rev: string; groups: Group[]; variants: MasterVariant[]; /** Missing in a list fetched by an older app. */ cats?: Cat[]; packs?: Pack[] }
 
 type Sized = { mode: Mode; netQty?: number | null; netUnit?: string | null; attrs?: Attrs; brand?: string }
 const num = (n: number) => String(Math.round(n * 1000) / 1000)
@@ -22,15 +26,26 @@ const extras = (v: Sized) => [v.attrs?.quality, v.attrs?.flavor, v.attrs?.color,
 /** The big line on a variant's card: "500 ग्राम", "खुला". */
 export const sizeLabel = (v: Sized) => (v.mode !== 'packed' ? 'खुला' : v.netQty ? netLabel(v.netQty, v.netUnit) : extras(v)[0] ?? '1 पीस')
 export const smallLabel = (v: Sized) => [v.brand, ...extras(v).filter((x) => x !== sizeLabel(v))].filter(Boolean).join(' · ') || (v.mode === 'weight' ? 'तौलकर' : v.mode === 'volume' ? 'नापकर' : v.netQty ? 'पैकेट' : '')
-/** Loose goods carry no brand and no size in their name. */
-export const variantName = (group: string, v: Sized) => (v.mode !== 'packed' ? [group, ...extras(v)] : [v.brand, group, ...extras(v), v.netQty ? netLabel(v.netQty, v.netUnit) : '']).filter(Boolean).join(' ')
+/** Loose goods carry no brand and no size in their name. "साधारण" only sets a type apart from its neighbours; on a bill nobody says it. */
+export const variantName = (type: string, v: Sized, group = type.replace(/^साधारण (?=\S)/, '')) => (v.mode !== 'packed' ? [group, ...extras(v)] : [v.brand, group, ...extras(v), v.netQty && !(v.netUnit === 'pc' && v.netQty === 1) ? netLabel(v.netQty, v.netUnit) : '']).filter(Boolean).join(' ')
 
 export type TypeView = Group & { photo?: string; sample: boolean; products: Product[]; masters: { v: MasterVariant; product?: Product }[] }
 export type ParentView = Group & { photo?: string; sample: boolean; types: TypeView[]; /** Sold directly, without a type. */ direct: Product[]; products: Product[] }
 export type View = { parents: ParentView[]; ungrouped: Product[]; groups: Map<string, Group>; hidden: Group[] }
 
+/** The size to offer first: loose goods for a small shop, the biggest for a wholesaler, else the packet nearest to what most people buy. */
+export function chooseFirst(list: MasterVariant[], first: Pack['first']) {
+  const packs = list.filter((v) => v.mode === 'packed').sort((a, b) => (a.netQty ?? 1) - (b.netQty ?? 1))
+  const loose = list.find((v) => v.mode !== 'packed')
+  if (first === 'bulk' && packs.length) return packs[packs.length - 1]
+  if (first === 'loose' && loose) return loose
+  const near = (v: MasterVariant) => Math.abs(Math.log((v.netQty ?? 1) / (v.netUnit === 'pc' ? 1 : 500)))
+  return packs.length ? packs.reduce((a, b) => (near(b) < near(a) ? b : a)) : loose
+}
+
 /** The shop's own rows win over the shared ones with the same uuid. */
-export function buildView(lib: Library | undefined, own: Group[], products: Product[]): View {
+export function buildView(lib: Library | undefined, own: Group[], products: Product[], /** Codes of optional shelves this shop switched on. */ extra: string[] = []): View {
+  const off = new Set((lib?.cats ?? []).filter((c) => c.optional && !extra.includes(c.code)).map((c) => c.hi))
   const groups = new Map<string, Group>()
   for (const g of lib?.groups ?? []) groups.set(g.uuid, g)
   for (const g of own) groups.set(g.uuid, g)
@@ -46,6 +61,7 @@ export function buildView(lib: Library | undefined, own: Group[], products: Prod
     const direct = goods.get(g.uuid) ?? []
     const all = [...direct, ...(kids.get(g.uuid) ?? []).flatMap((t) => goods.get(t.uuid) ?? [])]
     if (!g.active && !all.some((p) => p.active)) { hidden.push(g); continue }
+    if (off.has(g.category) && !g.own && !all.length) continue
     const pic = picture(g, all)
     const types = (kids.get(g.uuid) ?? []).sort(order).flatMap((t): TypeView[] => {
       const mine = goods.get(t.uuid) ?? []
@@ -109,6 +125,9 @@ export function searchLibrary(view: View, q: string, size?: number, find?: <T>(l
   // A whole sentence matches nothing letter by letter: look for the names inside it.
   if (find && !found.parents.length && !found.types.length && !found.products.length) found = { parents: find(view.parents, text, groupFields), types: find(types, text, (x) => groupFields(x.t)), products: find(goods, text, own), masters: [] }
   if (size) {
+    // "चीनी का पैकेट" names the family, so another family's type with that word in it (कबाब चीनी) is not meant.
+    const inside = found.types.filter((x) => found.parents.includes(x.p))
+    if (inside.length) found = { ...found, types: inside }
     const near = found.types.length && !found.parents.length ? found.types : [...found.types, ...found.parents.flatMap((p) => p.types.map((t) => ({ t, p })))]
     const uniq = [...new Map(near.map((x) => [x.t.uuid, x.t])).values()]
     const mine = new Set([...uniq.flatMap((t) => t.products), ...found.parents.flatMap((p) => p.direct), ...found.products])

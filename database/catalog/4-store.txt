@@ -1,0 +1,233 @@
+# pooja|पूजा सामग्री|Pooja Materials|p
+agarbatti^incense|अगरबत्ती|Incense Sticks|agarbatti|n 10 20 50 100|चंदन अगरबत्ती=Sandal Incense^incense/agarbatti;गुलाब अगरबत्ती=Rose Incense;मोगरा अगरबत्ती=Jasmine Incense;लैवेंडर अगरबत्ती=Lavender Incense;थ्री इन वन अगरबत्ती=Three in One Incense;ज़िपर अगरबत्ती पैक=Zipper Pack Incense@g 100 250 500
+dhoop|धूपबत्ती|Dhoop Sticks|dhoop|n 10 20|गीली धूपबत्ती=Wet Dhoop Sticks^incense/dhoop;सूखी धूपबत्ती=Dry Dhoop Sticks;गुग्गल धूप=Guggal Dhoop;लोबान धूप=Loban Dhoop
+dhoopcone|धूप कोन|Dhoop Cones|cone|n 10 20 50|साधारण धूप कोन=Regular Dhoop Cones;बैकफ्लो धूप कोन=Backflow Cones;सांभरानी कप=Sambrani Cups@n 4 12
+camphor|कपूर|Camphor|kapoor|g 0 10 25 50 100|गोली कपूर=Camphor Tablets^incense/camphor;भीमसेनी कपूर=Bhimseni Camphor
+cottonwick^diya|रुई की बाती|Cotton Wicks|baati|n 30 100 500|गोल बाती=Round Cotton Wicks^diya/wick;लंबी बाती=Long Cotton Wicks
+gheewick|घी की बाती|Ghee Wicks|ghee batti|n 12 30 100|
+claydiya|मिट्टी का दीपक|Clay Lamp|दीया,diya,deepak|n 1 12 50|साधारण मिट्टी का दीया=Plain Clay Lamp^diya/lamp;पीतल का दीया=Brass Lamp@p;आटे का दीया=Dough Lamp
+poojaoil|पूजा तेल|Pooja Lamp Oil|diya oil|m 200 500 1000|तिल दीपक तेल=Sesame Lamp Oil;मिश्रित दीपक तेल=Blended Lamp Oil
+kumkum^pooja|रोली|Roli Kumkum|कुमकुम,roli,kumkum|g 0 10 25 50 100|लाल रोली कुमकुम=Red Roli Kumkum^pooja/kumkum;पूजा सिंदूर=Pooja Orange Sindoor;पूजा हल्दी=Pooja Turmeric;अबीर गुलाल पूजा=Pooja Abeer
+mauli|मौली|Mauli Sacred Thread|कलावा,mauli,kalawa|n 1 12|मौली गोला=Mauli Thread Roll^pooja/mauli;मौली गुच्छी=Mauli Bundle
+chandan|चंदन पाउडर|Sandalwood Powder|chandan,tika|g 0 10 25 50 100|पीला चंदन=Yellow Sandalwood Powder^pooja/chandan;लाल चंदन=Red Sandalwood Powder;अष्टगंध=Ashtagandha;चंदन टीका=Sandal Tilak Paste;चंदन की लकड़ी=Sandalwood Stick@p
+poojacoconut|पूजा नारियल|Pooja Coconut|nariyal|n 1|जटा वाला नारियल=Husked Pooja Coconut^pooja/coconut
+havansamagri|हवन सामग्री|Havan Samagri|hawan|g 0 100 200 500 1000|साधारण हवन सामग्री=Regular Havan Samagri;गुग्गल=Guggal Resin;लोबान=Loban Resin;हवन समिधा=Mango Havan Wood@g 0 500 1000;गोबर के उपले=Cow Dung Cakes@n 5 12
+gangajal|गंगाजल|Gangajal|ganga jal|m 50 100 200 500|
+poojathali|पूजा थाली|Pooja Plate|puja thali|p|स्टील पूजा थाली=Steel Pooja Plate;पीतल पूजा थाली=Brass Pooja Plate;सजी पूजा थाली=Decorated Pooja Plate
+bell|घंटी|Pooja Bell|ghanti|p|पीतल घंटी=Brass Bell;शंख=Conch Shell
+kalash|कलश और लोटा|Kalash and Lota|kalash|p|तांबे का लोटा=Copper Lota;पीतल कलश=Brass Kalash;आचमनी=Achmani Spoon
+janeu|जनेऊ|Sacred Thread Janeu|janeu|n 1 12|
+akshat|अक्षत|Pooja Rice|akshat|g 50 100 250|
+poojasupari|पूजा सुपारी|Pooja Betel Nut|supari|n 1 11 21|
+poojacloth|पूजा वस्त्र|Pooja Cloth|chunri|p|लाल पूजा कपड़ा=Red Pooja Cloth;पीला पूजा कपड़ा=Yellow Pooja Cloth;माता की चुनरी=Mata Chunri;भगवान की पोशाक=Deity Dress
+poojakit|पूजा सेट|Pooja Kit|pooja samagri|p|सत्यनारायण पूजा सेट=Satyanarayan Pooja Kit;दिवाली पूजा सेट=Diwali Pooja Kit;करवा चौथ सेट=Karwa Chauth Kit
+incenseholder|अगरबत्ती स्टैंड|Incense Holder|agarbatti stand|p|
+mala|माला|Garland and Beads|mala|p|फूलों की नकली माला=Artificial Garland;रुद्राक्ष माला=Rudraksha Beads;तुलसी माला=Tulsi Beads
+poojahoney|पंचामृत और नैवेद्य|Pooja Offerings|prasad|g 0 100 250|इलायची दाना प्रसाद=Elaichi Dana Prasad;कमल गट्टा=Lotus Seeds;पंचमेवा प्रसाद=Pooja Panchmeva
++ batasha,mishri,ghee,honey,candle,matchbox
+
+# stationery|स्टेशनरी|Stationery|p
+ballpen^pen|बॉल पेन|Ball Pen|pen|n 1 5 10|नीला बॉल पेन=Blue Ball Pen^pen/ball;काला बॉल पेन=Black Ball Pen;लाल बॉल पेन=Red Ball Pen;हरा बॉल पेन=Green Ball Pen
+gelpen|जेल पेन|Gel Pen|gel pen|n 1 5 10|नीला जेल पेन=Blue Gel Pen^pen/gel;काला जेल पेन=Black Gel Pen;रंगीन जेल पेन=Colour Gel Pens;चमकीला जेल पेन=Glitter Gel Pens
+inkpen|स्याही पेन|Fountain Pen|ink pen|p|स्याही वाला पेन=Fountain Pen;पेन की स्याही=Ink Bottle@m 30 60;स्याही कार्ट्रिज=Ink Cartridges@n 5
+pencil|पेंसिल|Pencil|pencil|n 1 10|एचबी पेंसिल=HB Pencil^pen/pencil;गहरी पेंसिल=Extra Dark Pencil;पेन पेंसिल=Mechanical Pencil;पेंसिल लेड=Pencil Leads;ड्राइंग पेंसिल=Drawing Pencil Set@p
+eraser^geometry|रबर|Eraser|मिटाने वाला,eraser|n 1 5 20|सफेद रबर=White Eraser^geometry/eraser;रंगीन रबर=Fancy Eraser
+sharpener|शार्पनर|Sharpener|sharpener|n 1 5 20|साधारण शार्पनर=Regular Sharpener^geometry/sharpener;डिब्बा शार्पनर=Container Sharpener
+ruler|स्केल|Ruler|scale|p|15 सेमी स्केल=15 cm Ruler;30 सेमी स्केल=30 cm Ruler^geometry/ruler;स्टील स्केल=Steel Ruler
+notebook|कॉपी|Exercise Book|copy,kapi|n 1 6 12|सिंगल लाइन कॉपी=Single Line Copy^notebook/single;चार लाइन कॉपी=Four Line Copy^notebook/four;चौखाने वाली कॉपी=Square Line Copy^notebook/square;सादी कॉपी=Unruled Copy;दो लाइन कॉपी=Double Line Copy;गणित कॉपी=Maths Copy;प्रैक्टिकल कॉपी=Practical Copy
+spiralnotebook|नोटबुक|Notebook|notebook|p|लंबी नोटबुक=Long Notebook;स्पाइरल नोटबुक=Spiral Notebook;मोटी नोटबुक=Hard Cover Notebook;छोटी नोटपैड=Pocket Notepad;चिपकने वाले नोट=Sticky Notes
+register|रजिस्टर|Register|register|p|लाइन वाला रजिस्टर=Ruled Register^notebook/register;हाजिरी रजिस्टर=Attendance Register;बही खाता=Account Ledger Book;रसीद बुक=Receipt Book;बिल बुक=Bill Book
+diary|डायरी|Diary|diary|p|साल की डायरी=Yearly Diary;पॉकेट डायरी=Pocket Diary;कैलेंडर=Wall Calendar
+drawingbook|ड्राइंग बुक|Drawing Book|drawing copy|p|छोटी ड्राइंग बुक=Small Drawing Book;बड़ी ड्राइंग बुक=Large Drawing Book;रंग भरने की किताब=Colouring Book;स्क्रैप बुक=Scrap Book
+a4paper|A4 पेपर|A4 Paper|a4,paper rim|n 1 100 500|75 जीएसएम A4 पेपर=A4 Paper 75 GSM;80 जीएसएम A4 पेपर=A4 Paper 80 GSM;लीगल पेपर=Legal Size Paper;रंगीन A4 पेपर=Colour A4 Paper
+photopaper|फोटो पेपर|Photo Paper|photo paper|n 1 20 50 100|चमकदार फोटो पेपर=Glossy Photo Paper;4x6 फोटो पेपर=4x6 Photo Paper;पीवीसी कार्ड=PVC ID Card Blank;लेमिनेशन शीट=Lamination Pouch
+envelope|लिफाफा|Envelope|lifafa|n 1 25 50 100|सफेद लिफाफा=White Envelope;पीला बड़ा लिफाफा=Brown A4 Envelope;खिड़की वाला लिफाफा=Window Envelope
+glue|गोंद की बोतल|Paper Glue|gum,gond|m 30 50 100 200 500|साफ गोंद=Clear Gum^geometry/glue;सफेद गोंद=White Adhesive@g 25 50 100 200 500;झटपट चिपकने वाला गोंद=Instant Adhesive@g 0.5 1 3
+gluestick|ग्लू स्टिक|Glue Stick|glue stick|g 8 15 25|
+cellotape|सेलो टेप|Cello Tape|टेप,tape|p|छोटा सेलो टेप=Small Cello Tape^geometry/tape;चौड़ा सेलो टेप=Wide Cello Tape;डबल साइड टेप=Double Sided Tape;रंगीन टेप=Colour Tape
+scissors|कैंची|Scissors|kainchi|p|कागज़ की कैंची=Paper Scissors;कपड़े की कैंची=Tailor Scissors;बच्चों की कैंची=Kids Safety Scissors
+stapler|स्टेपलर|Stapler|stapler|p|छोटा स्टेपलर=Small Stapler;बड़ा स्टेपलर=Large Stapler;पंचिंग मशीन=Punching Machine
+staplepin|स्टेपलर पिन|Staple Pins|pin|p|छोटी स्टेपलर पिन=No 10 Staple Pins;बड़ी स्टेपलर पिन=24/6 Staple Pins
+paperclip|पेपर क्लिप|Paper Clips|clip,u pin|n 1 100|यू क्लिप=U Clips;बाइंडर क्लिप=Binder Clips@n 1 12;बोर्ड पिन=Board Pins@n 50 100;ऑलपिन=All Pins@n 100
+file|फाइल|File|file|p|कोबरा फाइल=Cobra Spring File;रिंग फाइल=Ring Binder File;बॉक्स फाइल=Box File;कागज़ की फाइल=Paper Office File
+folder|फोल्डर|Folder|folder|p|बटन फोल्डर=Button Folder;एल फोल्डर=L Folder;स्टिक फाइल=Stick File;दस्तावेज़ बैग=Document Bag
+marker|मार्कर|Permanent Marker|marker|n 1 10|काला मार्कर=Black Permanent Marker;नीला मार्कर=Blue Permanent Marker;लाल मार्कर=Red Permanent Marker;सीडी मार्कर=Fine Tip Marker
+highlighter|हाईलाइटर|Highlighter|highlighter|n 1 5|पीला हाईलाइटर=Yellow Highlighter;रंगीन हाईलाइटर=Colour Highlighters
+whiteboardmarker|व्हाइटबोर्ड मार्कर|Whiteboard Marker|board marker|n 1 10|काला बोर्ड मार्कर=Black Whiteboard Marker;रंगीन बोर्ड मार्कर=Colour Whiteboard Markers;बोर्ड डस्टर=Whiteboard Duster@p
+chalk|चॉक|Chalk|chalk|n 1 100|सफेद चॉक=White Chalk;रंगीन चॉक=Colour Chalk;स्लेट=Slate@p
+crayon|क्रेयॉन|Crayons|mom rang|n 12 24|मोम क्रेयॉन=Wax Crayons;प्लास्टिक क्रेयॉन=Plastic Crayons;ऑयल पेस्टल=Oil Pastels
+colorpencil|कलर पेंसिल|Colour Pencils|rang pencil|n 12 24|छोटी कलर पेंसिल=Half Size Colour Pencils;बड़ी कलर पेंसिल=Full Size Colour Pencils^pen/colour
+sketchpen|स्केच पेन|Sketch Pens|sketch pen|n 12 24|
+watercolor|पेंट और ब्रश|Paints and Brushes|water colour|p|वाटर कलर=Water Colour Cakes;पोस्टर कलर=Poster Colours;पेंट ब्रश=Paint Brush;फैब्रिक कलर=Fabric Colours
+geometrybox|ज्योमेट्री बॉक्स|Geometry Box|compass box|p|पूरा ज्योमेट्री बॉक्स=Complete Geometry Box;कंपास=Drawing Compass;पेंसिल बॉक्स=Pencil Box;पेंसिल पाउच=Pencil Pouch
+chartpaper|चार्ट पेपर|Chart Paper|chart|n 1 10|सफेद चार्ट पेपर=White Chart Paper;रंगीन चार्ट पेपर=Colour Chart Paper;क्राफ्ट पेपर=Craft Paper;थर्माकोल शीट=Thermocol Sheet@p
+bookcover|किताब का कवर|Book Cover|jild,brown paper|p|ब्राउन कवर रोल=Brown Cover Roll;प्लास्टिक कवर=Plastic Book Cover;नाम की पर्ची=Name Labels@n 20 100
+carbonpaper|कार्बन पेपर|Carbon Paper|carbon|n 1 100|
+penrefill|पेन रिफिल|Pen Refill|refill|n 1 10|बॉल पेन रिफिल=Ball Pen Refill;जेल पेन रिफिल=Gel Pen Refill
+cutter|कटर|Paper Cutter|paper cutter|p|छोटा कटर=Small Cutter;बड़ा कटर=Large Cutter;कटर ब्लेड=Cutter Blades@n 10
+correction|करेक्शन टेप|Correction Tape|whitener|p|करेक्शन टेप रोल=Correction Tape Roll;करेक्शन पेन=Correction Pen
+calculator|कैलकुलेटर|Calculator|calculator|p|साधारण कैलकुलेटर=Basic Calculator;साइंटिफिक कैलकुलेटर=Scientific Calculator
+stamppad|स्टैंप पैड|Stamp Pad|stamp|p|स्टैंप पैड डिब्बा=Stamp Pad Box;स्टैंप स्याही=Stamp Pad Ink@m 30
+schoolbag|स्कूल बैग|School Bag|basta,बस्ता|p|बच्चों का स्कूल बैग=Kids School Bag;बड़ा बैकपैक=Backpack
+
+# electrical|बिजली और मोबाइल|Electrical and Mobile Accessories|p
+ledbulb|LED बल्ब|LED Bulb|बल्ब,bulb|p|5 वॉट LED बल्ब=LED Bulb 5W;9 वॉट LED बल्ब=LED Bulb 9W^battery/bulb;12 वॉट LED बल्ब=LED Bulb 12W;15 वॉट LED बल्ब=LED Bulb 15W;LED ट्यूब लाइट=LED Tube Light
+torch|टॉर्च|Torch|torch|p|बैटरी टॉर्च=Battery Torch;चार्ज वाली टॉर्च=Rechargeable Torch;हेड टॉर्च=Head Torch
+batterycell^battery|बैटरी सेल|Battery Cell|सेल,cell|n 1 2 4 10|पेंसिल सेल=AA Battery Cell^battery/aa;पतला सेल=AAA Battery Cell^battery/aaa;बड़ा सेल=D Size Battery Cell;9 वोल्ट बैटरी=9V Battery;बटन सेल=Button Cell
+rechargeable|रिचार्जेबल बैटरी|Rechargeable Battery|charge wali battery|n 1 2 4|रिचार्जेबल पेंसिल सेल=Rechargeable AA;रिचार्जेबल पतला सेल=Rechargeable AAA;सेल चार्जर=Cell Charger@p
+emergencylight|इमरजेंसी लाइट|Emergency Light|emergency light|p|चार्ज वाली इमरजेंसी लाइट=Rechargeable Emergency Light;इमरजेंसी बल्ब=Inverter Bulb;सोलर लाइट=Solar Light
+electricaltape|इलेक्ट्रिकल टेप|Electrical Tape|bijli tape|n 1 10|काला बिजली टेप=Black Electrical Tape;रंगीन बिजली टेप=Colour Electrical Tape
+plug|प्लग|Electric Plug|plug|p|दो पिन प्लग=2 Pin Plug;तीन पिन प्लग=3 Pin Plug;मल्टी प्लग=Multi Plug Adapter
+socket|सॉकेट|Electric Socket|socket|p|पांच पिन सॉकेट=5 Pin Socket;पावर सॉकेट=Power Socket;बल्ब होल्डर=Bulb Holder
+switch|स्विच|Electric Switch|switch|p|साधारण स्विच=Regular Switch;घंटी स्विच=Bell Push Switch;पंखा रेगुलेटर=Fan Regulator
+extension|एक्सटेंशन बोर्ड|Extension Board|extension|p|तीन सॉकेट एक्सटेंशन=3 Socket Extension;चार सॉकेट एक्सटेंशन=4 Socket Extension;यूएसबी एक्सटेंशन=USB Extension Board
+wire|बिजली का तार|Electric Wire|taar|p|दो कोर तार=Twin Core Wire;घर वायरिंग तार=House Wiring Cable;फ्यूज तार=Fuse Wire
+usbcable|USB केबल|USB Cable|data cable|p|माइक्रो यूएसबी केबल=Micro USB Cable;आईफोन वाली केबल=Lightning Cable
+typeccable|Type-C केबल|Type C Cable|type c|p|यूएसबी से टाइप सी केबल=USB A to Type C Cable;टाइप सी से टाइप सी केबल=Type C to C Cable
+charger|मोबाइल चार्जर|Mobile Charger|charger|p|साधारण चार्जर=Regular Charger;फास्ट चार्जर=Fast Charger;टाइप सी चार्जर=Type C Charger;कार चार्जर=Car Charger
+earphone|ईयरफोन|Earphones|headphone|p|तार वाला ईयरफोन=Wired Earphones;ब्लूटूथ नेकबैंड=Bluetooth Neckband;ब्लूटूथ ईयरबड्स=Bluetooth Earbuds
+mobilestand|मोबाइल स्टैंड|Mobile Stand|mobile stand|p|मेज का मोबाइल स्टैंड=Desk Mobile Stand;बाइक मोबाइल होल्डर=Bike Mobile Holder;सेल्फी स्टिक=Selfie Stick
+mobilecover|मोबाइल कवर और ग्लास|Mobile Cover and Glass|cover|p|मोबाइल कवर=Mobile Back Cover;टेम्पर्ड ग्लास=Tempered Glass
+memorycard|मेमोरी कार्ड और पेन ड्राइव|Memory Card and Pen Drive|pen drive|p|मेमोरी कार्ड=Memory Card;पेन ड्राइव=Pen Drive;कार्ड रीडर=Card Reader;ओटीजी=OTG Adapter
+powerbank|पावर बैंक|Power Bank|power bank|p|
+nightlamp|नाइट लैंप|Night Lamp|zero bulb|p|प्लग नाइट लैंप=Plug In Night Lamp;ज़ीरो वॉट बल्ब=Zero Watt Bulb
+
+# vegetables|ताज़ी सब्जियां|Fresh Vegetables|g 0
+potato|आलू|Potato|aloo,alu||साधारण आलू=Regular Potato^fresh/potato;नया आलू=New Potato;लाल आलू=Red Potato;छोटा आलू=Baby Potato;पहाड़ी आलू=Hill Potato
+onion|प्याज|Onion|pyaj,kanda||लाल प्याज=Red Onion^fresh/onion;सफेद प्याज=White Onion;हरा प्याज=Spring Onion;छोटा प्याज=Shallots
+tomato|टमाटर|Tomato|tamatar||देसी टमाटर=Desi Tomato^fresh/tomato;हाइब्रिड टमाटर=Hybrid Tomato;चेरी टमाटर=Cherry Tomato
+garlic|लहसुन|Garlic|lehsun||साबुत लहसुन=Whole Garlic^fresh/garlic;छिला लहसुन=Peeled Garlic;पहाड़ी लहसुन=Hill Garlic
+ginger|अदरक|Ginger|adrak||पुरानी अदरक=Mature Ginger^fresh/ginger;नई अदरक=Young Ginger
+greenchilli|हरी मिर्च|Green Chilli|hari mirch||पतली हरी मिर्च=Thin Green Chilli;मोटी हरी मिर्च=Bhavnagri Chilli
+lemon|नींबू|Lemon|nimbu|n 1 5 12|साधारण नींबू=Regular Lemon^fresh/lemon;बड़ा नींबू=Large Lemon
+corianderleaf|हरा धनिया|Coriander Leaves|hara dhaniya|g 0|
+mint|पुदीना|Mint Leaves|pudina||
+cucumber|खीरा|Cucumber|kheera||देसी खीरा=Desi Cucumber;चाइना खीरा=English Cucumber;ककड़ी=Snake Cucumber=kakdi
+carrot|गाजर|Carrot|gajar||लाल गाजर=Red Carrot;नारंगी गाजर=Orange Carrot
+radish|मूली|Radish|mooli||सफेद मूली=White Radish;लाल मूली=Red Radish
+brinjal|बैंगन|Brinjal|baingan||गोल बैंगन=Round Brinjal;लंबा बैंगन=Long Brinjal;छोटा बैंगन=Small Brinjal
+okra|भिंडी|Okra|bhindi||
+bottlegourd|लौकी|Bottle Gourd|घीया,lauki,ghiya||
+ridgegourd|तोरई|Ridge Gourd|torai,turai||धारी तोरई=Ridge Torai;चिकनी तोरई=Sponge Gourd
+pumpkin|कद्दू|Pumpkin|kaddu,sitaphal||हरा कद्दू=Green Pumpkin;पका पीला कद्दू=Ripe Yellow Pumpkin
+cauliflower|गोभी|Cauliflower|फूल गोभी,phool gobhi,gobi||
+cabbage|पत्ता गोभी|Cabbage|बंद गोभी,patta gobhi,band gobhi||हरी पत्ता गोभी=Green Cabbage;लाल पत्ता गोभी=Red Cabbage
+broccoli|ब्रोकली|Broccoli|broccoli||
+greenpeas|हरी मटर|Fresh Green Peas|matar||मटर की फली=Peas in Pod;छिली मटर=Shelled Peas
+capsicum|शिमला मिर्च|Capsicum|shimla mirch||हरी शिमला मिर्च=Green Capsicum;लाल शिमला मिर्च=Red Capsicum;पीली शिमला मिर्च=Yellow Capsicum
+spinach|पालक|Spinach|palak||
+methileaf|मेथी|Fenugreek Leaves|हरी मेथी,methi||
+greens|साग और भाजी|Leafy Greens|saag||सरसों का साग=Mustard Greens;बथुआ=Bathua;चौलाई=Amaranth Leaves;सोया भाजी=Dill Leaves;करी पत्ता=Fresh Curry Leaves;सलाद पत्ता=Lettuce
+bittergourd|करेला|Bitter Gourd|karela||
+beetroot|चुकंदर|Beetroot|chukandar||
+sweetpotato|शकरकंद|Sweet Potato|shakarkand||
+colocasia|अरबी|Colocasia|arbi||अरबी की जड़=Arbi Root;अरबी के पत्ते=Arbi Leaves
+beans|फली और बीन्स|Green Beans|beans,phali||फ्रेंच बीन्स=French Beans;ग्वार फली=Cluster Beans=gwar;सेम फली=Flat Beans;लोबिया फली=Long Beans;सहजन फली=Drumstick=sahjan
+tinda|टिंडा|Round Gourd|tinda||
+parwal|परवल|Pointed Gourd|parwal,parval||परवल सब्जी=Parwal;कुंदरू=Ivy Gourd=kundru;कंटोला=Spiny Gourd=kantola
+jackfruit|कटहल|Raw Jackfruit|kathal||
+rawbanana|कच्चा केला|Raw Banana|kachcha kela||
+rawmango|कच्चा आम|Raw Mango|कैरी,kairi||
+mushroom|मशरूम|Mushroom|khumbi|g 0 200|बटन मशरूम=Button Mushroom;ऑयस्टर मशरूम=Oyster Mushroom
+sweetcorn|भुट्टा|Corn on the Cob|bhutta|n 1 2|देसी भुट्टा=Desi Corn Cob;स्वीट कॉर्न भुट्टा=Sweet Corn Cob
+yam|जिमीकंद|Elephant Yam|suran,oal||
+othergourd|दूसरी सब्जियां|Other Vegetables|sabji||पेठा कद्दू=Ash Gourd;शलजम=Turnip;कमल ककड़ी=Lotus Stem;कच्चा पपीता=Raw Papaya;कच्ची हल्दी=Fresh Turmeric
+
+# fruits|ताज़े फल|Fresh Fruits|g 0
+banana|केला|Banana|kela|n 1 6 12|साधारण केला=Regular Banana;इलायची केला=Elaichi Banana;लाल केला=Red Banana
+apple|सेब|Apple|seb||लाल सेब=Red Apple;शिमला सेब=Shimla Apple;कश्मीरी सेब=Kashmiri Apple;हरा सेब=Green Apple;गोल्डन सेब=Golden Apple
+orange|संतरा|Orange|santra,narangi||नागपुरी संतरा=Nagpur Orange;किन्नू=Kinnow;माल्टा=Malta Orange
+mosambi|मौसमी|Sweet Lime|mosambi||
+guava|अमरूद|Guava|amrud||सफेद अमरूद=White Guava;गुलाबी अमरूद=Pink Guava
+grapes|अंगूर|Grapes|angoor||हरा अंगूर=Green Grapes;काला अंगूर=Black Grapes;लाल अंगूर=Red Grapes
+pomegranate|अनार|Pomegranate|anar||
+papaya|पपीता|Papaya|papita||
+mango|आम|Mango|aam||दशहरी आम=Dasheri Mango;लंगड़ा आम=Langra Mango;केसर आम=Kesar Mango;हापुस आम=Alphonso Mango;चौसा आम=Chausa Mango;सफेदा आम=Safeda Mango;तोतापुरी आम=Totapuri Mango
+watermelon|तरबूज|Watermelon|tarbooj||गहरा हरा तरबूज=Dark Green Watermelon;धारी वाला तरबूज=Striped Watermelon
+muskmelon|खरबूजा|Muskmelon|kharbuja||
+pear|नाशपाती|Pear|nashpati||हरी नाशपाती=Green Pear;बब्बूगोशा=Babugosha Pear
+litchi|लीची|Litchi|lychee||
+pineapple|अनानास|Pineapple|ananas|n 1|
+chikoo|चीकू|Sapota|cheeku||
+amla|आंवला|Indian Gooseberry|amla||
+ber|बेर|Indian Jujube|ber||देसी बेर=Desi Ber;सेब बेर=Apple Ber
+coconut|नारियल|Coconut|nariyal|n 1|हरा नारियल=Tender Coconut=daab;पका नारियल=Mature Coconut
+strawberry|स्ट्रॉबेरी|Strawberry|strawberry|g 0 200|
+kiwi|कीवी|Kiwi|kiwi|n 1 3|
+jamun|जामुन|Java Plum|jamun||
+custardapple|सीताफल|Custard Apple|शरीफा,sharifa,sitafal||
+plum|आलूबुखारा|Plum|aloo bukhara||लाल आलूबुखारा=Red Plum;आड़ू=Peach=aadu;ताज़ी खुबानी=Fresh Apricot
+dragonfruit|ड्रैगन फ्रूट|Dragon Fruit|kamalam|n 1|
+bael|बेल फल|Bael Fruit|bel||
+sugarcane|गन्ना|Sugarcane|ganna|n 1|
+otherfruit|दूसरे फल|Other Fruits|phal||शहतूत=Mulberry;इमली फल=Fresh Tamarind Pods;एवोकाडो=Avocado;ताज़ी अंजीर=Fresh Fig;चेरी फल=Fresh Cherry;ताज़ा खजूर=Fresh Khalal Dates
+
+# festival|त्योहार और मौसमी|Festival and Seasonal|p
+rakhi|राखी|Rakhi|rakhi|n 1 12|धागा राखी=Thread Rakhi;फैंसी राखी=Fancy Rakhi;बच्चों की राखी=Kids Rakhi;लुंबा राखी=Lumba Rakhi
+gulal|होली गुलाल|Holi Gulal|rang,abeer|g 0 100 200 500 1000|गुलाबी गुलाल=Pink Gulal;पीला गुलाल=Yellow Gulal;हरा गुलाल=Green Gulal;लाल गुलाल=Red Gulal;हर्बल गुलाल=Herbal Gulal;पक्का रंग=Holi Water Colour@g 10 50
+pichkari|पिचकारी|Holi Water Gun|pichkari|p|छोटी पिचकारी=Small Pichkari;टैंक पिचकारी=Tank Pichkari;होली पानी के गुब्बारे=Water Balloons@n 100
+rangoli|रंगोली पाउडर|Rangoli Powder|rangoli|g 0 50 100 500 1000|सफेद रंगोली=White Rangoli Powder;रंगीन रंगोली=Colour Rangoli Powder;रंगोली स्टीकर=Rangoli Sticker@p
+decordiya|सजावटी दीपक|Decorative Lamps|fancy diya|n 1 2 4|रंगीन मिट्टी दीया=Painted Clay Diya;एलईडी दीया=LED Diya;पानी वाला दीया=Water Sensor Diya
+decorcandle|सजावटी मोमबत्ती|Decorative Candles|fancy candle|p|खुशबू वाली मोमबत्ती=Scented Candle;तैरने वाली मोमबत्ती=Floating Candles@n 6 12;जेल मोमबत्ती=Gel Candle
+decorlight|सजावटी लाइट|Decorative Lights|jhalar,झालर|p|रंगीन झालर=Colour String Lights;सफेद झालर=Warm White String Lights;पर्दा लाइट=Curtain Lights
+toran|तोरण|Door Hanging|bandhanwar,बंदनवार|p|फूल तोरण=Flower Toran;आम पत्ता तोरण=Mango Leaf Toran;लक्ष्मी पगलिया=Laxmi Footprint Sticker
+giftpaper|गिफ्ट पेपर|Gift Wrapping Paper|gift wrap|n 1 10|चमकीला गिफ्ट पेपर=Shiny Gift Paper;छपा गिफ्ट पेपर=Printed Gift Paper
+giftbag|गिफ्ट बैग|Gift Bag|gift bag|p|छोटा गिफ्ट बैग=Small Gift Bag;बड़ा गिफ्ट बैग=Large Gift Bag;गिफ्ट डिब्बा=Gift Box
+shagunenvelope|शगुन लिफाफा|Shagun Envelope|shagun|n 1 10|साधारण शगुन लिफाफा=Regular Shagun Envelope;फैंसी शगुन लिफाफा=Fancy Shagun Envelope
+ribbon|रिबन|Ribbon|ribbon,fita|p|साटन रिबन=Satin Ribbon;गिफ्ट रिबन फूल=Gift Ribbon Bow
+balloon|गुब्बारे|Balloons|gubbara|n 1 25 50 100|साधारण गुब्बारे=Regular Balloons;चमकीले गुब्बारे=Metallic Balloons;फॉयल गुब्बारे=Foil Balloons@n 1;गुब्बारा पंप=Balloon Pump@p
+birthdaycandle|जन्मदिन की मोमबत्ती|Birthday Candles|birthday candle|p|पतली जन्मदिन मोमबत्ती=Birthday Stick Candles@n 12 24;अंक मोमबत्ती=Number Candle
+partydecor|पार्टी सजावट|Party Decoration|birthday sajawat|p|हैप्पी बर्थडे बैनर=Happy Birthday Banner;पार्टी टोपी=Party Caps@n 1 10;पार्टी पॉपर=Paper Confetti Popper;झंडी=Paper Bunting
+kite|पतंग|Kite|patang|n 1 10|कागज़ की पतंग=Paper Kite;प्लास्टिक पतंग=Plastic Kite
+kitestring|पतंग की डोर|Cotton Kite String|सद्दा,dor,saddi|p|सूती सद्दा डोर=Plain Cotton Kite String;पतंग की चरखी=Kite Spool=charkhi
+flag|तिरंगा झंडा|Indian Flag|tiranga|p|कपड़े का तिरंगा=Cloth Flag;कागज़ का तिरंगा=Paper Flag@n 1 10;तिरंगा बैज=Flag Badge
+umbrella|छाता|Umbrella|chhata,chhatri|p|फोल्डिंग छाता=Folding Umbrella;लंबा छाता=Long Umbrella;बच्चों का छाता=Kids Umbrella
+raincoat|रेनकोट|Raincoat|barsati|p|बड़ों का रेनकोट=Adult Raincoat;बच्चों का रेनकोट=Kids Raincoat;बरसाती शीट=Plastic Rain Sheet
+winterwear|सर्दी का सामान|Winter Accessories|sardi|p|ऊनी टोपी=Woollen Cap;मफलर=Muffler;ऊनी दस्ताने=Woollen Gloves
+idol|मिट्टी की मूर्ति|Festival Idols|murti|p|गणेश मूर्ति=Ganesh Idol;लक्ष्मी गणेश मूर्ति=Laxmi Ganesh Idol;करवा=Karwa Pot;पूजा कैलेंडर पाना=Deity Poster
++ claydiya,candle,gajak,dates,sonpapdi
+
+# general|जनरल सामान|General Store Accessories|p
+needle|सुई|Sewing Needle|sui|n 1 10 25|हाथ की सुई=Hand Sewing Needle;मशीन की सुई=Machine Needle;ऊन की सलाई=Knitting Needle
+thread|धागा|Sewing Thread|dhaga|n 1 10|सिलाई धागा रील=Sewing Thread Reel;कढ़ाई धागा=Embroidery Thread;ऊन का गोला=Wool Yarn
+safetypin|सेफ्टी पिन|Safety Pins|safety pin|n 12 50 100|
+button|बटन|Buttons|batan|n 1 12 100|शर्ट बटन=Shirt Buttons;पैंट बटन=Trouser Buttons;टिच बटन=Snap Buttons;चेन जिप=Zipper@p
+shoepolish|जूते की पॉलिश|Shoe Polish|polish|g 15 40|काली जूता पॉलिश=Black Shoe Polish;भूरी जूता पॉलिश=Brown Shoe Polish;लिक्विड जूता पॉलिश=Liquid Shoe Polish@m 75;सफेद जूता पॉलिश=White Shoe Cleaner@m 75
+shoebrush|जूते का ब्रश|Shoe Brush|shoe brush|p|
+shoelace|जूते के फीते|Shoe Laces|feete,tasma|p|काले फीते=Black Shoe Laces;सफेद फीते=White Shoe Laces
+slippers|चप्पल|Slippers|chappal|p|पुरुष चप्पल=Men Slippers;महिला चप्पल=Women Slippers;बच्चों की चप्पल=Kids Slippers;बाथरूम चप्पल=Bathroom Slippers;चप्पल की पट्टी=Slipper Straps
+socks|मोजे|Socks|moze,juraab|n 1 3|सूती मोजे=Cotton Socks;ऊनी मोजे=Woollen Socks;स्कूल मोजे=School Socks;महिला मोजे=Women Socks
+handkerchief|रुमाल|Handkerchief|rumal|n 1 3 12|पुरुष रुमाल=Men Handkerchief;महिला रुमाल=Women Handkerchief
+innerwear|बनियान और अंडरवियर|Innerwear|baniyan|p|पुरुष बनियान=Men Vest;पुरुष अंडरवियर=Men Briefs;महिला अंडरवियर=Women Briefs;बच्चों की बनियान=Kids Vest
+clothbag|कपड़े का बैग|Cloth Bag|thaila,थैला|p|सूती थैला=Cotton Cloth Bag;जूट थैला=Jute Shopping Bag;कैनवास थैला=Canvas Bag
+shoppingbag|शॉपिंग बैग|Shopping Bag|carry bag|n 1 50 100|कागज़ का शॉपिंग बैग=Paper Shopping Bag;मज़बूत नायलॉन बैग=Reusable Nylon Bag@p
+lock|ताला|Padlock|tala|p|छोटा ताला=Small Padlock;बड़ा ताला=Large Padlock;नंबर ताला=Number Lock;साइकिल ताला=Cycle Lock;चाबी का छल्ला=Key Ring
+rope|रस्सी|Rope|rassi,sutli|p|नायलॉन रस्सी=Nylon Rope@g 0;जूट सुतली=Jute Twine@g 0 100 500;प्लास्टिक सुतली=Plastic Twine@g 0 250;इलास्टिक=Elastic Band Roll
+packingtape|पैकिंग टेप|Packing Tape|bopp tape|n 1 6|भूरा पैकिंग टेप=Brown Packing Tape;पारदर्शी पैकिंग टेप=Clear Packing Tape
+jutesack|जूट की बोरी|Jute Sack|bori,katta|n 1 10|जूट बोरी=Jute Gunny Bag;प्लास्टिक कट्टा=PP Woven Sack
+sewingkit|सिलाई किट|Sewing Kit|silai|p|
+measuringtape|मापने का फीता|Measuring Tape|inch tape|p|कपड़ा नापने का फीता=Tailor Tape;स्टील मापने का फीता=Steel Measuring Tape
+mirror|आईना|Mirror|शीशा,sheesha,aaina|p|छोटा आईना=Hand Mirror;दीवार आईना=Wall Mirror
+clock|घड़ी|Clock|ghadi|p|दीवार घड़ी=Wall Clock;अलार्म घड़ी=Alarm Clock
+wallet|बटुआ और बेल्ट|Wallet and Belt|purse|p|पुरुष बटुआ=Men Wallet;महिला पर्स=Women Purse;बेल्ट=Belt
+toys|खिलौने|Toys|khilona|p|प्लास्टिक गेंद=Plastic Ball;खिलौना गाड़ी=Toy Car;गुड़िया=Doll;कंचे=Marbles@n 10 50;लूडो=Ludo Board;ताश के पत्ते=Playing Cards;कैरम गोटी=Carrom Coins Set
+sports|खेल का सामान|Sports Goods|cricket|p|टेनिस गेंद=Tennis Ball;क्रिकेट बैट=Cricket Bat;शटल कॉक=Shuttlecock@n 1 10;बैडमिंटन रैकेट=Badminton Racket;रस्सी कूद=Skipping Rope
+hardware|छोटा हार्डवेयर|Small Hardware|keel,nail|p|लोहे की कील=Iron Nails@g 0 100 500;पेंच=Screws@n 10 100;दीवार हुक=Wall Hooks@n 1 5;एपॉक्सी सीलेंट=Epoxy Putty Sealant@g 25 50 100;पेचकस=Screwdriver;नल का टेप=Thread Seal Tape
+cycleparts|साइकिल का सामान|Cycle Accessories|cycle|p|पंचर किट=Puncture Repair Kit;साइकिल ट्यूब=Cycle Tube;साइकिल पंप=Cycle Pump
+incensecoal|कोयला और उपला|Fuel Charcoal|koyla|g 0 1000 5000|लकड़ी का कोयला=Wood Charcoal;कोयला ब्रिकेट=Charcoal Briquettes
+cement|दीवार का सामान|Wall Care|chuna|g 0 500 1000|चूना पाउडर=Lime Powder;गेरू=Geru Red Ochre;पुट्टी=Wall Putty;सफेद सीमेंट=White Cement
+seeds|सब्जी के बीज|Garden Seeds|beej|p|सब्जी बीज पैकेट=Vegetable Seeds Packet;फूल बीज पैकेट=Flower Seeds Packet;गमले की खाद=Potting Compost@g 1000 5000
+
+# pet|पशु और पालतू जानवर|Pet and Animal Essentials|g 0 1000 5000
+dogfood|डॉग फूड|Dog Food|kutte ka khana|g 100 400 1000 3000|पपी डॉग फूड=Puppy Dog Food;बड़े कुत्ते का खाना=Adult Dog Food;डॉग बिस्कुट=Dog Biscuits;गीला डॉग फूड=Wet Dog Food@g 80 370
+catfood|कैट फूड|Cat Food|billi ka khana|g 85 400 1200|सूखा कैट फूड=Dry Cat Food;गीला कैट फूड=Wet Cat Food@g 85;बिल्ली की रेत=Cat Litter@g 5000 10000
+birdfeed|बर्ड फीड|Bird Feed|chidiya dana|g 0 500 1000|मिक्स पक्षी दाना=Mixed Bird Seed;तोते का दाना=Parrot Feed;कबूतर का दाना=Pigeon Feed
+bajrabird|बाजरा पक्षी दाना|Bird Millet|pakshi bajra|g 0 1000 5000|
+fishfood|मछली का दाना|Fish Food|machhli dana|g 20 50 100|
+petshampoo|पालतू पशु का शैम्पू|Pet Shampoo|dog shampoo|m 200 500|साधारण पेट शैम्पू=Regular Pet Shampoo;टिक वाला पेट शैम्पू=Tick Control Pet Shampoo
+petbowl|पालतू पशु की कटोरी|Pet Bowl|dog bowl|p|स्टील पेट कटोरी=Steel Pet Bowl;पट्टा और चेन=Pet Collar and Leash
+cattlefeed|पशु आहार|Cattle Feed|pashu aahar|g 0 25000 50000|दुधारू पशु आहार=Milch Cattle Feed;बछड़ा आहार=Calf Starter Feed;मुर्गी दाना=Poultry Feed;बकरी आहार=Goat Feed
+cattlebran|पशु चोकर|Cattle Wheat Bran|chokar,चापड़|g 0 25000 40000|गेहूं पशु चोकर=Cattle Wheat Bran;चावल भूसी=Cattle Rice Bran
+khali|खली|Oil Cake|khal|g 0 25000 50000|सरसों खली=Mustard Cake;बिनौला खली=Cottonseed Cake;मूंगफली खली=Groundnut Cake;तिल खली=Sesame Cake
+churi|चूरी|Pulse Husk Feed|chunni|g 0 25000 50000|चना चूरी=Chickpea Churi;मूंग चूरी=Moong Churi;उड़द चूरी=Urad Churi;ग्वार कोरमा=Guar Korma
+mineralmix|पशु मिनरल मिक्स|Cattle Mineral Mixture|mineral|g 1000 5000|मिनरल मिक्सचर पाउडर=Mineral Mixture Powder;पशु नमक ईंट=Cattle Salt Lick@g 2000

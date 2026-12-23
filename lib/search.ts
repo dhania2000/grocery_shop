@@ -5,7 +5,12 @@ const MAP: Record<string, string> = {
 }
 
 /** One sound-based spelling for Hindi and English letters: चीनी, cheeni, chini and "Chinee" all meet. */
-export function soundKey(s: string) {
+const heard = new Map<string, string>()
+const boned = new Map<string, string>()
+/** The same few thousand names are compared on every letter typed, so each is worked out once. */
+const once = (m: Map<string, string>, k: string, f: (s: string) => string) => { let v = m.get(k); if (v === undefined) { if (m.size > 40000) m.clear(); m.set(k, (v = f(k))) } return v }
+export const soundKey = (s: string) => once(heard, s, makeKey)
+function makeKey(s: string) {
   // Hindi leaves a short "a" unwritten inside a word: चावल is cha-va-l.
   const spoken = s.normalize('NFD').toLowerCase().replace(/([क-हळ]़?)(?=[क-हळं])/g, '$1अ')
   const roman = [...spoken].map((c) => MAP[c] ?? c).join('')
@@ -13,7 +18,7 @@ export function soundKey(s: string) {
     .replace(/(.)\1+/g, '$1').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
 }
 /** Consonants only: forgives the unwritten "a" of Hindi (चावल = chaval = chawal). */
-const bones = (k: string) => k.replace(/[aeiou]/g, '').replace(/(\D)\1+/g, '$1')
+const bones = (k: string) => once(boned, k, (x) => x.replace(/[aeiou]/g, '').replace(/(\D)\1+/g, '$1'))
 
 export function scoreOf(query: string, fields: (string | undefined | null)[]) {
   const q = soundKey(query)

@@ -12,6 +12,8 @@ import { Card, Check, Chips, CustomerPicker, Empty, METHOD, MethodPicker, Mobile
 import { useMe } from '../me'
 import { useNav } from '../nav'
 import { openWhatsApp, printArea } from '../pos/receipt'
+import { toast } from 'sonner'
+import { RemoveButton } from '../remove'
 import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 
 export const jobDue = (j: ServiceJob) => Math.max(0, j.totalPaise - j.paidPaise - j.khataPaise)
@@ -250,6 +252,7 @@ function ServiceForm({ s, onDone }: { s?: Service; onDone: () => void }) {
       <Text label="रिफंड का नियम" value={f.policy} onChange={set('policy')} />
       <Check label="यह सेवा देते हैं" checked={f.active} onChange={set('active')} />
       <BigButton disabled={busy || !f.name.trim()} onClick={async () => { if (await run(() => post('service.save', { id: s?.id ?? null, nameHi: f.name, nameEn: s?.nameEn || null, categoryId: Number(f.cat), documents: f.docs || null, days: Number(f.days) || null, refundPolicy: f.policy || null, govtFeePaise: toPaise(f.govt), portalPaise: toPaise(f.portal), chargePaise: toPaise(f.charge), commissionPaise: toPaise(f.com), active: f.active }), 'सेव हो गया')) onDone() }}>सेव करें</BigButton>
+      {s && <RemoveButton label="सेवा हटाएँ" title={`${s.name} हटाएँ?`} onYes={async () => { const r = await post('service.delete', { id: s.id }); if (r.kept) toast.info('इससे पुराने काम जुड़े हैं, इसलिए सेवा बंद कर दी गई।') }} onDone={onDone}><p className="text-lg">पुराने काम और रसीदें वैसे ही रहेंगी। काम जुड़े हों तो सेवा सिर्फ बंद होगी।</p></RemoveButton>}
     </div>
   )
 }

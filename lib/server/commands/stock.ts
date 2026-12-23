@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import { unitsPer } from '@/lib/core'
-import { ATTRS } from '@/lib/library'
+import { ATTRS, variantName } from '@/lib/library'
 import { UserError } from '../errors'
 import {
   audit, byUuid, can, childId, command, consumeBatches, cr, dr, exec, insert, modeOf, moveMoney, moveStock, moveSupplier, nextNo, one, own, post, rows, type Ctx, type Line, type Row,
 } from '../engine'
-import { libraryReady, needLibrary } from '../library'
+import { json, libraryReady, needLibrary } from '../library'
 import { groupOf } from './library'
 import { date, id, mobile, money, moveTenders, optDate, optText, paise, positive, qty, sum, tender, text, uuid } from './shared'
 
@@ -70,6 +70,14 @@ async function placeOf(ctx: Ctx, i: ProductInput) {
   return set
 }
 
+/** The first stock of an item: goods the owner already had, never a purchase. */
+async function openStock(ctx: Ctx, productId: number, stock: number, costPaise: number) {
+  const p = (await one(ctx, 'SELECT * FROM products WHERE id=?', [productId]))!
+  const value = Math.round((costPaise * stock) / unitsPer(modeOf(p)))
+  await moveStock(ctx, p, { type: 'opening', qty: stock, valuePaise: value, refType: 'opening', refId: productId })
+  await post(ctx, 'stock_opening', productId, `${p.name_hi}: शुरुआती माल`, [dr('1200', value), cr('3900', value)])
+}
+
 async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
   const [sellMode, base, unit] = MODE[i.mode]
   const cat = await categoryId(ctx, i.category || 'अन्य सामान')
@@ -106,12 +114,7 @@ async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
     if (dup) throw new UserError(`"${i.nameHi}" पहले से है${dup.is_active ? '' : ' (बंद सामान में, वहाँ से चालू करें)'}`)
     productId = await insert(ctx, 'products', { ...data, uuid: newUuid, shop_id: ctx.me.shopId, opening_stock: i.openingStock, created_by: ctx.me.id, created_at: ctx.at })
     await insert(ctx, 'inventory_balances', { product_id: productId, shop_id: ctx.me.shopId })
-    if (i.openingStock > 0) {
-      const p = (await one(ctx, 'SELECT * FROM products WHERE id=?', [productId]))!
-      const value = Math.round(((i.costPaise ?? 0) * i.openingStock) / unitsPer(i.mode))
-      await moveStock(ctx, p, { type: 'opening', qty: i.openingStock, valuePaise: value, refType: 'opening', refId: productId })
-      await post(ctx, 'stock_opening', productId, `${i.nameHi}: शुरुआती माल`, [dr('1200', value), cr('3900', value)])
-    }
+    if (i.openingStock > 0) await openStock(ctx, productId, i.openingStock, i.costPaise ?? 0)
     await audit(ctx, 'product_create', 'product', productId, { new: { name: i.nameHi, price: i.pricePaise } })
   }
   const aliases = [...new Set([i.nameHi, i.nameEn ?? '', ...i.aliases].map((a) => a.trim().toLowerCase()).filter(Boolean))]
@@ -129,7 +132,7 @@ const LOSS: Record<string, 'damage' | 'expiry' | 'theft' | 'own_use' | 'adjustme
 }
 
 /** Changes stock without a sale or purchase. Own use goes to the owner's drawings, never to expenses. */
-async function adjust(ctx: Ctx, p: Row, change: number, reason: string, note: string | null, tag: string) {
+export async function adjust(ctx: Ctx, p: Row, change: number, reason: string, note: string | null, tag: string) {
   const m = await moveStock(ctx, p, { type: LOSS[reason], qty: change, refType: 'stock_adjustment', refId: null, note: note ?? undefined })
   if (change < 0) await consumeBatches(ctx, p.id, -change, true)
   const signed = change > 0 ? m.value : -m.value
@@ -152,6 +155,56 @@ export const stockCommands = {
     async run(ctx, i) {
       await saveProduct(ctx, i, ctx.id)
       return { uuid: i.uuid ?? ctx.id }
+    },
+  }),
+
+  /** Puts chosen entries of the shared library into this shop: name, photo, unit and place, but no price and no stock. Ones already there are left alone. */
+  'product.activate': command({
+    perm: ['product.manage'],
+    schema: z.object({ masters: z.array(uuid).min(1).max(1000) }),
+    async run(ctx, i) {
+      await needLibrary()
+      const list = await rows(ctx, `SELECT v.*, g.uuid gu, COALESCE(o.name_hi, g.name_hi) name, COALESCE(o.name_en, g.name_en) name_en, COALESCE(o.aliases, g.aliases) aliases, COALESCE(po.category, p.category) category
+          FROM catalog_variants v JOIN catalog_groups g ON g.id=v.group_id JOIN catalog_groups p ON p.id=g.parent_id LEFT JOIN catalog_groups o ON o.master_id=g.id AND o.shop_id=? LEFT JOIN catalog_groups po ON po.master_id=p.id AND po.shop_id=? WHERE v.uuid IN (?)`, [ctx.me.shopId, ctx.me.shopId, i.masters])
+      const by = new Map(list.map((v) => [v.uuid as string, v]))
+      const have = await rows(ctx, 'SELECT master_variant_id m, name_hi n FROM products WHERE shop_id=? AND deleted_at IS NULL', [ctx.me.shopId])
+      const [ids, names] = [new Set(have.map((h) => h.m)), new Set(have.map((h) => h.n))]
+      const added: string[] = []
+      for (const [n, u] of [...new Set(i.masters)].entries()) {
+        const v = by.get(u)
+        if (!v) throw new UserError('यह सामान मास्टर सूची में नहीं मिला')
+        const mode = modeOf(v)
+        const nameHi = variantName(v.name, { mode, netQty: v.net_qty === null ? null : Number(v.net_qty), netUnit: v.net_unit, brand: v.brand ?? undefined, attrs: json(v.attributes, {}) }).slice(0, 150)
+        if (ids.has(v.id) || names.has(nameHi)) continue
+        names.add(nameHi)
+        const id = childId(ctx.id, `a${n}`)
+        await saveProduct(ctx, product.parse({ nameHi, nameEn: v.name_en, category: v.category, mode, brand: v.brand, pricePaise: 0, aliases: json<string[]>(v.aliases, []).slice(0, 30), groupUuid: v.gu, masterUuid: u, netQty: v.net_qty === null ? null : Number(v.net_qty), netUnit: v.net_unit, attrs: json(v.attributes, null) }), id)
+        added.push(id)
+      }
+      return { added, skipped: i.masters.length - added.length }
+    },
+  }),
+
+  /** Prices and first stock for many items at once, right after they were chosen from the library. */
+  'product.fill': command({
+    perm: ['product.manage'],
+    schema: z.object({ rows: z.array(z.object({ uuid, pricePaise: positive, costPaise: paise.optional(), stock: z.number().min(0).max(1e9).default(0) })).min(1).max(1000) }),
+    async run(ctx, i) {
+      for (const r of i.rows) {
+        const p = await byUuid(ctx, 'products', r.uuid, 'सामान')
+        if (p.deleted_at) throw new UserError(`"${p.name_hi}" हटाया जा चुका है`)
+        // Someone who may not see purchase prices can write the first one, never change one that is there.
+        const cost = r.costPaise !== undefined && (can(ctx, 'product.view_cost') || !p.purchase_price_paise) ? r.costPaise : p.purchase_price_paise
+        await exec(ctx, 'UPDATE products SET selling_price_paise=?, purchase_price_paise=?, opening_stock=opening_stock+?, version=version+1 WHERE id=?', [r.pricePaise, cost, r.stock, p.id])
+        for (const [field, before, after] of [['selling', p.selling_price_paise, r.pricePaise], ['purchase', p.purchase_price_paise, cost]] as const)
+          if (before !== after) await insert(ctx, 'price_history', { product_id: p.id, field, old_price_paise: before, new_price_paise: after, changed_by: ctx.me.id, changed_at: new Date() })
+        if (r.stock > 0) {
+          if (await one(ctx, 'SELECT 1 FROM inventory_movements WHERE product_id=? LIMIT 1', [p.id])) throw new UserError(`"${p.name_hi}" का माल पहले लिखा जा चुका है`)
+          await openStock(ctx, p.id, r.stock, cost)
+        }
+      }
+      await audit(ctx, 'product_fill', 'product', null, { new: { count: i.rows.length } })
+      return { count: i.rows.length }
     },
   }),
 

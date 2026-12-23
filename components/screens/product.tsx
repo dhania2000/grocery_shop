@@ -8,7 +8,7 @@ import { db, type Product } from '@/lib/db'
 import { saveProduct } from '@/lib/actions'
 import { fromPaise, priceUnit, qtyLabel, rupees, toPaise } from '@/lib/money'
 import { ATTRS, type Attrs } from '@/lib/library'
-import { useLibrary } from '@/lib/library-store'
+import { useCategories, useLibrary } from '@/lib/library-store'
 import { scoreOf } from '@/lib/search'
 import { useShop } from '@/lib/sync'
 import { cn } from '@/lib/utils'
@@ -16,6 +16,7 @@ import { parseItem } from '@/lib/voice'
 import { Check, Chips, Note, Page, PhotoButton, Pic, Rs, Select, Text, useListen, useProducts, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { DeleteProduct } from '../remove'
 import { BigButton, ScreenHeader } from '../shared'
 
 /** Add a new item or change one. Typing, speaking and the camera all fill the same form. */
@@ -30,6 +31,7 @@ function Form({ old }: { old?: Product }) {
   const { can } = useMe()
   const shop = useShop()
   const all = useProducts(true)
+  const cats = useCategories(old?.category ?? 'अन्य सामान')
   const parents = useLibrary()?.view.parents
   const suppliers = useLiveQuery(() => db.suppliers.toArray(), [])
   const [f, setF] = useState({
@@ -84,7 +86,7 @@ function Form({ old }: { old?: Product }) {
         {toPaise(n.cost) > 0 && toPaise(n.price) > 0 && (toPaise(n.price) < toPaise(n.cost) ? <Note bad>बेचने का भाव खरीद से कम है, घाटा होगा</Note> : <p className="text-lg">एक {unit} पर कमाई: <strong>{rupees(toPaise(n.price) - toPaise(n.cost))}</strong></p>)}
         {!!parents?.length && <Select label="किस सामान का प्रकार है" value={f.groupUuid} onChange={set('groupUuid')}><option value="">अकेला सामान</option>{parents.map((g) => <optgroup key={g.uuid} label={g.nameHi}><option value={g.uuid}>{g.nameHi}</option>{g.types.map((t) => <option key={t.uuid} value={t.uuid}>{g.nameHi} › {t.nameHi}</option>)}</optgroup>)}</Select>}
         {f.mode === 'packed' && <div className="grid grid-cols-2 gap-3"><Text label="एक पैकेट में कितना" inputMode="decimal" value={n.net} onChange={num('net')} placeholder="जैसे 500" /><Select label="नाप" value={f.netUnit} onChange={set('netUnit')}><option value="g">ग्राम</option><option value="ml">मिली</option><option value="pc">पीस</option></Select></div>}
-        <Select label="श्रेणी" value={f.category} onChange={set('category')}>{[...new Set([f.category, ...(shop?.categories ?? [])])].map((c) => <option key={c}>{c}</option>)}</Select>
+        <Select label="श्रेणी" value={f.category} onChange={set('category')}>{cats.map((c) => <option key={c}>{c}</option>)}</Select>
         <Check label="पसंद में रखें (बिल में सबसे ऊपर)" checked={f.favorite} onChange={set('favorite')} />
         <details className="rounded-2xl border-2 bg-card p-3">
           <summary className="min-h-10 cursor-pointer text-lg font-semibold">और जानकारी</summary>
@@ -109,6 +111,7 @@ function Form({ old }: { old?: Product }) {
         {old && <p className="text-muted-foreground">अभी {qtyLabel(old, old.stock)} बचा है। माल बढ़ाने के लिए "माल खरीदें", घटाने के लिए "दुकान का माल" में जाएँ।</p>}
         {!!f.nameHi.trim() && toPaise(n.price) <= 0 && <Note>बेचने का भाव नहीं लिखा। सेव हो जाएगा, पर बिल में तब दिखेगा जब भाव लिखेंगे।</Note>}
         <BigButton disabled={busy || !f.nameHi.trim()} onClick={() => void save(false)}>सेव करें</BigButton>
+        {old && <DeleteProduct p={old} onDone={() => go({ name: 'stock' })} />}
         {!old && <BigButton variant="outline" disabled={busy || !f.nameHi.trim()} onClick={() => void save(true)}>सेव करके अगला जोड़ें</BigButton>}
       </Page>
     </div>

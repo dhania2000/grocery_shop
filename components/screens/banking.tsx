@@ -10,6 +10,8 @@ import { search } from '@/lib/search'
 import { post, useShop } from '@/lib/sync'
 import { Card, Check, Chips, Confirm, Empty, MethodPicker, Mobile, More, Note, Page, Row, Rs, SearchBox, Select, Text, useRun } from '../kit'
 import { useMe } from '../me'
+import { toast } from 'sonner'
+import { RemoveButton } from '../remove'
 import { BigButton, Numpad, ScreenHeader, Sheet } from '../shared'
 
 const waits = (t: BankTxn) => t.status === 'success' && ['aeps_withdrawal', 'micro_atm'].includes(t.type) && t.settledPaise < t.principalPaise
@@ -148,18 +150,23 @@ const PTYPE: Record<string, string> = { aeps: 'AEPS', dmt: 'पैसे भे�
 function Rates() {
   const shop = useShop()
   const [name, setName] = useState('')
+  const [open, setOpen] = useState<number | null>(null)
   const [type, setType] = useState('aeps')
   const [r, setR] = useState({ prov: '', type: 'aeps_withdrawal', min: '', max: '', fixed: '', pct: '', cap: '' })
   const [busy, run] = useRun()
   const set = (k: keyof typeof r) => (v: string) => setR({ ...r, [k]: v })
   const names = new Map(shop?.providers.map((p) => [p.id, p.name]))
+  const prov = shop?.providers.find((p) => p.id === open)
+  const [rate, setRate] = useState<number | null>(null)
   const today = istDate(Date.now())
   return (
     <div className="flex flex-col gap-4">
-      <Card title="कंपनियाँ">{shop?.providers.map((p) => <Row key={p.id} title={p.name} sub={PTYPE[p.type]} right={<span className="text-base">{p.active ? 'चालू' : 'बंद'}</span>} onClick={() => void run(() => post('provider.save', { id: p.id, name: p.name, type: p.type as PType, active: !p.active }), 'बदल गया')} />)}
+      <Card title="कंपनियाँ">{shop?.providers.map((p) => <Row key={p.id} title={p.name} sub={PTYPE[p.type]} right={<span className="text-base">{p.active ? 'चालू' : 'बंद'}</span>} onClick={() => setOpen(p.id)} />)}
         <Text label="नई कंपनी" value={name} onChange={setName} /><Select label="किस काम की" value={type} onChange={setType}>{Object.entries(PTYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select><BigButton variant="outline" disabled={busy || !name.trim()} onClick={async () => { if (await run(() => post('provider.save', { name, type: type as PType }), 'जुड़ गई')) setName('') }}>जोड़ें</BigButton></Card>
+      <Sheet open={!!prov} onClose={() => setOpen(null)} title={prov?.name ?? ''}>{prov && <div className="flex flex-col gap-3"><BigButton variant="outline" disabled={busy} onClick={async () => { if (await run(() => post('provider.save', { id: prov.id, name: prov.name, type: prov.type as PType, active: !prov.active }), 'बदल गया')) setOpen(null) }}>{prov.active ? 'बंद करें' : 'चालू करें'}</BigButton><RemoveButton label="कंपनी हटाएँ" title={`${prov.name} हटाएँ?`} onYes={async () => { const r = await post('provider.delete', { id: prov.id }); if (r.kept) toast.info('इससे पुराना लेन-देन जुड़ा है, इसलिए कंपनी बंद कर दी गई।') }} onDone={() => setOpen(null)}><p className="text-lg">इसका वॉलेट और रेट भी हट जाएँगे। पुराना लेन-देन हो तो कंपनी सिर्फ बंद होगी।</p></RemoveButton></div>}</Sheet>
+      <Confirm open={!!rate} onClose={() => setRate(null)} title="यह रेट हटाएँ?" danger yes="हाँ, हटाएँ" onYes={() => post('rate.delete', { id: rate! })}><p className="text-lg">पुराना कमीशन वैसे ही रहेगा। आगे से यह रेट नहीं लगेगा।</p></Confirm>
       <Card title="कमीशन के रेट">
-        {shop?.rates.filter((x) => !x.validTo || x.validTo >= today).map((x) => <Row key={x.id} title={`${names.get(x.providerId)} · ${BANK_TYPES[x.txnType as BankTxnType]?.label ?? x.txnType}`} sub={`${rupees(x.minPaise)} से ${x.maxPaise ? rupees(x.maxPaise) : 'ऊपर'} · ${dateHi(x.validFrom)} से`} right={[x.fixedPaise ? rupees(x.fixedPaise) : '', x.rateBp ? `${x.rateBp / 100}%` : ''].filter(Boolean).join(' + ')} rightSub={x.capPaise ? `${rupees(x.capPaise)} तक` : undefined} />)}
+        {shop?.rates.filter((x) => !x.validTo || x.validTo >= today).map((x) => <Row key={x.id} title={`${names.get(x.providerId)} · ${BANK_TYPES[x.txnType as BankTxnType]?.label ?? x.txnType}`} sub={`${rupees(x.minPaise)} से ${x.maxPaise ? rupees(x.maxPaise) : 'ऊपर'} · ${dateHi(x.validFrom)} से`} right={[x.fixedPaise ? rupees(x.fixedPaise) : '', x.rateBp ? `${x.rateBp / 100}%` : ''].filter(Boolean).join(' + ')} rightSub={x.capPaise ? `${rupees(x.capPaise)} तक` : undefined} onClick={() => setRate(x.id)} />)}
         <Select label="कंपनी" value={r.prov} onChange={set('prov')}><option value="">चुनें</option>{shop?.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
         <Select label="काम" value={r.type} onChange={set('type')}>{Object.entries(BANK_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select>
         <div className="grid grid-cols-2 gap-3"><Rs label="कम से कम रकम" value={r.min} onChange={set('min')} /><Rs label="ज़्यादा से ज़्यादा" value={r.max} onChange={set('max')} placeholder="कोई सीमा नहीं" /><Rs label="हर बार" value={r.fixed} onChange={set('fixed')} /><Text label="प्रतिशत %" inputMode="decimal" value={r.pct} onChange={(v) => set('pct')(v.replace(/[^\d.]/g, ''))} /><Rs label="अधिकतम कमीशन" value={r.cap} onChange={set('cap')} placeholder="कोई सीमा नहीं" /></div>

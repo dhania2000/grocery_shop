@@ -53,6 +53,18 @@ The browser tests also open every screen at 390 px and check for errors, sideway
 | 19 Roles | library: 15 and 19 |
 | 20 Everything from before | all other tests |
 
+## Large catalog, quick setup, deleting, drawer (24 December 2026)
+
+| What | Where |
+|---|---|
+| Catalog size, no name twice, no medicine, eggs hidden, search and its speed | setup-shop |
+| Starter pack: nothing priced or stocked by itself, no second copy, other shops untouched; prices and stock in bulk | setup-shop, browser: zsetup |
+| A new edition of the list keeps the shops' links and own names | setup-shop |
+| Deleting and bringing back items, customers, suppliers; cancelling a khata entry or payment; own kinds, services, companies, accounts, rates, roles | remove, browser: zsetup |
+| Bills, reports and books stay the same after a delete; offline bills of a deleted item still get in | remove |
+| Drawer: changing its sum with a reason, closing, opening again | remove, money, browser: zcash |
+| Prompt list equals the catalog; every published photo exists in three sizes | library |
+
 ## Speed
 
 3,000 items, 3,000 customers, 6,000 bills, on the development computer: full pull 75 ms (3 MB before compression), one bill 7 ms, one report 13 ms. A small server and a cheap phone will be slower; that was not measured.

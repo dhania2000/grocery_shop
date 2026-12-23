@@ -1,0 +1,25 @@
+# What the photo must show. "code|words" for one thing, "*category" for everything on a shelf that has no line of its own.
+# {x} = the English name. Never a brand, never a packet with writing on it.
+*flour|Show {x} heaped in a small plain steel bowl, its real colour and grain clearly visible.
+*rice|Show uncooked {x} heaped in a small plain steel bowl with a few grains beside it, so that the length and colour of the grain can be seen.
+*pulses|Show uncooked {x} heaped in a small plain steel bowl with a few grains beside it, so that shape, size and natural colour can be seen.
+*sugar|Show {x} in a small plain steel bowl, its crystals, lumps or blocks clearly visible in their natural colour.
+*salt|Show {x} in a small plain bowl, the grain or crystal clearly visible in its natural colour.
+*oil|Show {x} in a plain transparent bottle or jar without a label, in its natural colour, with the seed or source it comes from beside it.
+*wspice|Show whole {x} in a small plain bowl with a few pieces in front, natural colour and shape.
+*gspice|Show {x} powder heaped in a small plain bowl, natural colour, with a little of the whole spice beside it.
+*dryfruit|Show {x} in a small plain bowl with a few pieces in front, natural colour and shape.
+atta|Show fine light beige whole wheat flour in a small bowl with a few wheat grains beside it.
+suji|Show pale cream coarse semolina granules in a bowl, clearly showing the grain texture.
+maida|Show fine white refined wheat flour in a bowl.
+besan|Show naturally yellow gram flour in a bowl with a few split chickpeas beside it.
+dalia|Show coarse broken wheat grains in a bowl.
+poha|Show thin flattened white rice flakes in a bowl.
+sabudana|Show small round white tapioca pearls in a bowl.
+makhana|Show white puffed fox nuts with their natural brown spots in a bowl.
+arhar|Show natural yellow split pigeon peas in a bowl.
+chanadal|Show larger split Bengal gram pieces, golden yellow, in a bowl.
+masoor|Show lentils in a bowl: orange-red when split and skinned, brown when whole.
+moong|Show moong in a bowl: small and pale yellow when split and skinned, green when whole or with the skin on.
+mustardoil|Show golden mustard oil in a transparent generic bottle without a label, with mustard seeds beside it.
+ghee|Show natural semi-solid golden ghee in a transparent jar without a label.

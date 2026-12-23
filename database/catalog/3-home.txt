@@ -1,0 +1,194 @@
+# personal|नहाना और देखभाल|Bathing and Personal Care|p
+bathsoap^soap|नहाने का साबुन|Bathing Soap|साबुन,sabun,soap|g 50 75 100 125|साधारण नहाने का साबुन=Regular Bathing Soap=nahane ka sabun^soap/bathing;ग्लिसरीन साबुन=Glycerine Soap^soap/glycerin;हर्बल साबुन=Herbal Soap^soap/herbal;ब्यूटी साबुन=Beauty Soap^soap/beauty;कीटाणु नाशक साबुन=Germ Protection Soap;चंदन साबुन=Sandal Soap;नीम साबुन=Neem Soap;नींबू साबुन=Lemon Soap
+bodywash|बॉडी वॉश|Body Wash|body wash,shower gel|m 200 250 500|फूलों वाला बॉडी वॉश=Floral Body Wash;ताज़गी वाला बॉडी वॉश=Fresh Body Wash;पुरुषों का बॉडी वॉश=Men Body Wash
+handwash|हैंडवॉश|Handwash|hath dhone ka liquid|m 180 200 750 1500|लिक्विड हैंडवॉश=Liquid Handwash^soap/liquid;फोम हैंडवॉश=Foaming Handwash@m 200 250;हैंडवॉश रिफिल=Handwash Refill@m 175 750 1500;पाउडर हैंडवॉश=Powder to Liquid Handwash@g 9
+shampoo|शैम्पू|Shampoo|shampoo|m 6 80 180 340 650|रोज़ वाला शैम्पू=Regular Shampoo^shampoo/regular;रूसी वाला शैम्पू=Anti Dandruff Shampoo^shampoo/dandruff;हर्बल शैम्पू=Herbal Shampoo^shampoo/herbal;बाल झड़ने वाला शैम्पू=Hair Fall Shampoo;स्मूद शैम्पू=Smooth and Silky Shampoo;प्याज शैम्पू=Onion Shampoo;शिकाकाई पाउडर=Shikakai Powder@g 50 100
+conditioner|कंडीशनर|Hair Conditioner|conditioner|m 6 80 180 340|साधारण कंडीशनर=Regular Conditioner^shampoo/conditioner;स्मूद कंडीशनर=Smoothening Conditioner
+hairoil|हेयर ऑयल|Hair Oil|बालों का तेल,hair oil|m 50 100 200 500|ठंडा तेल=Cooling Hair Oil^hairoil/cooling;प्याज हेयर ऑयल=Onion Hair Oil;भृंगराज तेल=Bhringraj Oil;चमेली तेल=Jasmine Hair Oil;सरसों आंवला हेयर ऑयल=Mustard Amla Hair Oil;अरंडी का तेल=Castor Oil;आयुर्वेदिक हेयर ऑयल=Ayurvedic Hair Oil
+coconuthairoil|नारियल हेयर ऑयल|Coconut Hair Oil|nariyal tel baal|m 25 50 100 175 250 500 1000|साधारण नारियल हेयर ऑयल=Regular Coconut Hair Oil^hairoil/coconut;खुशबू वाला नारियल हेयर ऑयल=Perfumed Coconut Hair Oil
+almondhairoil|बादाम हेयर ऑयल|Almond Hair Oil|badam tel|m 50 100 200 300 500|साधारण बादाम हेयर ऑयल=Regular Almond Hair Oil^hairoil/almond;रोगन बादाम=Pure Almond Oil@m 25 50 100
+amlahairoil|आंवला हेयर ऑयल|Amla Hair Oil|amla tel|m 45 90 180 275 450|साधारण आंवला हेयर ऑयल=Regular Amla Hair Oil^hairoil/amla
+hairserum|हेयर सीरम|Hair Serum|hair serum|m 50 100|स्मूद हेयर सीरम=Smoothening Hair Serum;बाल बढ़ाने वाला सीरम=Hair Growth Serum
+hairgel|हेयर जेल|Hair Gel|hair gel,wax|g 50 100 250|वेट लुक जेल=Wet Look Hair Gel;हेयर वैक्स=Hair Wax;हेयर क्रीम=Hair Styling Cream;हेयर स्प्रे=Hair Spray@m 100 250
+haircolor^haircolour|हेयर कलर|Hair Colour|बालों का रंग,hair dye|p|काला हेयर कलर पाउडर=Black Hair Dye Powder^haircolour/black;क्रीम हेयर कलर=Cream Hair Colour;शैम्पू हेयर कलर=Shampoo Hair Colour;ब्राउन हेयर कलर=Brown Hair Colour;बरगंडी हेयर कलर=Burgundy Hair Colour
+facewash|फेस वॉश|Face Wash|face wash|g 50 100 150|साधारण फेस वॉश=Regular Face Wash^skin/facewash;नीम फेस वॉश=Neem Face Wash;चारकोल फेस वॉश=Charcoal Face Wash;ऑयल कंट्रोल फेस वॉश=Oil Control Face Wash;फेस स्क्रब=Face Scrub
+facecream|फेस क्रीम|Face Cream|cream|g 9 25 50 100|साधारण फेस क्रीम=Regular Face Cream^skin/cream;कोल्ड क्रीम=Cold Cream;एलोवेरा जेल=Aloe Vera Gel@g 50 100 150 300;एंटी एजिंग क्रीम=Anti Ageing Cream;एंटीसेप्टिक क्रीम कॉस्मेटिक=Antiseptic Skin Cream@g 20 40
+moisturizer|मॉइस्चराइजर|Moisturiser Lotion|body lotion|m 50 100 200 400|बॉडी लोशन=Body Lotion^skin/lotion;कोको बटर लोशन=Cocoa Butter Lotion;ग्लिसरीन=Glycerine=glycerin@g 50 100;गुलाब जल=Rose Water@m 50 120 250;बॉडी ऑयल=Body Massage Oil
+sunscreen|सनस्क्रीन|Sunscreen|sunscreen|g 30 50 100|सनस्क्रीन क्रीम=Sunscreen Cream;सनस्क्रीन जेल=Sunscreen Gel
+facepack|फेस पैक|Face Pack|multani mitti|g 0 50 100 200|मुल्तानी मिट्टी=Fullers Earth;चंदन फेस पैक=Sandal Face Pack;उबटन=Ubtan;नीम पाउडर=Neem Powder;पील ऑफ मास्क=Peel Off Mask@g 50 100;ब्लीच क्रीम=Bleach Cream@g 30 60
+talc|टैल्कम पाउडर|Talcum Powder|powder|g 20 50 100 200 400|खुशबू वाला टैल्कम पाउडर=Perfumed Talc^skin/talc;ठंडा पाउडर=Cooling Prickly Heat Powder;चंदन टैल्कम पाउडर=Sandal Talc
+jelly|पेट्रोलियम जेली|Petroleum Jelly|vaseline|g 10 20 40 85 170|साधारण पेट्रोलियम जेली=Regular Petroleum Jelly^skin/jelly;एलो पेट्रोलियम जेली=Aloe Petroleum Jelly
+lipbalm|लिप बाम|Lip Balm|lip balm|g 5 10|स्ट्रॉबेरी लिप बाम=Strawberry Lip Balm;सादा लिप बाम=Plain Lip Balm
+deo|डियोडरेंट|Deodorant|deo,deodorant|m 50 150 200|पुरुषों का डियो=Men Deodorant Spray;महिलाओं का डियो=Women Deodorant Spray;रोल ऑन डियो=Roll On Deodorant;पॉकेट डियो=Pocket Perfume Spray@m 18
+perfume|परफ्यूम|Perfume|इत्र,itra,attar|m 8 20 50 100|परफ्यूम स्प्रे=Perfume Spray;इत्र=Attar@m 3 6 12
+comb|कंघी|Comb|kanghi|p|छोटी कंघी=Pocket Comb;बड़ी कंघी=Large Comb;लकड़ी की कंघी=Wooden Comb;जूं वाली कंघी=Lice Comb;हैंडल कंघी=Handle Comb
+hairbrush|हेयर ब्रश|Hair Brush|hair brush|p|चपटा हेयर ब्रश=Paddle Hair Brush;गोल हेयर ब्रश=Round Hair Brush
+nailcutter|नेल कटर|Nail Cutter|nail cutter|p|छोटा नेल कटर=Small Nail Cutter;बड़ा नेल कटर=Large Nail Cutter
+razor^shave|रेजर|Razor|razor|n 1 5|डिस्पोजेबल रेजर=Disposable Razor^shave/razor;दो ब्लेड रेजर=Twin Blade Razor;तीन ब्लेड रेजर=Triple Blade Razor;महिला रेजर=Women Razor;सेफ्टी रेजर=Safety Razor
+blade|शेविंग ब्लेड|Shaving Blades|blade|n 1 5 10 100|डबल एज ब्लेड=Double Edge Blades^shave/blade;रेजर कार्ट्रिज=Razor Cartridges@n 1 2 4
+shavingcream|शेविंग क्रीम|Shaving Cream|shaving cream|g 30 70 125|क्रीम ट्यूब=Shaving Cream Tube^shave/cream;शेविंग फोम=Shaving Foam@g 50 200 400;शेविंग जेल=Shaving Gel;आफ्टर शेव=After Shave Lotion@m 50 100
+shavingbrush|शेविंग ब्रश|Shaving Brush|shaving brush|p|
+hairremoval|हेयर रिमूवल|Hair Removal|hair remover|g 15 30 60 100|हेयर रिमूवल क्रीम=Hair Removal Cream;वैक्स स्ट्रिप=Wax Strips@n 4 8 20
+loofah|लूफा|Loofah|loofah,jhama|p|नहाने का लूफा=Bath Loofah;झामा पत्थर=Pumice Stone;पीठ रगड़ने का ब्रश=Back Scrubber
+towel|तौलिया|Towel|tauliya,gamcha|p|नहाने का तौलिया=Bath Towel;हाथ का तौलिया=Hand Towel;गमछा=Gamcha
+earbuds|कान की तीली|Cotton Buds|ear buds|n 50 100 200|
+
+# oral|दांत और मुंह|Oral Care|p
+toothpaste|टूथपेस्ट|Toothpaste|toothpaste|g 15 50 100 150 200|सफेद टूथपेस्ट=White Toothpaste^toothpaste/white;जेल टूथपेस्ट=Gel Toothpaste^toothpaste/gel;सेंसिटिव टूथपेस्ट=Sensitive Toothpaste;नमक वाला टूथपेस्ट=Salt Toothpaste;बच्चों का टूथपेस्ट=Kids Toothpaste@g 45 80
+herbaltoothpaste|हर्बल टूथपेस्ट|Herbal Toothpaste|herbal paste|g 25 50 100 150 200|लौंग हर्बल टूथपेस्ट=Clove Herbal Toothpaste^toothpaste/herbal;नीम टूथपेस्ट=Neem Toothpaste;लाल टूथपेस्ट=Red Herbal Toothpaste
+manjan|दंत मंजन|Tooth Powder|मंजन,tooth powder,manjan|g 20 50 100 200|सफेद टूथ पाउडर=White Tooth Powder^toothpaste/powder;लाल दंत मंजन=Red Herbal Tooth Powder;काला दंत मंजन=Charcoal Tooth Powder
+toothbrush|टूथब्रश|Toothbrush|brush|n 1 3 4|सॉफ्ट टूथब्रश=Soft Toothbrush^toothbrush/soft;मीडियम टूथब्रश=Medium Toothbrush^toothbrush/medium;कड़ा टूथब्रश=Hard Toothbrush;बैटरी टूथब्रश=Battery Toothbrush@p
+kidsbrush|बच्चों का टूथब्रश|Kids Toothbrush|kids brush|p|छोटे बच्चों का टूथब्रश=Kids Soft Toothbrush^toothbrush/kids
+mouthwash|माउथवॉश|Mouthwash|mouthwash|m 80 250 500|पुदीना माउथवॉश=Mint Mouthwash;बिना अल्कोहल माउथवॉश=Alcohol Free Mouthwash
+tonguecleaner|टंग क्लीनर|Tongue Cleaner|jeebhi,जीभी|p|प्लास्टिक जीभी=Plastic Tongue Cleaner;स्टील जीभी=Steel Tongue Cleaner;तांबे की जीभी=Copper Tongue Cleaner
+datun|दातून|Neem Chew Stick|datun|n 1 10|नीम दातून=Neem Datun;बबूल दातून=Babool Datun
+floss|डेंटल फ्लॉस|Dental Floss|floss|p|धागा फ्लॉस=Floss Thread;फ्लॉस पिक=Floss Picks@n 20 50
+
+# laundry|कपड़े धोना|Laundry Products|p
+laundrysoap|कपड़े धोने का साबुन|Laundry Soap|kapde ka sabun|g 100 150 250 1000|पीला कपड़े का साबुन=Yellow Laundry Soap^soap/laundry;सफेद कपड़े का साबुन=White Laundry Soap;हरा कपड़े का साबुन=Green Laundry Soap
+detergent|डिटर्जेंट पाउडर|Detergent Powder|वॉशिंग पाउडर,surf,washing powder|g 0 80 200 500 1000 4000|साधारण डिटर्जेंट पाउडर=Regular Detergent Powder^detergent/powder;मशीन डिटर्जेंट टॉप लोड=Top Load Machine Powder@g 500 1000 2000;मशीन डिटर्जेंट फ्रंट लोड=Front Load Machine Powder@g 500 1000 2000;खुशबू वाला डिटर्जेंट=Perfumed Detergent Powder
+detergentbar|डिटर्जेंट बार|Detergent Bar|डिटर्जेंट टिकिया,tikiya|g 80 150 250|नीली डिटर्जेंट टिकिया=Blue Detergent Bar^detergent/bar;सफेद डिटर्जेंट टिकिया=White Detergent Bar
+liquiddetergent|लिक्विड डिटर्जेंट|Liquid Detergent|liquid surf|m 50 500 1000 2000 5000|साधारण लिक्विड डिटर्जेंट=Regular Liquid Detergent^detergent/liquid;ऊनी कपड़ों का लिक्विड=Woollen Wash Liquid;मशीन लिक्विड डिटर्जेंट=Machine Liquid Detergent
+fabricconditioner|फैब्रिक कंडीशनर|Fabric Conditioner|kapdo ka conditioner|m 20 220 860 1500|नीला फैब्रिक कंडीशनर=Blue Fabric Conditioner^detergent/softener;गुलाबी फैब्रिक कंडीशनर=Pink Fabric Conditioner
+stainremover|दाग हटाने वाला|Stain Remover|daag remover|m 100 500|दाग हटाने का लिक्विड=Stain Remover Liquid;दाग हटाने का पाउडर=Stain Remover Powder@g 100 400;कॉलर दाग रिमूवर=Collar Stain Remover
+neel|नील|Laundry Blue|neel|m 30 75 125 250|लिक्विड नील=Liquid Blue^detergent/blue;पाउडर नील=Powder Blue@g 10 50
+whitener|फैब्रिक व्हाइटनर|Fabric Whitener|kapda whitener|g 10 50 200|
+starch|कपड़ों का कलफ|Fabric Starch|kalaf,charak|g 50 200 400|कलफ पाउडर=Starch Powder;लिक्विड कलफ=Liquid Starch@m 200 500
+washingsoda|धोने का सोडा|Washing Soda|kapde ka soda|g 0 200 500 1000|
+clothbrush|कपड़े धोने का ब्रश|Laundry Brush|kapda brush|p|प्लास्टिक कपड़ा ब्रश=Plastic Laundry Brush;लकड़ी का कपड़ा ब्रश=Wooden Laundry Brush
+clothesline|कपड़े सुखाने की रस्सी|Clothesline Rope|kapde ki rassi|p|नायलॉन कपड़ा रस्सी=Nylon Clothesline;तार वाली कपड़ा रस्सी=Coated Wire Clothesline
+clothclip|कपड़े की क्लिप|Clothes Pegs|kapda clip|n 1 12 24|प्लास्टिक कपड़ा क्लिप=Plastic Clothes Pegs;लकड़ी की कपड़ा क्लिप=Wooden Clothes Pegs;स्टील कपड़ा क्लिप=Steel Clothes Pegs
+laundrybag|लॉन्ड्री बैग|Laundry Bag|laundry bag|p|कपड़ों की टोकरी=Laundry Basket;जाली लॉन्ड्री बैग=Mesh Laundry Bag
+naphthalene|नेफ्थलीन गोली|Naphthalene Balls|kapur goli|g 0 50 100 200|
+hanger|हैंगर|Clothes Hanger|hanger|n 1 6 12|प्लास्टिक हैंगर=Plastic Hanger;स्टील हैंगर=Steel Hanger;लकड़ी का हैंगर=Wooden Hanger
+
+# cleaning|घर की सफाई|Household Cleaning|p
+phenyl^floor|फिनाइल|Phenyl|phenyl|m 500 1000 5000|सफेद फिनाइल=White Phenyl^floor/phenyl;काला फिनाइल=Black Phenyl;खुशबू वाला फिनाइल=Perfumed Phenyl;फिनाइल गोली=Phenyl Tablets@g 100 200
+floorcleaner|फ्लोर क्लीनर|Floor Cleaner|फर्श क्लीनर,pocha liquid|m 200 500 1000 2000 5000|नींबू फ्लोर क्लीनर=Citrus Floor Cleaner^floor/floor;फूलों वाला फ्लोर क्लीनर=Floral Floor Cleaner;चीड़ फ्लोर क्लीनर=Pine Floor Cleaner;नीम फ्लोर क्लीनर=Neem Floor Cleaner
+toiletcleaner|टॉयलेट क्लीनर|Toilet Cleaner|toilet cleaner|m 200 500 1000|लिक्विड टॉयलेट क्लीनर=Liquid Toilet Cleaner^floor/toilet;टॉयलेट ब्लॉक=Toilet Rim Block@p;एसिड टॉयलेट क्लीनर=Acidic Toilet Cleaner
+bathroomcleaner|बाथरूम क्लीनर|Bathroom Cleaner|bathroom cleaner|m 200 500 1000|टाइल क्लीनर=Tile Cleaner;नल चमकाने वाला=Tap Descaler
+glasscleaner|ग्लास क्लीनर|Glass Cleaner|कांच क्लीनर|m 250 500|साधारण ग्लास क्लीनर=Regular Glass Cleaner^floor/glass
+kitchencleaner|किचन क्लीनर|Kitchen Cleaner|kitchen cleaner|m 200 450|किचन क्लीनर स्प्रे=Kitchen Cleaner Spray;चिमनी क्लीनर=Chimney Degreaser
+bleaching|ब्लीचिंग पाउडर|Bleaching Powder|bleaching powder|g 0 500 1000|साधारण ब्लीचिंग पाउडर=Regular Bleaching Powder^floor/bleach
+draincleaner|नाली क्लीनर|Drain Cleaner|drain cleaner|g 50|
+dishbar^dish|बर्तन धोने का साबुन|Dishwash Bar|bartan sabun|g 60 145 200 300 500|नींबू बर्तन साबुन=Lemon Dishwash Bar^dish/bar;गोल डिब्बा बर्तन साबुन=Dishwash Tub@g 250 500 700;बर्तन पाउडर=Dishwash Powder^dish/powder@g 0 500 1000
+dishliquid|डिशवॉश लिक्विड|Dishwash Liquid|bartan liquid|m 115 250 500 750 2000|नींबू डिशवॉश लिक्विड=Lemon Dishwash Liquid^dish/liquid;हल्का डिशवॉश जेल=Mild Dishwash Gel
+scrubpad|स्क्रब पैड|Scrub Pad|हरा जूना,scrubber|n 1 3 6|हरा स्क्रब पैड=Green Scrub Pad;स्पंज स्क्रब=Sponge Scrub Pad
+steeljuna|स्टील जूना|Steel Scrubber|जूना,juna,jhama|n 1 3 12|स्टील तार जूना=Steel Wool Scrubber^dish/scrub;प्लास्टिक जूना=Plastic Scrubber;नारियल जूना=Coir Scrubber
+sponge|स्पंज|Sponge|sponge|n 1 3|सेल्युलोज स्पंज=Cellulose Sponge;फोम स्पंज=Foam Sponge
+softbroom^broom|फूल झाड़ू|Soft Broom|झाड़ू,jhadu|p|साधारण फूल झाड़ू=Regular Soft Broom^broom/soft;मोटी फूल झाड़ू=Heavy Soft Broom;बिना धूल झाड़ू=No Dust Broom
+hardbroom|सींक झाड़ू|Hard Broom|seenk jhadu|p|नारियल सींक झाड़ू=Coconut Stick Broom^broom/hard;खजूर झाड़ू=Date Palm Broom;प्लास्टिक झाड़ू=Plastic Hard Broom
+mop|पोछा|Mop|pocha|p|डंडे वाला पोछा=Cotton Stick Mop^broom/mop;चपटा पोछा=Flat Mop;बाल्टी पोछा सेट=Spin Mop Set;पोछे का कपड़ा=Mop Cloth;पोछा रिफिल=Mop Refill
+wiper|वाइपर|Floor Wiper|wiper|p|फर्श वाइपर=Floor Wiper;किचन वाइपर=Kitchen Wiper;कांच वाइपर=Glass Squeegee
+dustpan|डस्टपैन|Dustpan|dustpan|p|प्लास्टिक डस्टपैन=Plastic Dustpan;डस्टपैन ब्रश सेट=Dustpan and Brush Set
+dustbin|कूड़ेदान|Dustbin|dustbin|p|छोटा कूड़ेदान=Small Dustbin;पैडल कूड़ेदान=Pedal Dustbin;बड़ा कूड़ेदान=Large Dustbin
+garbagebag|कूड़े की थैली|Garbage Bags|kachra bag|n 15 30|छोटी कूड़े की थैली=Small Garbage Bags;मीडियम कूड़े की थैली=Medium Garbage Bags^disposable/bag;बड़ी कूड़े की थैली=Large Garbage Bags
+cleaningcloth|सफाई का कपड़ा|Cleaning Cloth|safai kapda|n 1 3|माइक्रोफाइबर कपड़ा=Microfiber Cloth;सूती सफाई कपड़ा=Cotton Cleaning Cloth;किचन तौलिया=Kitchen Towel Cloth
+duster|डस्टर|Duster|duster|p|कपड़े का डस्टर=Cloth Duster;पंख डस्टर=Feather Duster;माइक्रोफाइबर डस्टर=Microfiber Duster;जाला झाड़ू=Cobweb Brush=jala brush
+toiletbrush|टॉयलेट ब्रश|Toilet Brush|toilet brush|p|साधारण टॉयलेट ब्रश=Regular Toilet Brush;हॉकी टॉयलेट ब्रश=Hockey Toilet Brush;फर्श रगड़ने का ब्रश=Floor Scrub Brush
+disinfectant|घरेलू डिसइन्फेक्टेंट|Household Disinfectant|kitanu nashak|m 60 125 250 550 1000|एंटीसेप्टिक लिक्विड=Antiseptic Liquid;कीटाणु नाशक स्प्रे=Disinfectant Spray@m 170 225
+airfreshener|रूम फ्रेशनर|Air Freshener|room freshener|p|रूम फ्रेशनर स्प्रे=Room Freshener Spray@m 125 220;रूम फ्रेशनर ब्लॉक=Air Freshener Block@g 50 75;कार फ्रेशनर=Car Freshener
+cleaningacid|फर्नीचर पॉलिश|Furniture and Metal Polish|polish|m 100 200 500|लकड़ी पॉलिश=Wood Polish;पीतल चमकाने वाला=Brass Metal Polish;पीतल तांबा पाउडर=Copper Brass Cleaning Powder@g 50 100 200
+
+# kitchen|रसोई और घर का सामान|Kitchen and Household Accessories|p
+matchbox^match|माचिस|Matchbox|machis,maachis|n 1 10|छोटी माचिस=Small Matchbox^match/box;बड़ी माचिस=Large Matchbox
+candle|मोमबत्ती|Candles|mombatti|n 1 4 6 12|सफेद मोमबत्ती=White Candles^diya/candle;रंगीन मोमबत्ती=Colour Candles;टी लाइट=Tealight Candles@n 10 50;बड़ी मोमबत्ती=Pillar Candle
+lighter|गैस लाइटर|Gas Lighter|lighter|p|किचन गैस लाइटर=Kitchen Gas Lighter;पॉकेट लाइटर=Pocket Lighter^match/lighter
+foil^disposable|एल्यूमिनियम फॉयल|Aluminium Foil|foil paper,silver foil|p|9 मीटर फॉयल=Foil Roll 9 Metre^disposable/foil;18 मीटर फॉयल=Foil Roll 18 Metre;72 मीटर फॉयल=Foil Roll 72 Metre;फॉयल कंटेनर=Foil Containers@n 10 25 50
+clingfilm|क्लिंग फिल्म|Cling Film|cling wrap|p|30 मीटर क्लिंग फिल्म=Cling Film 30 Metre;100 मीटर क्लिंग फिल्म=Cling Film 100 Metre;बटर पेपर=Butter Paper Roll
+foodbag|फूड स्टोरेज बैग|Food Storage Bags|zip bag|n 25 50 100|ज़िप बैग=Zip Lock Bags;फ्रिज बैग=Fridge Vegetable Bags@n 6 12;कागज़ का खाने का बैग=Paper Food Bags
+plasticbox|प्लास्टिक डिब्बा|Plastic Container|dabba|n 1 3 6|गोल प्लास्टिक डिब्बा=Round Plastic Container;चौकोर प्लास्टिक डिब्बा=Square Plastic Container;एयर टाइट डिब्बा=Airtight Container;बड़ा अनाज डिब्बा=Grain Storage Drum@p
+steelbox|स्टील डिब्बा|Steel Container|steel dabba|p|छोटा स्टील डिब्बा=Small Steel Container;बड़ा स्टील डिब्बा=Large Steel Container;दूध की डोलची=Steel Milk Can;कांच की बरनी=Glass Jar
+masalabox|मसाला डिब्बा|Spice Box|masaldani|p|स्टील मसालदानी=Steel Spice Box;प्लास्टिक मसालदानी=Plastic Spice Box
+waterbottle|पानी की खाली बोतल|Reusable Water Bottle|bottle|p|प्लास्टिक फ्रिज बोतल=Plastic Fridge Bottle;स्टील बोतल=Steel Bottle;थर्मस बोतल=Vacuum Flask;तांबे की बोतल=Copper Bottle;बच्चों की बोतल=Kids Sipper Bottle
+lunchbox|लंच बॉक्स|Lunch Box|tiffin,टिफिन|p|प्लास्टिक लंच बॉक्स=Plastic Lunch Box;स्टील टिफिन=Steel Tiffin;गर्म रखने वाला टिफिन=Insulated Tiffin
+paperplate|डिस्पोजेबल प्लेट|Disposable Plates|पत्तल,plate,pattal|n 10 25 50 100|कागज़ की प्लेट=Paper Plates^disposable/plate;पत्तल प्लेट=Leaf Plates;गन्ने की प्लेट=Bagasse Plates;खाने वाली खंड प्लेट=Compartment Paper Plates
+papercup|पेपर कप|Paper Cups|cup,glass|n 25 50 100|चाय का पेपर कप=Paper Tea Cups^disposable/cup;पानी का पेपर गिलास=Paper Water Glasses;कुल्हड़=Clay Cups=kulhad@n 1 10 50
+paperbowl|डिस्पोजेबल कटोरी|Disposable Bowls|दोना,dona|n 25 50 100|कागज़ की कटोरी=Paper Bowls;पत्ते का दोना=Leaf Bowls;गन्ने की कटोरी=Bagasse Bowls
+woodspoon|डिस्पोजेबल चम्मच|Disposable Spoons|lakdi chammach|n 25 50 100|लकड़ी की चम्मच=Wooden Spoons;लकड़ी का कांटा=Wooden Forks;आइसक्रीम चम्मच=Wooden Ice Cream Spoons;कागज़ की स्ट्रॉ=Paper Straws
+tissue|टिशू पेपर|Tissue Paper|napkin|n 50 100 200|टिशू नैपकिन=Paper Napkins^disposable/tissue;फेशियल टिशू बॉक्स=Facial Tissue Box;टॉयलेट पेपर रोल=Toilet Paper Roll@n 1 4 10;पॉकेट टिशू=Pocket Tissue@n 10;गीला टिशू=Wet Wipes@n 10 25 72
+kitchenroll|किचन रोल|Kitchen Roll|kitchen roll|n 1 2 4|
+toothpick|टूथपिक|Toothpicks|toothpick|n 100 200|
+rubberband|रबर बैंड|Rubber Bands|rubber band|g 0 25 50 100 500|छोटे रबर बैंड=Small Rubber Bands;बड़े रबर बैंड=Large Rubber Bands
+bucket|प्लास्टिक बाल्टी|Plastic Bucket|balti|p|छोटी बाल्टी=Small Bucket;बड़ी बाल्टी=Large Bucket;ढक्कन वाली बाल्टी=Bucket with Lid;स्टील बाल्टी=Steel Bucket
+mug|मग|Mug|mug|p|नहाने का मग=Bath Mug;चाय कॉफी मग=Ceramic Coffee Mug
+strainer|छलनी|Sieve|chalni,channi|p|आटा छलनी=Flour Sieve;सब्जी छलनी=Colander;जूस छलनी=Juice Strainer
+teastrainer|चाय छन्नी|Tea Strainer|chai channi|p|स्टील चाय छन्नी=Steel Tea Strainer;प्लास्टिक चाय छन्नी=Plastic Tea Strainer
+spoon|चम्मच|Spoon|chammach|n 1 6 12|छोटी स्टील चम्मच=Steel Tea Spoon;बड़ी स्टील चम्मच=Steel Table Spoon;कलछी=Ladle@p;कांटा=Steel Fork;पलटा=Spatula@p;लकड़ी का पलटा=Wooden Spatula@p
+steelglass|स्टील गिलास|Steel Glass|gilas|n 1 6|साधारण स्टील गिलास=Regular Steel Glass;कांच का गिलास=Glass Tumbler;तांबे का गिलास=Copper Glass
+steelbowl|स्टील कटोरी|Steel Bowl|katori|n 1 6|छोटी स्टील कटोरी=Small Steel Bowl;बड़ा स्टील कटोरा=Large Steel Bowl
+steelplate|स्टील थाली|Steel Plate|thali|n 1 6|साधारण स्टील थाली=Regular Steel Plate;खाने वाली थाली=Compartment Steel Plate;नाश्ता प्लेट=Quarter Plate
+cups|कप और प्लेट|Cups and Saucers|cup plate|n 1 6|चीनी मिट्टी कप सेट=Ceramic Cup Set;कांच के चाय गिलास=Glass Tea Tumblers
+plastictub|प्लास्टिक टब|Plastic Tub|tub|p|छोटा टब=Small Tub;बड़ा टब=Large Tub;कपड़े धोने का टब=Washing Tub
+icetray|आइस ट्रे|Ice Tray|ice tray|p|
+knife|किचन चाकू|Kitchen Knife|chaku|p|सब्जी चाकू=Vegetable Knife;ब्रेड चाकू=Bread Knife;किचन कैंची=Kitchen Scissors
+peeler|छीलने वाला|Peeler|peeler|p|साधारण पीलर=Regular Peeler;चाकू पीलर सेट=Knife and Peeler Set
+grater|कद्दूकस|Grater|kaddukas|p|स्टील कद्दूकस=Steel Grater;नारियल कद्दूकस=Coconut Scraper;चिप्स कटर=Slicer
+bottleopener|बोतल ओपनर|Bottle Opener|opener|p|बोतल खोलने वाला=Bottle Opener;टिन कटर=Tin Opener
+funnel|फनल|Funnel|कीप,keep|p|प्लास्टिक कीप=Plastic Funnel;स्टील कीप=Steel Funnel
+rollingpin|चकला बेलन|Rolling Board and Pin|chakla,belan|p|लकड़ी का बेलन=Wooden Rolling Pin;चकला=Rolling Board;चिमटा=Tongs=chimta;पापड़ जाली=Roasting Net
+cookware|बर्तन|Cookware|bartan,kadhai|p|कड़ाही=Kadhai;तवा=Tawa Griddle;पतीला=Saucepan Patila;फ्राई पैन=Frying Pan;प्रेशर कुकर=Pressure Cooker;कुकर की रबर=Cooker Gasket;कुकर की सीटी=Cooker Whistle
+stoveparts|गैस चूल्हे का सामान|Gas Stove Accessories|gas pipe|p|गैस पाइप=LPG Hose Pipe;गैस बर्नर=Gas Burner;गैस रेगुलेटर रिंग=Gas Washer Ring
+jug|जग|Jug|jug|p|प्लास्टिक जग=Plastic Jug;स्टील जग=Steel Jug
+basket|टोकरी|Basket|tokri|p|सब्जी टोकरी=Vegetable Basket;फल टोकरी=Fruit Basket;रोटी डिब्बा=Chapati Box
+matka|मटका|Clay Water Pot|matka,ghada|p|मिट्टी का मटका=Clay Water Pot;सुराही=Clay Surahi;मिट्टी का तवा=Clay Tawa
+stool|प्लास्टिक स्टूल|Plastic Stool|patla|p|नहाने का पटरा=Bath Stool;ऊंचा स्टूल=High Stool
+mat|चटाई|Floor Mat|chatai|p|प्लास्टिक चटाई=Plastic Mat;पायदान=Door Mat=paydan;मेज का कवर=Table Cover
+
+# baby|बच्चों की देखभाल|Baby Care|p
+babysoap|बेबी साबुन|Baby Soap|baby soap|g 50 75 100|
+babyshampoo|बेबी शैम्पू|Baby Shampoo|baby shampoo|m 50 100 200|
+babyoil|बेबी ऑयल|Baby Oil|baby tel|m 50 100 200|बेबी मालिश तेल=Baby Massage Oil;मिनरल बेबी ऑयल=Light Baby Oil
+babylotion|बेबी लोशन|Baby Lotion|baby cream|m 50 100 200|बेबी बॉडी लोशन=Baby Body Lotion;बेबी क्रीम=Baby Cream@g 30 50 100;डायपर रैश क्रीम=Nappy Cream@g 20 50
+babypowder|बेबी पाउडर|Baby Powder|baby powder|g 50 100 200 400|
+babywipes|बेबी वाइप्स|Baby Wipes|wipes|n 10 30 72 80|
+diaper^hygiene|बेबी डायपर|Baby Diapers|डायपर,diaper|n 2 5 10 20 40|छोटा डायपर=Small Diapers;मीडियम डायपर=Medium Diapers^hygiene/diaper;बड़ा डायपर=Large Diapers;कपड़े का डायपर=Cloth Diaper@n 1 5
+diaperpant|डायपर पैंट|Diaper Pants|diaper pants|n 1 2 5 10 20 40|न्यू बॉर्न डायपर पैंट=New Born Diaper Pants;छोटी डायपर पैंट=Small Diaper Pants;मीडियम डायपर पैंट=Medium Diaper Pants;बड़ी डायपर पैंट=Large Diaper Pants;एक्स्ट्रा बड़ी डायपर पैंट=XL Diaper Pants
+adultdiaper|बड़ों का डायपर|Adult Diapers|adult diaper|n 1 5 10|मीडियम बड़ों का डायपर=Medium Adult Diapers;लार्ज बड़ों का डायपर=Large Adult Diapers
+feedingbottle|बेबी फीडिंग बोतल|Baby Feeding Bottle|doodh bottle|p|फीडिंग बोतल=Feeding Bottle;निप्पल=Bottle Nipple;बोतल ब्रश=Bottle Cleaning Brush;सिपर कप=Sipper Cup
+babybib|बेबी बिब|Baby Bib|bib|p|
+babycomb|बेबी कंघी|Baby Comb|baby brush|p|
+babyfood|बेबी फूड|Baby Food|baby cereal|g 100 200 300 400|गेहूं बेबी अनाज=Wheat Baby Cereal;चावल बेबी अनाज=Rice Baby Cereal
+babytoys|झुनझुना और टीथर|Rattle and Teether|jhunjhuna|p|झुनझुना=Rattle;टीथर=Teether;चूसनी=Pacifier
+
+# women|महिलाओं का सामान|Women's Hygiene and Accessories|p
+sanitarypad|सैनिटरी पैड|Sanitary Pads|pad,pads|n 6 7 8 15 30|साधारण सैनिटरी पैड=Regular Sanitary Pads^hygiene/pads;एक्स्ट्रा बड़ा सैनिटरी पैड=XL Sanitary Pads;रात वाला सैनिटरी पैड=Overnight Sanitary Pads;सूती सैनिटरी पैड=Cotton Sanitary Pads
+pantyliner|पैंटी लाइनर|Panty Liners|panty liner|n 20 40|
+menstrualcup|मेंस्ट्रुअल कप|Menstrual Cup|menstrual cup|p|छोटा मेंस्ट्रुअल कप=Small Menstrual Cup;बड़ा मेंस्ट्रुअल कप=Large Menstrual Cup
+hairband|हेयर रबर|Hair Ties|rubber,choti rubber|n 1 6 12|साधारण हेयर रबर=Plain Hair Ties;कपड़े वाला हेयर रबर=Scrunchies;हेयर बैंड=Head Band@p
+hairclip|हेयर क्लिप|Hair Clip|clutcher|n 1 6 12|टिक टैक क्लिप=Tic Tac Clips;क्लचर=Claw Clip;बच्चों की क्लिप=Kids Hair Clips
+hairpin|हेयर पिन|Hair Pins|juda pin|n 12 24 50|काली हेयर पिन=Black Bobby Pins;जूड़ा पिन=Bun Pins
+bindi|बिंदी|Bindi|bindi|p|लाल बिंदी पत्ता=Red Bindi Card;फैंसी बिंदी पत्ता=Fancy Bindi Card;काली बिंदी पत्ता=Black Bindi Card
+sindoor|सिंदूर|Sindoor|sindur|p|पाउडर सिंदूर=Powder Sindoor;लिक्विड सिंदूर=Liquid Sindoor
+kajal|काजल|Kajal|kajal,surma|p|काजल स्टिक=Kajal Stick;डिब्बी काजल=Kajal Box;आईलाइनर=Eyeliner;सुरमा=Surma
+nailpolish|नेल पॉलिश|Nail Polish|nail paint|p|लाल नेल पॉलिश=Red Nail Polish;गुलाबी नेल पॉलिश=Pink Nail Polish;नेल पॉलिश रिमूवर=Nail Polish Remover@m 30 100
+lipstick|लिपस्टिक|Lipstick|lipstick|p|लाल लिपस्टिक=Red Lipstick;गुलाबी लिपस्टिक=Pink Lipstick;लिक्विड लिपस्टिक=Liquid Lipstick
+compact|फाउंडेशन और कॉम्पैक्ट|Foundation and Compact|makeup|p|कॉम्पैक्ट पाउडर=Compact Powder;फाउंडेशन=Foundation Tube;मेकअप स्पंज=Makeup Sponge
+mehndi|मेहंदी|Henna Powder|mehendi,henna|g 0 50 100 200 500|हाथ की मेहंदी पाउडर=Hand Henna Powder;बालों की मेहंदी=Hair Henna Powder^haircolour/henna;राजस्थानी मेहंदी=Rajasthani Sojat Henna
+mehndicone|मेहंदी कोन|Henna Cone|mehndi cone|n 1 12|साधारण मेहंदी कोन=Regular Henna Cone;फैंसी मेहंदी कोन=Fancy Henna Cone
+cottonpad|कॉटन पैड|Cotton Pads|cotton pad|n 50 80 100|
+bangles|चूड़ियां|Bangles|chudi|n 12 24|कांच की चूड़ियां=Glass Bangles;लाख की चूड़ियां=Lac Bangles;मेटल चूड़ियां=Metal Bangles
+alta|आलता और महावर|Alta|mahawar|m 30 60|
+
+# firstaid|प्राथमिक उपचार|Basic First Aid and Hygiene|p
+cotton|रूई|Cotton Wool|रुई,rui|g 0 20 50 100 500|साफ रूई रोल=Absorbent Cotton Roll^hygiene/cotton;रूई के गोले=Cotton Balls@n 50 100
+bandage|बैंडेज|Bandage Roll|patti|n 1 12|गॉज बैंडेज=Gauze Bandage;क्रेप बैंडेज=Crepe Bandage@p
+gauze|गॉज|Gauze Pads|gauze|n 5 10|
+adhesivebandage|चिपकने वाली पट्टी|Adhesive Bandage|patti|n 1 10 100|साधारण चिपकने वाली पट्टी=Regular Adhesive Strips;वाटरप्रूफ पट्टी=Waterproof Adhesive Strips;गोल पट्टी=Round Adhesive Strips
+medicaltape|मेडिकल टेप|Medical Tape|surgical tape|p|पेपर मेडिकल टेप=Paper Surgical Tape;कपड़ा मेडिकल टेप=Cloth Adhesive Tape
+facemask|फेस मास्क|Face Mask|mask|n 1 5 50|तीन परत मास्क=3 Ply Face Mask;एन95 मास्क=N95 Mask@n 1 5;कपड़े का मास्क=Cloth Mask
+sanitizer|हैंड सैनिटाइजर|Hand Sanitizer|sanitizer|m 50 100 200 500 5000|जेल सैनिटाइजर=Gel Sanitizer;लिक्विड सैनिटाइजर=Liquid Sanitizer
+gloves|डिस्पोजेबल ग्लव्स|Disposable Gloves|dastane|n 2 50 100|रबर दस्ताने=Latex Gloves;प्लास्टिक दस्ताने=Polythene Gloves;घर के काम के दस्ताने=Rubber Household Gloves@p
+thermometer|थर्मामीटर|Thermometer|bukhar naapne wala|p|डिजिटल थर्मामीटर=Digital Thermometer
+hotwaterbag|हॉट वाटर बैग|Hot Water Bag|garam pani bag|p|रबर हॉट वाटर बैग=Rubber Hot Water Bag;बिजली वाला हॉट बैग=Electric Heating Bag;बर्फ का बैग=Ice Bag
+
+# pest|मच्छर और कीड़े|Mosquito and Pest Control|p
+mosquitocoil^insect|मच्छर कॉइल|Mosquito Coil|मच्छर अगरबत्ती,machhar coil|n 1 10|साधारण मच्छर कॉइल=Regular Mosquito Coil^insect/coil;कम धुआं कॉइल=Low Smoke Coil;मच्छर अगरबत्ती=Mosquito Incense Sticks
+mosquitoliquid|मच्छर भगाने वाला लिक्विड|Mosquito Liquid Refill|machhar liquid,refill|m 45|लिक्विड रिफिल=Liquid Refill^insect/liquid;मशीन रिफिल कॉम्बो=Machine and Refill Combo@p
+mosquitomachine|मच्छर मशीन|Mosquito Vaporiser Machine|machhar machine|p|लिक्विड मशीन=Liquid Vaporiser Machine;मैट मशीन=Mat Machine;मच्छर रैकेट=Mosquito Racket
+mosquitomat|मच्छर मैट|Mosquito Mat|mat|n 10 30|
+mosquitonet|मच्छरदानी|Mosquito Net|machhardani|p|सिंगल मच्छरदानी=Single Bed Net;डबल मच्छरदानी=Double Bed Net;बेबी मच्छरदानी=Baby Net;फोल्डिंग मच्छरदानी=Folding Net
+mosquitocream|मच्छर भगाने वाली क्रीम|Mosquito Repellent Cream|machhar cream|g 12 50 100|क्रीम ट्यूब मच्छर=Repellent Cream Tube;मच्छर रोल ऑन=Fabric Roll On@m 8
+mosquitopatch|मच्छर भगाने वाला पैच|Mosquito Repellent Patch|patch|n 10 20 30|
+flytrap|फ्लाई ट्रैप|Fly Trap|makkhi paper|p|मक्खी चिपकाने का कागज़=Sticky Fly Paper;चूहा ग्लू पैड=Rat Glue Pad;चूहे का पिंजरा=Rat Cage Trap
+insectspray|कीड़े मारने का स्प्रे|Insect Spray|keede spray|m 200 400 625|उड़ने वाले कीड़ों का स्प्रे=Flying Insect Spray^insect/spray;कॉकरोच स्प्रे=Cockroach Spray;कॉकरोच जेल=Cockroach Gel@g 20;चॉक लाइन=Insect Chalk@n 1 2

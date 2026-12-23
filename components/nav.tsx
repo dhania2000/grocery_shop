@@ -9,7 +9,7 @@ export type Route =
   | { name: 'customer'; id: string; intent?: 'credit' | 'payment' }
   | { name: 'product'; id?: string }
   /** parent / type = uuid of the open family; add = start adding a new item, type or variant there. */
-  | { name: 'library'; parent?: string; type?: string; q?: string; add?: 'product' | 'type' | 'variant' }
+  | { name: 'library'; parent?: string; type?: string; q?: string; add?: 'product' | 'type' | 'variant'; /** Choose many at once, or go straight to filling prices. */ setup?: 'start' | 'fill' }
   | { name: 'suppliers'; id?: string }
   | { name: 'sales'; id?: string }
   | { name: 'job'; id: string }

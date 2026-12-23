@@ -127,7 +127,7 @@ export const Spin = () => <Loader2 className="mx-auto mt-10 size-10 animate-spin
 /** Long lists stay fast on a cheap phone: show a page, then more on demand. */
 export function More<T>({ list, children, step = 60 }: { list: T[]; children: (x: T) => ReactNode; step?: number }) {
   const [n, setN] = useState(step)
-  return <>{list.slice(0, n).map(children)}{list.length > n && <BigButton variant="outline" onClick={() => setN(n + step)}>और दिखाएँ ({list.length - n})</BigButton>}</>
+  return <>{list.slice(0, n).map(children)}{list.length > n && <BigButton variant="outline" className="col-span-full" onClick={() => setN(n + step)}>और दिखाएँ ({list.length - n})</BigButton>}</>
 }
 
 /** Asks for a yes, and for a reason when the change needs one. */
@@ -188,8 +188,10 @@ export function PhotoButton({ kind, onDone, label = 'फोटो लें', jo
 export function Pic({ src, alt, className }: { src?: string; alt: string; className?: string }) {
   const [bad, setBad] = useState(false)
   if (!src || bad) return <span aria-hidden="true" className={cn('flex items-center justify-center rounded-2xl bg-secondary font-heading text-2xl font-bold text-secondary-foreground', className)}>{alt.slice(0, 1)}</span>
+  // Photos of the shared library come in three sizes; the phone takes the smallest that is sharp enough.
+  const own = /^\/products\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(src) ? src.slice(0, -5) : ''
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" loading="lazy" onError={() => setBad(true)} className={cn('rounded-2xl bg-white object-cover', className)} />
+  return <img src={src} {...(own ? { srcSet: `${own}-128.webp 128w, ${own}-256.webp 256w, ${src} 512w`, sizes: 'auto, 45vw' } : {})} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} className={cn('rounded-2xl bg-white object-cover', className)} />
 }
 
 export const useProducts = (all = false) => { const l = useLiveQuery(familyProducts, []); return useMemo(() => l?.filter((p) => all || p.active), [l, all]) }

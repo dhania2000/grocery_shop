@@ -32,6 +32,28 @@ const QUERIES: Record<string, Q> = {
   /** The shared master library: names, types and sizes only. No shop's prices or stock are in it. */
   library: { run: () => masterLibrary() },
   'library-reviews': { perm: 'product.manage', run: (me) => reviews(me) },
+  /** Things that were deleted and can be brought back. */
+  deleted: {
+    run: async (me) => {
+      const may = (...p: Permission[]) => p.some((x) => me.permissions.includes(x))
+      const list = (kind: string, table: string, name: string) => all(`SELECT '${kind}' kind, uuid, ${name} name, deleted_at at FROM ${table} WHERE shop_id=? AND deleted_at IS NOT NULL ${kind === 'customer' ? 'AND merged_into_id IS NULL' : ''} ORDER BY deleted_at DESC LIMIT 200`, [me.shopId])
+      return (await Promise.all([may('product.manage') ? list('product', 'products', 'name_hi') : [], may('customer.manage') ? list('customer', 'customers', 'name') : [], may('purchase.manage', 'supplier.pay') ? list('supplier', 'suppliers', 'name') : []])).flat().sort((a, b) => +new Date(b.at) - +new Date(a.at))
+    },
+  },
+  /** Where the drawer's money of the running (or last) day came from and went. Always adds up: before + in − out = now. */
+  'cash-day': {
+    run: async (me) => {
+      if (!me.permissions.some((p) => p === 'cash.open_close' || p === 'cash.approve')) throw new AuthError('यह देखने की अनुमति नहीं है')
+      const [s] = await all('SELECT s.business_date day FROM cash_sessions s JOIN cash_registers g ON g.id=s.cash_register_id WHERE g.shop_id=? ORDER BY s.business_date DESC LIMIT 1', [me.shopId])
+      if (!s) return null
+      const rows = await all(`SELECT je.source_type kind, SUM(jl.debit_paise) paidIn, SUM(jl.credit_paise) paidOut FROM journal_lines jl JOIN journal_entries je ON je.id=jl.journal_entry_id JOIN financial_accounts fa ON fa.id=jl.account_id
+        WHERE je.shop_id=? AND fa.code='1000' AND je.entry_date>=? GROUP BY je.source_type`, [me.shopId, s.day])
+      const [b] = await all(`SELECT COALESCE(SUM(jl.debit_paise-jl.credit_paise),0) n FROM journal_lines jl JOIN journal_entries je ON je.id=jl.journal_entry_id JOIN financial_accounts fa ON fa.id=jl.account_id WHERE je.shop_id=? AND fa.code='1000'`, [me.shopId])
+      const list = rows.map((r) => ({ kind: String(r.kind), in: Number(r.paidIn), out: Number(r.paidOut) }))
+      const now = Number(b.n)
+      return { day: String(s.day), before: now - list.reduce((n, r) => n + r.in - r.out, 0), now, rows: list }
+    },
+  },
   backups: { perm: 'backup.manage', run: () => all('SELECT id, backup_type type, size_bytes size, is_encrypted encrypted, status, started_at at FROM backup_metadata ORDER BY id DESC LIMIT 20') },
   devices: { run: (me) => all(`SELECT id, user_agent agent, ip_address ip, created_at at FROM user_sessions WHERE user_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 20`, [me.id]) },
 }

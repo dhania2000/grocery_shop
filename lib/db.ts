@@ -25,6 +25,8 @@ export type Customer = {
 export type LedgerEntry = {
   uuid: string; customerUuid: string; kind: 'credit' | 'payment'; txnType: string; khata: 'temporary' | 'monthly'; amountPaise: number; openPaise: number; balanceAfterPaise: number
   method?: string; note?: string; dueDate?: string | null; saleUuid?: string | null; by?: string; createdAt: number
+  /** Written by mistake and taken back. */
+  undone?: boolean
 }
 export type SaleLine = { productUuid?: string | null; name: string; qtyBase: number; qtyLabel: string; unitPricePaise: number; linePaise: number; discountPaise: number; free: boolean; returnedQty: number; lineCostPaise: number | null }
 export type Sale = {
@@ -44,7 +46,7 @@ export type BankTxn = {
   expectedCommissionPaise: number; actualCommissionPaise: number | null; settledPaise: number; settleStatus: string; paidVia: string; status: BankStatus; note?: string; createdAt: number; updatedAt: number
 }
 export type Supplier = { uuid: string; name: string; contact?: string; mobile?: string; village?: string; gstin?: string; termsDays: number; balancePaise: number; notes?: string; createdAt: number }
-export type SupplierEntry = { uuid: string; supplierUuid: string; kind: 'purchase' | 'payment'; amountPaise: number; balanceAfterPaise: number; method?: string; note?: string; createdAt: number }
+export type SupplierEntry = { uuid: string; supplierUuid: string; kind: 'purchase' | 'payment'; amountPaise: number; balanceAfterPaise: number; method?: string; note?: string; undone?: boolean; createdAt: number }
 export type PurchaseLine = { productUuid: string; name: string; qtyBase: number; qtyLabel: string; linePaise: number }
 export type Purchase = { uuid: string; purchaseNo: string | null; supplierUuid?: string | null; invoiceNo?: string; items: PurchaseLine[]; totalPaise: number; paidPaise: number; freightPaise: number; discountPaise: number; dueDate?: string | null; attachmentId?: number | null; createdAt: number }
 export type CashSession = { uuid: string; day: string; openingPaise: number; openedAt: number; closedAt?: number | null; expectedPaise?: number | null; countedPaise?: number | null; differencePaise?: number | null; note?: string }

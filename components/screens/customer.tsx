@@ -2,22 +2,23 @@
 
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { MessageCircle, Phone } from 'lucide-react'
+import { MessageCircle, Phone, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { istDate } from '@/lib/core'
 import { db, type Customer, type LedgerEntry } from '@/lib/db'
 import { addCredit, receivePayment, saveCustomer, type Method } from '@/lib/actions'
 import { dateHi, fromPaise, priceUnit, rupees, timeHi, toPaise } from '@/lib/money'
-import { post, useShop } from '@/lib/sync'
-import { Card, Check, Chips, Confirm, CustomerPicker, Empty, METHOD, MethodPicker, Mobile, More, Page, PhotoButton, Pic, ProductPicker, Row, Rs, Text, useRun } from '../kit'
+import { post, serverUuid, useShop } from '@/lib/sync'
+import { Card, Check, Chips, Confirm, CustomerPicker, Empty, METHOD, MethodPicker, Mobile, More, Note, Page, PhotoButton, Pic, ProductPicker, Row, Rs, Text, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { RemoveButton } from '../remove'
 import { openWhatsApp } from '../pos/receipt'
 import { BigButton, Field, Numpad, ScreenHeader, Sheet, inputClass } from '../shared'
 import { SaleDetail } from './sales'
 
 const TYPE: Record<string, string> = { opening: 'पुराना बाकी', credit_sale: 'सामान लिया', quick_credit: 'उधार', service_credit: 'ऑनलाइन काम', payment: 'पैसे मिले', advance: 'जमा', sale_return: 'माल वापस', adjustment: 'सुधार', write_off: 'माफ किया', reversal: 'रद्द', transfer: 'खाता बदला' }
-type View = 'credit' | 'payment' | 'edit' | 'more' | 'adjust' | 'merge' | 'price' | 'monthly' | null
+type View = 'credit' | 'payment' | 'edit' | 'more' | 'adjust' | 'merge' | 'price' | 'monthly' | 'due' | null
 
 export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' | 'payment' }) {
   const c = useLiveQuery(async () => (await db.customers.get(id)) ?? null, [id])
@@ -27,6 +28,7 @@ export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' |
   const shop = useShop()
   const [view, setView] = useState<View>(intent ?? null)
   const [sale, setSale] = useState<string | null>(null)
+  const [entry, setEntry] = useState<LedgerEntry | null>(null)
   if (c === undefined) return null
   if (c === null) return <div><ScreenHeader title="ग्राहक" back={{ name: 'khata' }} /><Page><Empty>यह ग्राहक नहीं मिला</Empty></Page></div>
 
@@ -56,7 +58,7 @@ export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' |
         </div>
         {can('customer.manage') && <BigButton variant="outline" onClick={() => setView('more')}>खाते के दूसरे काम</BigButton>}
         <h2 className="font-heading text-xl font-bold">लेन-देन</h2>
-        <More list={ledger ?? []}>{(l) => <Row key={l.uuid} title={TYPE[l.txnType] ?? l.txnType} sub={<>{timeHi(l.createdAt)}{l.note && ` · ${l.note}`}{l.method && ` · ${METHOD[l.method] ?? l.method}`}{l.dueDate && l.openPaise > 0 && ` · ${dateHi(l.dueDate)} तक`}{l.khata !== (c.type === 'monthly' ? 'monthly' : 'temporary') && ` · ${l.khata === 'monthly' ? 'महीने का' : 'छोटा उधार'}`}</>} right={`${l.kind === 'credit' ? '+' : '−'}${rupees(l.amountPaise)}`} rightSub={`बाकी ${rupees(l.balanceAfterPaise)}`} tone={l.kind === 'credit' ? 'bad' : 'good'} onClick={l.saleUuid ? () => setSale(l.saleUuid!) : undefined} />}</More>
+        <More list={ledger ?? []}>{(l) => <Row key={l.uuid} title={<>{TYPE[l.txnType] ?? l.txnType}{l.undone && ' (रद्द)'}</>} sub={<>{timeHi(l.createdAt)}{l.note && ` · ${l.note}`}{l.method && ` · ${METHOD[l.method] ?? l.method}`}{l.dueDate && l.openPaise > 0 && ` · ${dateHi(l.dueDate)} तक`}{l.khata !== (c.type === 'monthly' ? 'monthly' : 'temporary') && ` · ${l.khata === 'monthly' ? 'महीने का' : 'छोटा उधार'}`}</>} right={`${l.kind === 'credit' ? '+' : '−'}${rupees(l.amountPaise)}`} rightSub={`बाकी ${rupees(l.balanceAfterPaise)}`} tone={l.kind === 'credit' ? 'bad' : 'good'} onClick={l.saleUuid ? () => setSale(l.saleUuid!) : can('credit.write_off') && !l.undone && (l.txnType === 'quick_credit' || l.txnType === 'payment') ? () => setEntry(l) : undefined} />}</More>
         {ledger && !ledger.length && <Empty>अभी कोई लेन-देन नहीं</Empty>}
       </Page>
 
@@ -70,8 +72,18 @@ export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' |
           {can('credit.create') && c.tempPaise !== 0 && <BigButton variant="outline" onClick={() => setView('monthly')}>उधार महीने के खाते में डालें</BigButton>}
           {can('sale.price_override') && <BigButton variant="outline" onClick={() => setView('price')}>इस ग्राहक का खास भाव</BigButton>}
           {can('credit.write_off') && <><BigButton variant="outline" onClick={() => setView('adjust')}>उधार माफ या सुधार</BigButton><BigButton variant="outline" onClick={() => setView('merge')}>दो खाते मिलाएँ</BigButton></>}
+          {c.balancePaise || c.tempPaise || c.monthlyPaise ? <BigButton variant="outline" className="text-destructive" onClick={() => setView('due')}><Trash2 className="size-6" aria-hidden="true" />ग्राहक हटाएँ</BigButton>
+            : <RemoveButton label="ग्राहक हटाएँ" title={`${c.name} को हटाएँ?`} onYes={() => post('customer.delete', { uuid: c.uuid })} onDone={() => go({ name: 'khata' })}><p className="text-lg">ग्राहक खाते की सूची से हट जाएगा। पुराने बिल और हिसाब वैसे ही रहेंगे। बाद में सेटिंग की "हटाई हुई चीज़ें" से वापस ला सकते हैं।</p></RemoveButton>}
         </div>
       </Sheet>
+      <Sheet open={view === 'due'} onClose={() => setView(null)} title="पहले हिसाब शून्य करें">
+        <div className="flex flex-col gap-3">
+          <Note bad>{c.balancePaise > 0 ? `${c.name} से ${rupees(c.balancePaise)} लेना बाकी है।` : c.balancePaise < 0 ? `${c.name} का ${rupees(-c.balancePaise)} आपके पास जमा है।` : 'दोनों खातों का हिसाब बराबर नहीं है।'} इसलिए अभी नहीं हटा सकते।</Note>
+          {c.balancePaise > 0 && can('credit.collect') && <BigButton onClick={() => setView('payment')}>पैसे मिल गए</BigButton>}
+          {can('credit.write_off') && <BigButton variant="outline" onClick={() => setView('adjust')}>उधार माफ या सुधार</BigButton>}
+        </div>
+      </Sheet>
+      <Confirm open={!!entry} onClose={() => setEntry(null)} title="यह एंट्री हटाएँ?" danger reason yes="हाँ, हटाएँ" onYes={async (reason) => post('credit.reverse', { entryUuid: await serverUuid('ledger', entry!), reason })}><p className="text-lg">{entry && `${TYPE[entry.txnType] ?? entry.txnType} · ${rupees(entry.amountPaise)} · ${timeHi(entry.createdAt)}`}</p><p className="text-lg">बाकी और गल्ले से इसका असर हट जाएगा। एंट्री "रद्द" लिखकर दिखती रहेगी।</p></Confirm>
       <Confirm open={view === 'monthly'} onClose={() => setView(null)} title="महीने के खाते में डालें?" yes="हाँ, डालें" onYes={() => post('credit.to_monthly', { customerUuid: c.uuid })}><p className="text-lg">{rupees(c.tempPaise)} छोटे उधार से महीने के खाते में चला जाएगा। कुल बाकी वही रहेगा।</p></Confirm>
       <Sheet open={view === 'adjust'} onClose={() => setView(null)} title="उधार माफ या सुधार">{view === 'adjust' && <Adjust c={c} onDone={() => setView(null)} />}</Sheet>
       <Sheet open={view === 'merge'} onClose={() => setView(null)} title="किस खाते में मिलाएँ?">{view === 'merge' && <Merge c={c} onDone={(to) => { setView(null); go({ name: 'customer', id: to }) }} />}</Sheet>

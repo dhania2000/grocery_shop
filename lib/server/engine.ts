@@ -204,6 +204,8 @@ export type StockMove = {
 export async function moveStock(ctx: Ctx, p: Row, m: StockMove) {
   const per = unitsPer(modeOf(p))
   await exec(ctx, 'INSERT IGNORE INTO inventory_balances (product_id, shop_id) VALUES (?,?)', [p.id, ctx.me.shopId])
+  // Work from a phone that was offline may still touch an item that was deleted since: it comes back, switched off, so its stock is never out of sight.
+  if (p.deleted_at) await exec(ctx, 'UPDATE products SET deleted_at=NULL, is_active=0, version=version+1 WHERE id=?', [p.id])
   const b = (await one(ctx, 'SELECT * FROM inventory_balances WHERE product_id=? FOR UPDATE', [p.id]))!
   const oldQty = Number(b.qty_on_hand)
   const qty = Math.round((oldQty + m.qty) * 1000) / 1000
@@ -317,7 +319,7 @@ export async function moveCustomer(ctx: Ctx, customerId: number, m: CustomerMove
     })
   }
   await exec(ctx, `UPDATE customers SET balance_paise = balance_paise + ?, temp_balance_paise = temp_balance_paise + ?,
-      monthly_balance_paise = monthly_balance_paise + ?, version = version + 1 WHERE id=?`, [m.paise, parts.temporary, parts.monthly, customerId])
+      monthly_balance_paise = monthly_balance_paise + ?, version = version + 1${c.deleted_at && !c.merged_into_id ? ', deleted_at=NULL, is_active=1' : ''} WHERE id=?`, [m.paise, parts.temporary, parts.monthly, customerId])
   return split(c.balance_paise, balance, '1100', '2010', ['customer', customerId])
 }
 
@@ -329,7 +331,7 @@ export async function moveSupplier(ctx: Ctx, supplierId: number, m: { type: stri
     uuid: childId(ctx.id, `sl:${m.type}:${m.ref.type}`), shop_id: ctx.me.shopId, supplier_id: supplierId, txn_type: m.type, amount_paise: m.paise,
     balance_after_paise: balance, method: m.method ?? null, ref_type: m.ref.type, ref_id: m.ref.id, note: m.note?.slice(0, 255) ?? null, created_by: ctx.me.id, created_at: ctx.at,
   })
-  await exec(ctx, 'UPDATE suppliers SET balance_paise=?, version=version+1 WHERE id=?', [balance, supplierId])
+  await exec(ctx, 'UPDATE suppliers SET balance_paise=?, version=version+1, deleted_at=NULL, is_active=1 WHERE id=?', [balance, supplierId])
   // Mirror of the customer side: what we owe is a credit in 2000, what we overpaid a debit in 1300.
   return split(-s.balance_paise, -balance, '1300', '2000', ['supplier', supplierId])
 }

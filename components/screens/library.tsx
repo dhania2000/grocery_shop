@@ -1,25 +1,27 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Boxes, PackagePlus, Pencil, Plus, Shapes } from 'lucide-react'
+import { Boxes, ListChecks, PackagePlus, Pencil, Plus, Shapes } from 'lucide-react'
 import type { Product } from '@/lib/db'
-import { ATTRS, cleanQuery, netLabel, searchLibrary, sizeLabel, smallLabel, stateOf, suggest, type Group, type MasterVariant, type ParentView, type TypeView, type View } from '@/lib/library'
-import { markProduct, placeProducts, saveGroup, useLibrary } from '@/lib/library-store'
+import { ATTRS, cleanQuery, netLabel, searchLibrary, sizeLabel, smallLabel, stateOf, suggest, type Cat, type Group, type MasterVariant, type ParentView, type Library, type TypeView, type View } from '@/lib/library'
+import { markProduct, placeProducts, saveGroup, useCategories, useLibrary } from '@/lib/library-store'
 import { fromPaise, priceUnit, qtyLabel, rupees } from '@/lib/money'
-import { getJson, post, useShop } from '@/lib/sync'
+import { getJson, post } from '@/lib/sync'
 import { findIn, speak, spokenSize } from '@/lib/voice'
 import { cn } from '@/lib/utils'
 import { Badge, BigCard, Grid, Say, VariantCard } from '../library/cards'
+import { Setup, unpriced } from '../library/setup'
 import { PhotoChoice, Wizard, type Adding } from '../library/wizard'
 import { Check, Chips, Confirm, Empty, More, Note, Page, Pic, Row, SearchBox, Select, Spin, Text, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { DeleteProduct, RemoveButton } from '../remove'
 import { BigButton, ScreenHeader, Sheet } from '../shared'
 
 const count = (l: { active: boolean }[]) => l.filter((p) => p.active).length
 const has = (n: number, state?: string) => (n ? `${n} दुकान में${state === 'empty' ? ', माल खत्म' : ''}` : 'अभी दुकान में नहीं')
 
-export function LibraryScreen({ parent, type, q, add }: { parent?: string; type?: string; q?: string; add?: 'product' | 'type' | 'variant' }) {
+export function LibraryScreen({ parent, type, q, add, setup }: { parent?: string; type?: string; q?: string; add?: 'product' | 'type' | 'variant'; setup?: 'start' | 'fill' }) {
   const lib = useLibrary()
   const { go } = useNav()
   const { can } = useMe()
@@ -31,28 +33,43 @@ export function LibraryScreen({ parent, type, q, add }: { parent?: string; type?
   const what: Adding | null = adding ?? (!can('product.manage') || !add ? null : add === 'product' ? { kind: 'product', name: q } : !p ? null : add === 'type' ? { kind: 'type', parent: p } : { kind: 'variant', parent: p, type: t })
   const start = (a: Adding) => { setAdding(a); window.scrollTo({ top: 0 }) }
   if (what) return <Wizard what={what} view={view} products={products} onExit={() => (adding ? setAdding(null) : go(p ? { name: 'library', parent: p.uuid, type } : { name: 'library' }))} />
-  if (p && t) return <TypeScreen p={p} t={t} view={view} onAdd={start} />
+  if (setup && can('product.manage')) return <Setup view={view} lib={lib.lib} products={products} start={setup === 'fill' ? 'fill' : undefined} />
+  // One kind only: no screen in between that has a single card on it.
+  if (p && (t ?? single(p))) return <TypeScreen p={p} t={(t ?? single(p))!} view={view} onAdd={start} />
   if (p) return <ParentScreen p={p} view={view} onAdd={start} />
-  return <Shelves view={view} products={products} ready={lib.ready} query={q ?? ''} onAdd={start} />
+  return <Shelves view={view} lib={lib.lib} extra={lib.extra} products={products} ready={lib.ready} query={q ?? ''} onAdd={start} />
 }
 
 /* ---------------- all parent products ---------------- */
 
-function Shelves({ view, products, ready, query, onAdd }: { view: View; products: Product[]; ready: boolean; query: string; onAdd: (a: Adding) => void }) {
+const single = (p: ParentView) => (p.types.length === 1 && !p.direct.length ? p.types[0] : undefined)
+function Shelves({ view, lib, products, ready, query, extra, onAdd }: { view: View; lib?: Library; extra: string[]; products: Product[]; ready: boolean; query: string; onAdd: (a: Adding) => void }) {
   const { go } = useNav()
   const { can } = useMe()
-  const shop = useShop()
   const [q, setQ] = useState(query)
   const [cat, setCat] = useState('सब')
   const [open, setOpen] = useState<Product | null>(null)
   const [tool, setTool] = useState<'arrange' | 'more' | null>(null)
   const manage = can('product.manage')
-  const cats = useMemo(() => ['सब', 'मेरी दुकान में', ...(shop?.categories ?? []).filter((c) => view.parents.some((p) => p.category === c) || view.ungrouped.some((p) => p.category === c))], [shop, view])
-  const order = new Map((shop?.categories ?? []).map((c, n) => [c, n]))
+  const cats = useMemo(() => {
+    const used = new Set([...view.parents.map((p) => p.category), ...view.ungrouped.map((p) => p.category)])
+    return ['सब', 'मेरी दुकान में', ...new Set([...(lib?.cats ?? []).map((c) => c.hi).filter((c) => used.has(c)), ...used])]
+  }, [lib, view])
+  const order = useMemo(() => new Map(cats.map((c, n) => [c, n])), [cats])
   const place = (c: string) => order.get(c) ?? 999
   const shown = view.parents.filter((p) => cat === 'सब' || (cat === 'मेरी दुकान में' ? count(p.products) : p.category === cat)).sort((a, b) => place(a.category) - place(b.category) || a.sort - b.sort)
   const alone = view.ungrouped.filter((p) => p.active && (cat === 'सब' || cat === 'मेरी दुकान में' || p.category === cat))
-  const found = useMemo(() => (q.trim() ? searchLibrary(view, q, spokenSize(q), findIn) : null), [q, view])
+  // Things from another shelf that belong here too, such as sendha salt among the fasting foods.
+  const also = useMemo(() => {
+    const want = new Set(lib?.cats?.find((c) => c.hi === cat)?.also)
+    return want.size ? view.parents.flatMap((p): { p: ParentView; t?: TypeView }[] => (want.has(p.uuid) ? [{ p }] : p.types.filter((t) => want.has(t.uuid)).map((t) => ({ p, t })))) : []
+  }, [lib, cat, view])
+  const found = useMemo(() => {
+    if (!q.trim()) return null
+    const f = searchLibrary(view, q, spokenSize(q), findIn)
+    return { ...f, types: f.types.filter((x) => !single(x.p) || x.t.nameHi !== x.p.nameHi || !f.parents.includes(x.p)) }
+  }, [q, view])
+  const left = unpriced(products).length
   const sized = !!found && spokenSize(q) !== undefined && found.products.length + found.masters.length > 0
   const hits = found && [...found.products.map((p) => p.nameHi), ...found.types.map((x) => x.t.nameHi), ...found.parents.map((p) => p.nameHi)]
   const openProduct = products.find((p) => p.uuid === open?.uuid)
@@ -63,6 +80,8 @@ function Shelves({ view, products, ready, query, onAdd }: { view: View; products
       <Page>
         <SearchBox value={q} onChange={setQ} placeholder="सामान, ब्रांड या साइज़ खोजें" />
         {manage && <BigButton variant="accent" onClick={() => onAdd({ kind: 'product', name: found && !hits!.length ? cleanQuery(q) : undefined })}><PackagePlus className="size-7" aria-hidden="true" />नया सामान जोड़ें</BigButton>}
+        {manage && ready && !found && <BigButton variant="outline" onClick={() => go({ name: 'library', setup: 'start' })}><ListChecks className="size-7" aria-hidden="true" />एक साथ बहुत सारा सामान चुनें</BigButton>}
+        {manage && !found && left > 0 && <BigButton variant="outline" onClick={() => go({ name: 'library', setup: 'fill' })}>भाव भरें ({left} बाकी)</BigButton>}
         {!ready && <Note>सबकी सूची अभी इस फ़ोन पर नहीं आई। इंटरनेट चालू रखें, अपने-आप आ जाएगी।</Note>}
         {found ? (
           <div className="flex flex-col gap-4">
@@ -78,17 +97,16 @@ function Shelves({ view, products, ready, query, onAdd }: { view: View; products
             <Chips label="श्रेणी" options={cats.map((c) => [c, c] as const)} value={cat} onChange={setCat} />
             {manage && ready && view.ungrouped.length > 0 && <button type="button" onClick={() => setTool('arrange')} className="flex min-h-16 items-center gap-3 rounded-3xl border-2 border-dashed border-primary p-3 text-left text-lg font-semibold"><Shapes className="size-7 shrink-0 text-primary" aria-hidden="true" />{view.ungrouped.length} सामान अभी किसी प्रकार में नहीं हैं। देखकर रखें।</button>}
             <Grid>
-              {shown.map((p) => <ParentCard key={p.uuid} p={p} />)}
-              {alone.map((p) => <VariantCard key={p.uuid} p={p} onClick={() => setOpen(p)} />)}
+              <More key={cat} list={[...(cat === 'सब' ? [] : alone), ...shown, ...also, ...(cat === 'सब' ? alone : [])]}>{(x) => ('p' in x ? (x.t ? <TypeCard key={x.t.uuid} t={x.t} p={x.p} /> : <ParentCard key={x.p.uuid} p={x.p} />) : 'types' in x ? <ParentCard key={x.uuid} p={x} /> : <VariantCard key={x.uuid} p={x} onClick={() => setOpen(x)} />)}</More>
             </Grid>
-            {!shown.length && !alone.length && <Empty>यहाँ अभी कुछ नहीं</Empty>}
+            {!shown.length && !alone.length && !also.length && <Empty>यहाँ अभी कुछ नहीं</Empty>}
             {manage && <BigButton variant="outline" onClick={() => setTool('more')}>छुपाए हुए और भेजे गए सामान</BigButton>}
           </>
         )}
       </Page>
       <Sheet open={!!openProduct} onClose={() => setOpen(null)} title={openProduct?.nameHi ?? ''}>{openProduct && <ProductSheet p={openProduct} view={view} products={products} onClose={() => setOpen(null)} />}</Sheet>
       <Sheet open={tool === 'arrange'} onClose={() => setTool(null)} title="सामान सही जगह रखें">{tool === 'arrange' && <Arrange view={view} onDone={() => setTool(null)} />}</Sheet>
-      <Sheet open={tool === 'more'} onClose={() => setTool(null)} title="छुपाए हुए और भेजे गए">{tool === 'more' && <Extras view={view} onOpen={(g) => go(g.level === 'parent' ? { name: 'library', parent: g.uuid } : { name: 'library', parent: g.parentUuid ?? undefined, type: g.uuid })} />}</Sheet>
+      <Sheet open={tool === 'more'} onClose={() => setTool(null)} title="छुपाए हुए और भेजे गए">{tool === 'more' && <Extras view={view} cats={lib?.cats ?? []} extra={extra} onOpen={(g) => go(g.level === 'parent' ? { name: 'library', parent: g.uuid } : { name: 'library', parent: g.parentUuid ?? undefined, type: g.uuid })} />}</Sheet>
     </div>
   )
 }
@@ -166,25 +184,28 @@ function TypeScreen({ p, t, view, onAdd }: { p: ParentView; t: TypeView; view: V
   const { can } = useMe()
   const [edit, setEdit] = useState(false)
   const manage = can('product.manage')
+  const only = single(p)?.uuid === t.uuid
+  const g = only ? p : t
   const rest = t.masters.filter((m) => !m.product)
   return (
     <div className="pb-6">
-      <ScreenHeader title={t.nameHi} back={{ name: 'library', parent: p.uuid }} />
+      <ScreenHeader title={g.nameHi} back={only ? { name: 'library' } : { name: 'library', parent: p.uuid }} />
       <Page>
-        <Hero g={t} photo={t.photo} sample={t.sample} onEdit={manage ? () => setEdit(true) : undefined} />
+        <Hero g={g} photo={t.photo} sample={t.sample} onEdit={manage ? () => setEdit(true) : undefined} />
         <Goods list={t.products} photo={t.photo} view={view} title="दुकान में चालू" />
         {rest.length > 0 && <><H>सूची में है, दुकान में जोड़ें</H><Grid>{rest.map(({ v }) => <MasterCard key={v.uuid} v={v} t={t} onClick={manage ? () => onAdd({ kind: 'master', parent: p, type: t, master: v }) : undefined} />)}</Grid></>}
         {!rest.length && !t.products.length && <Empty>इसमें अभी कुछ नहीं है</Empty>}
         {manage && <BigButton variant="accent" onClick={() => onAdd({ kind: 'variant', parent: p, type: t })}><Plus className="size-6" aria-hidden="true" />नया वैरिएंट जोड़ें</BigButton>}
+        {manage && only && <BigButton variant="outline" onClick={() => onAdd({ kind: 'type', parent: p })}><Shapes className="size-6" aria-hidden="true" />नया प्रकार जोड़ें</BigButton>}
       </Page>
-      <Sheet open={edit} onClose={() => setEdit(false)} title={`${t.nameHi} बदलें`}>{edit && <EditGroup g={t} view={view} busyWith={count(t.products)} onDone={() => setEdit(false)} />}</Sheet>
+      <Sheet open={edit} onClose={() => setEdit(false)} title={`${g.nameHi} बदलें`}>{edit && <EditGroup g={g} view={view} busyWith={count(t.products)} onDone={() => setEdit(false)} />}</Sheet>
     </div>
   )
 }
 
 function EditGroup({ g, view, busyWith, onDone }: { g: Group; view: View; busyWith: number; onDone: () => void }) {
   const { go } = useNav()
-  const shop = useShop()
+  const cats = useCategories(g.category)
   // The card may be showing its parent's photo; only a photo of its own is kept.
   const now = view.groups.get(g.uuid) ?? g
   const [f, setF] = useState({ nameHi: now.nameHi, nameEn: now.nameEn ?? '', roman: now.roman ?? '', aliases: now.aliases.join(', '), category: now.category, image: now.image, parentUuid: now.parentUuid })
@@ -203,10 +224,11 @@ function EditGroup({ g, view, busyWith, onDone }: { g: Group; view: View; busyWi
       <Text label="बोलचाल का नाम (अंग्रेज़ी अक्षरों में)" value={f.roman} onChange={(roman) => setF({ ...f, roman })} placeholder="cheeni" />
       <Text label="दूसरे नाम (कॉमा लगाकर)" value={f.aliases} onChange={(aliases) => setF({ ...f, aliases })} mic />
       {g.level === 'type' ? <Select label="किस मुख्य सामान में" value={f.parentUuid ?? ''} onChange={(parentUuid) => setF({ ...f, parentUuid })}>{view.parents.map((p) => <option key={p.uuid} value={p.uuid}>{p.nameHi}</option>)}</Select>
-        : <Select label="श्रेणी" value={f.category} onChange={(category) => setF({ ...f, category })}>{[...new Set([f.category, ...(shop?.categories ?? [])])].map((c) => <option key={c}>{c}</option>)}</Select>}
+        : <Select label="श्रेणी" value={f.category} onChange={(category) => setF({ ...f, category })}>{cats.map((c) => <option key={c}>{c}</option>)}</Select>}
       <BigButton disabled={busy || !f.nameHi.trim()} onClick={() => void save()}>सेव करें</BigButton>
       {now.active ? (busyWith ? <p className="text-muted-foreground">इसमें {busyWith} सामान चालू हैं, इसलिए इसे छुपा नहीं सकते। पहले उन्हें बंद करें।</p> : <BigButton variant="outline" disabled={busy} onClick={() => void save(false)}>लाइब्रेरी से छुपाएँ</BigButton>) : <BigButton variant="accent" disabled={busy} onClick={() => void save(true)}>फिर से चालू करें</BigButton>}
       {now.own && <Offer group={g.uuid} />}
+      {now.own && !busyWith && <RemoveButton label={g.level === 'type' ? 'यह प्रकार हटाएँ' : 'यह मुख्य सामान हटाएँ'} title={`${now.nameHi} हटाएँ?`} onYes={() => post('group.delete', { uuid: g.uuid })} onDone={() => { onDone(); go(g.level === 'type' ? { name: 'library', parent: now.parentUuid! } : { name: 'library' }) }}><p className="text-lg">यह आपका बनाया हुआ है और हमेशा के लिए हट जाएगा।</p></RemoveButton>}
     </div>
   )
 }
@@ -244,6 +266,7 @@ function ProductSheet({ p, view, products, onClose }: { p: Product; view: View; 
         <Check label="बिल में सबसे ऊपर रखें" checked={p.favorite} onChange={(favorite) => void run(() => markProduct(p.uuid, { favorite }))} />
         {p.active ? <BigButton variant="outline" onClick={() => setAsk(true)}>इसे बेचना बंद करें</BigButton> : <BigButton variant="accent" disabled={busy} onClick={() => void run(() => markProduct(p.uuid, { active: true }), 'फिर से चालू')}>फिर से चालू करें</BigButton>}
         {p.groupUuid && !p.masterUuid && <Offer product={p.uuid} />}
+        <DeleteProduct p={p} onDone={onClose} />
       </>}
       <Confirm open={ask} onClose={() => setAsk(false)} title="बेचना बंद करें?" yes="हाँ, बंद करें" onYes={() => markProduct(p.uuid, { active: false })}><p className="text-lg">{p.nameHi} बिल में नहीं दिखेगा। पुराने बिल और हिसाब वैसे ही रहेंगे। बाद में फिर चालू कर सकते हैं।{p.stock > 0 && ` अभी ${qtyLabel(p, p.stock)} माल बचा है।`}</p></Confirm>
     </div>
@@ -310,7 +333,7 @@ function Arrange({ view, onDone }: { view: View; onDone: () => void }) {
 type Review = { id: number; status: 'pending' | 'approved' | 'rejected'; note: string | null; mine: boolean; name: string; level: 'parent' | 'type' | 'variant'; category: string | null; image: string | null; parent: string | null }
 const LEVEL = { parent: 'मुख्य सामान', type: 'प्रकार', variant: 'वैरिएंट' }
 const STATUS = { pending: 'देखना बाकी', approved: 'मंज़ूर', rejected: 'नहीं माना' }
-function Extras({ view, onOpen }: { view: View; onOpen: (g: Group) => void }) {
+function Extras({ view, cats, extra, onOpen }: { view: View; cats: Cat[]; extra: string[]; onOpen: (g: Group) => void }) {
   const { can } = useMe()
   const [data, setData] = useState<{ host: boolean; list: Review[] } | null>(null)
   const [error, setError] = useState('')
@@ -320,6 +343,7 @@ function Extras({ view, onOpen }: { view: View; onOpen: (g: Group) => void }) {
   const decide = (id: number, approve: boolean) => run(async () => { await post('library.decide', { id, approve }); await load() }, approve ? 'सबकी सूची में जुड़ गया' : 'मना कर दिया')
   return (
     <div className="flex flex-col gap-4">
+      {can('settings.manage') && cats.filter((c) => c.optional).map((c) => <Check key={c.code} label={`${c.hi} भी बेचते हैं`} checked={extra.includes(c.code)} onChange={(v) => void run(() => post('settings.save', { settings: { library_optional: (v ? [...extra, c.code] : extra.filter((x) => x !== c.code)).join(',') } }), v ? 'सूची में आ गया' : 'सूची से हट गया')} />)}
       <H>छुपाए हुए</H>
       {view.hidden.map((g) => <Row key={g.uuid} icon={<Pic src={g.image} alt={g.nameHi} className="size-12" />} title={g.nameHi} sub={LEVEL[g.level]} right={<span className="text-base">चालू करें</span>} onClick={async () => { if (await run(() => saveGroup({ ...g, active: true }), 'फिर से चालू')) onOpen(g) }} />)}
       {!view.hidden.length && <p className="text-muted-foreground">कुछ छुपाया नहीं है</p>}

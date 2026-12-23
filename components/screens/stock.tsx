@@ -12,10 +12,12 @@ import { post, useShop } from '@/lib/sync'
 import { Check, Chips, Empty, More, Note, Page, Pic, Row, Rs, SearchBox, Select, Text, useProducts, useRun } from '../kit'
 import { useMe } from '../me'
 import { useNav } from '../nav'
+import { DeleteProduct, heldQty, Removed, RemoveButton } from '../remove'
+import { unpriced } from '../library/setup'
 import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 
 type Tab = 'all' | 'low' | 'expiry' | 'off'
-type Tool = 'menu' | 'count' | 'bulk' | 'import' | null
+type Tool = 'menu' | 'count' | 'bulk' | 'import' | 'delete' | 'gone' | null
 
 export function StockScreen() {
   const products = useProducts(true)
@@ -50,11 +52,13 @@ export function StockScreen() {
       <Sheet open={tool === 'menu'} onClose={() => setTool(null)} title="माल के काम">
         <div className="flex flex-col gap-3">
           {can('stock.adjust') && <BigButton variant="outline" onClick={() => setTool('count')}>माल की गिनती करें</BigButton>}
-          {can('product.manage') && <><BigButton variant="outline" onClick={() => setTool('bulk')}>कई सामान का भाव बदलें</BigButton><BigButton variant="outline" onClick={() => setTool('import')}>Excel / CSV से सूची चढ़ाएँ</BigButton></>}
+          {can('product.manage') && <><BigButton variant="outline" onClick={() => setTool('bulk')}>कई सामान का भाव बदलें</BigButton><BigButton variant="outline" onClick={() => setTool('delete')}>कई सामान एक साथ हटाएँ</BigButton><BigButton variant="outline" onClick={() => setTool('gone')}>हटाया हुआ वापस लाएँ</BigButton><BigButton variant="outline" onClick={() => setTool('import')}>Excel / CSV से सूची चढ़ाएँ</BigButton></>}
           {can('data.export') && <BigButton variant="outline" onClick={() => download('samaan.csv', toCsv([HEAD, ...(products ?? []).map((p) => [p.nameHi, p.nameEn, p.category, MODE_TEXT[p.mode], p.pricePaise / 100, can('product.view_cost') ? p.costPaise / 100 : '', p.stock / unitsPer(p.mode), p.minStock / unitsPer(p.mode), (p.mrpPaise ?? 0) / 100, p.brand ?? '', p.aliases.join('; ')])]))}>सूची डाउनलोड करें</BigButton>}
         </div>
       </Sheet>
       <Sheet open={tool === 'bulk'} onClose={() => setTool(null)} title="भाव बदलें">{tool === 'bulk' && <Bulk products={(products ?? []).filter((p) => p.active)} onDone={() => setTool(null)} />}</Sheet>
+      <Sheet open={tool === 'delete'} onClose={() => setTool(null)} title="कई सामान हटाएँ">{tool === 'delete' && <DeleteMany products={products ?? []} onDone={() => setTool(null)} />}</Sheet>
+      <Sheet open={tool === 'gone'} onClose={() => setTool(null)} title="हटाई हुई चीज़ें">{tool === 'gone' && <div className="flex flex-col gap-3"><Removed /></div>}</Sheet>
       <Sheet open={tool === 'import'} onClose={() => setTool(null)} title="सूची चढ़ाएँ">{tool === 'import' && <Import products={products ?? []} onDone={() => setTool(null)} />}</Sheet>
     </div>
   )
@@ -83,6 +87,7 @@ function Actions({ p, onDone }: { p: Product; onDone: () => void }) {
       </dl>
       {can('product.manage') && <><BigButton variant="outline" onClick={() => go({ name: 'product', id: p.uuid })}>नाम, फोटो, भाव बदलें</BigButton><BigButton variant="outline" onClick={() => setView(view === 'offer' ? null : 'offer')}>कुछ दिन का सस्ता भाव</BigButton></>}
       {view === 'offer' && <div className="flex flex-col gap-3 rounded-2xl border-2 p-3"><Rs label={`सस्ता भाव / ${priceUnit(p)}`} value={price} onChange={setPrice} /><Field label="कब तक"><input type="date" value={until} onChange={(e) => setUntil(e.target.value)} className={inputClass} /></Field><BigButton disabled={busy || !until || toPaise(price) <= 0} onClick={async () => { if (await run(() => post('product.offer', { productUuid: p.uuid, pricePaise: toPaise(price), until }), 'सस्ता भाव चालू')) onDone() }}>चालू करें</BigButton></div>}
+      {can('product.manage') && unpriced([p]).length > 0 && <BigButton onClick={() => go({ name: 'library', setup: 'fill' })}>भाव भरें</BigButton>}
       {can('stock.adjust') && <BigButton variant="outline" onClick={() => setView(view === 'less' ? null : 'less')}>खराब, गुम या घर में लिया</BigButton>}
       {view === 'less' && (
         <div className="flex flex-col gap-3 rounded-2xl border-2 p-3">
@@ -93,6 +98,7 @@ function Actions({ p, onDone }: { p: Product; onDone: () => void }) {
           <BigButton variant="danger" disabled={busy || change === 0} onClick={async () => { if (await run(() => post('stock.adjust', { productUuid: p.uuid, change, reason, note: note || null }), 'सेव हो गया')) onDone() }}>{up ? 'बढ़ाएँ' : 'घटाएँ'}</BigButton>
         </div>
       )}
+      <DeleteProduct p={p} onDone={onDone} />
     </div>
   )
 }
@@ -113,6 +119,29 @@ function Count({ products, onDone }: { products: Product[]; onDone: () => void }
           <label key={p.uuid} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm"><span className="flex-1"><span className="block font-heading text-lg font-bold">{p.nameHi}</span><span className="text-muted-foreground">हिसाब में {qtyLabel(p, has)}</span>{diff !== 0 && <span className="block font-semibold text-destructive">{diff > 0 ? '+' : '−'}{qtyLabel(p, Math.abs(diff))}</span>}</span><input inputMode="decimal" aria-label={`${p.nameHi} गिना हुआ (${priceUnit(p)})`} placeholder={priceUnit(p)} value={n[p.uuid] ?? ''} onChange={(e) => setN({ ...n, [p.uuid]: e.target.value.replace(/[^\d.]/g, '') })} className={`${inputClass} max-w-32 text-right`} /></label>) }}</More>
       </Page>
       <div className="fixed inset-x-0 bottom-16 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56"><BigButton className="w-full" disabled={busy || !items.length} onClick={async () => { if (await run(() => post('stock.count', { items }), 'गिनती सेव हो गई')) onDone() }}>{items.length} सामान की गिनती सेव करें</BigButton></div>
+    </div>
+  )
+}
+
+function DeleteMany({ products, onDone }: { products: Product[]; onDone: () => void }) {
+  const { can } = useMe()
+  const [q, setQ] = useState('')
+  const [bare, setBare] = useState(false)
+  const [on, setOn] = useState(new Set<string>())
+  const list = search(products.filter((p) => !bare || (p.pricePaise <= 0 && heldQty(p) === 0)), q, productFields)
+  const picked = products.filter((p) => on.has(p.uuid))
+  const full = picked.filter((p) => heldQty(p) !== 0)
+  return (
+    <div className="flex flex-col gap-3">
+      <SearchBox value={q} onChange={setQ} placeholder="सामान खोजें" />
+      <Check label="सिर्फ वही जिनमें न भाव है, न माल" checked={bare} onChange={(v) => { setBare(v); setOn(new Set()) }} />
+      <div className="grid grid-cols-2 gap-2"><BigButton variant="outline" disabled={!list.length} onClick={() => setOn(new Set([...on, ...list.map((p) => p.uuid)].slice(0, 500)))}>सब चुनें ({list.length})</BigButton><BigButton variant="outline" disabled={!on.size} onClick={() => setOn(new Set())}>कोई नहीं</BigButton></div>
+      <More list={list} step={40}>{(p) => <Check key={p.uuid} label={`${p.nameHi}${heldQty(p) ? ` · ${qtyLabel(p, heldQty(p))} बचा` : ''}`} checked={on.has(p.uuid)} onChange={(v) => setOn((o) => { const n = new Set(o); if (v) n.add(p.uuid); else n.delete(p.uuid); return n })} />}</More>
+      {picked.length > 0 && <div className="sticky bottom-0 bg-background py-2 [&>button]:w-full"><RemoveButton label={`${picked.length} सामान हटाएँ`} title={`${picked.length} सामान हटाएँ?`} onYes={() => post('product.delete', { uuids: picked.map((p) => p.uuid), writeOff: full.length > 0 })} onDone={onDone}>
+        <p className="text-lg">{picked.slice(0, 6).map((p) => p.nameHi).join(', ')}{picked.length > 6 && ` और ${picked.length - 6}`}</p>
+        {full.length > 0 && <Note bad>{full.length} सामान में अभी माल बचा है। वह नुकसान में लिखा जाएगा।{!can('stock.adjust') && ' इसकी अनुमति आपको नहीं है।'}</Note>}
+        <p className="text-lg">पुराने बिल और हिसाब वैसे ही रहेंगे। बाद में वापस भी ला सकते हैं।</p>
+      </RemoveButton></div>}
     </div>
   )
 }

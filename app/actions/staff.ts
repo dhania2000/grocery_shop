@@ -155,6 +155,21 @@ export async function setStaffActive(id: number, active: boolean): Promise<Actio
   }
 }
 
+/** The person leaves the shop: signed out everywhere, off the list, and the email is free again. Bills they made keep their name. */
+export async function deleteStaff(id: number): Promise<ActionResult> {
+  try {
+    const me = await requirePermission('user.manage')
+    await loadManagedStaff(id, me)
+    const pool = getPool()
+    await pool.execute(`UPDATE users SET status = 'inactive', email = NULL, deleted_at = UTC_TIMESTAMP() WHERE id = ?`, [id])
+    await pool.execute('UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP() WHERE user_id = ? AND revoked_at IS NULL', [id])
+    await audit(pool, { shopId: me.shopId, userId: me.id, action: 'staff_delete', entityType: 'user', entityId: id, ip: await clientIp() })
+    return { ok: true }
+  } catch (e) {
+    return fail(e)
+  }
+}
+
 export async function resetStaffPassword(id: number, password: string): Promise<ActionResult> {
   try {
     const me = await requirePermission('user.manage')

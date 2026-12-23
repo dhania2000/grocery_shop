@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { RowDataPacket } from 'mysql2/promise'
-import type { Attrs, Group, Library, MasterVariant } from '@/lib/library'
+import type { Attrs, Group, Library, MasterVariant, Pack } from '@/lib/library'
 import type { Me } from '@/lib/permissions'
 import { UserError } from './errors'
 import { getPool, HOST_SHOP } from './mysql'
@@ -20,7 +20,7 @@ export const json = <T,>(v: unknown, none: T): T => { if (!v) return none; if (t
 export function sizes(s: string) {
   const [unit, ...list] = s.split(' ')
   if (unit === 'p') return [{ mode: 'packed', net: null as number | null, unit: null as string | null }]
-  const base = unit === 'm' ? 'ml' : 'g'
+  const base = unit === 'm' ? 'ml' : unit === 'n' ? 'pc' : 'g'
   return list.map(Number).map((n) => (n ? { mode: 'packed', net: n, unit: base } : { mode: unit === 'm' ? 'loose_volume' : 'loose_weight', net: null, unit: null }))
 }
 
@@ -49,15 +49,28 @@ async function prepare() {
     }
     if ((await q('SELECT 1 FROM catalog_groups WHERE seed_rev=? LIMIT 1', [SEED_REV])).length) return
     await conn.beginTransaction()
-    const group = 'INSERT INTO catalog_groups (uuid, parent_id, level, category, name_hi, name_en, aliases, image, sell_mode, sort_order, seed_rev) VALUES ? ON DUPLICATE KEY UPDATE parent_id=VALUES(parent_id), category=VALUES(category), name_hi=VALUES(name_hi), name_en=VALUES(name_en), aliases=VALUES(aliases), image=COALESCE(VALUES(image), image), sell_mode=VALUES(sell_mode), sort_order=VALUES(sort_order), seed_rev=VALUES(seed_rev)'
+    const group = 'INSERT INTO catalog_groups (uuid, parent_id, level, category, name_hi, name_en, aliases, image, sell_mode, sort_order, seed_rev) VALUES ? ON DUPLICATE KEY UPDATE parent_id=VALUES(parent_id), category=VALUES(category), name_hi=VALUES(name_hi), name_en=VALUES(name_en), aliases=VALUES(aliases), image=COALESCE(VALUES(image), image), sell_mode=VALUES(sell_mode), is_active=1, sort_order=VALUES(sort_order), seed_rev=VALUES(seed_rev)'
+    const many = async (s: string, list: unknown[][]) => { for (let n = 0; n < list.length; n += 500) await conn.query(s, [list.slice(n, n + 500)]) }
     const idsOf = async () => new Map((await q('SELECT id, uuid FROM catalog_groups WHERE shop_id IS NULL')).map((r) => [r.uuid as string, r.id as number]))
     const image = (x: object) => ('image' in x ? (x.image as string) : null)
-    await conn.query(group, [seed.map((p, n) => [seedId(p.code), null, 'parent', p.category, p.hi, p.en, JSON.stringify(p.aliases), image(p), sizes(p.sizes)[0].mode, n * 10, SEED_REV])])
+    // An entry keeps its id when it moves to another family, so a shop's items stay linked to it.
+    await many(group, seed.parents.map((p, n) => [seedId(p.id), null, 'parent', p.category, p.hi, p.en, JSON.stringify(p.aliases), image(p), sizes(p.sizes)[0].mode, n * 10, SEED_REV]))
     let ids = await idsOf()
-    await conn.query(group, [seed.flatMap((p) => p.types.map((t, n) => [seedId(`${p.code}/${t.code}`), ids.get(seedId(p.code)), 'type', p.category, t.hi, t.en, JSON.stringify(t.aliases), image(t), sizes(('sizes' in t && t.sizes) || p.sizes)[0].mode, n * 10, SEED_REV]))])
+    await many(group, seed.parents.flatMap((p) => p.types.map((t, n) => [seedId(t.id), ids.get(seedId(p.id)), 'type', p.category, t.hi, t.en, JSON.stringify(t.aliases), image(t), sizes(('sizes' in t && t.sizes) || p.sizes)[0].mode, n * 10, SEED_REV])))
     ids = await idsOf()
-    const variants = seed.flatMap((p) => p.types.flatMap((t) => sizes(('sizes' in t && t.sizes) || p.sizes).map((v, n) => [seedId(`${p.code}/${t.code}/${v.mode === 'packed' ? v.net ?? 'pc' : 'loose'}`), ids.get(seedId(`${p.code}/${t.code}`)), v.mode, v.net, v.unit, n * 10, SEED_REV])))
-    await conn.query('INSERT INTO catalog_variants (uuid, group_id, sell_mode, net_qty, net_unit, sort_order, seed_rev) VALUES ? ON DUPLICATE KEY UPDATE group_id=VALUES(group_id), sell_mode=VALUES(sell_mode), net_qty=VALUES(net_qty), net_unit=VALUES(net_unit), sort_order=VALUES(sort_order), seed_rev=VALUES(seed_rev)', [variants])
+    const variants = seed.parents.flatMap((p) => p.types.flatMap((t) => sizes(('sizes' in t && t.sizes) || p.sizes).map((v, n) => [seedId(`${t.id}/${v.mode === 'packed' ? v.net ?? 'pc' : 'loose'}`), ids.get(seedId(t.id)), v.mode, v.net, v.unit, n * 10, SEED_REV])))
+    await many('INSERT INTO catalog_variants (uuid, group_id, sell_mode, net_qty, net_unit, sort_order, seed_rev) VALUES ? ON DUPLICATE KEY UPDATE group_id=VALUES(group_id), sell_mode=VALUES(sell_mode), net_qty=VALUES(net_qty), net_unit=VALUES(net_unit), is_active=1, sort_order=VALUES(sort_order), seed_rev=VALUES(seed_rev)', variants)
+    // What an older list had and this one does not: put away, unless a shop keeps something in it. Never deleted.
+    await conn.query('UPDATE catalog_variants SET is_active=0 WHERE seed_rev IS NOT NULL AND seed_rev<>?', [SEED_REV])
+    // A shop's own wording of a type follows it to its new family.
+    await conn.query(`UPDATE catalog_groups o JOIN catalog_groups m ON m.id=o.master_id JOIN catalog_groups p ON p.id=o.parent_id SET o.parent_id=m.parent_id
+        WHERE o.level='type' AND p.shop_id IS NULL AND p.seed_rev IS NOT NULL AND p.seed_rev<>? AND m.seed_rev=?`, [SEED_REV, SEED_REV])
+    for (const level of ['type', 'parent']) {
+      const old = await q(`SELECT g.id FROM catalog_groups g WHERE g.shop_id IS NULL AND g.level=? AND g.is_active=1 AND g.seed_rev IS NOT NULL AND g.seed_rev<>?
+          AND NOT EXISTS (SELECT 1 FROM products p WHERE p.group_id=g.id AND p.deleted_at IS NULL) AND NOT EXISTS (SELECT 1 FROM catalog_groups c WHERE c.parent_id=g.id AND c.is_active=1)`, [level, SEED_REV])
+      if (old.length) await conn.query('UPDATE catalog_groups SET is_active=0 WHERE id IN (?)', [old.map((r) => r.id)])
+    }
+    await conn.query('UPDATE catalog_groups o JOIN catalog_groups m ON m.id=o.master_id SET o.is_active=0 WHERE m.is_active=0 AND m.seed_rev<>?', [SEED_REV])
     await conn.commit()
   } catch (e) {
     await conn.rollback().catch(() => {})
@@ -104,7 +117,10 @@ export async function masterLibrary(): Promise<Library> {
   const [rev, groups, variants] = await Promise.all([libraryRev(),
     q('SELECT g.*, p.uuid parent FROM catalog_groups g LEFT JOIN catalog_groups p ON p.id=g.parent_id WHERE g.shop_id IS NULL AND g.is_active=1 ORDER BY g.id'),
     q('SELECT v.*, g.uuid gu FROM catalog_variants v JOIN catalog_groups g ON g.id=v.group_id WHERE v.is_active=1 ORDER BY v.group_id, v.sort_order, v.id')])
-  return { rev, groups: groups.map(wire), variants: variants.map((v): MasterVariant => ({ uuid: v.uuid, groupUuid: v.gu, mode: MODE[v.sell_mode], ...(v.net_qty === null ? {} : { netQty: Number(v.net_qty), netUnit: v.net_unit }), ...(v.brand ? { brand: v.brand } : {}), ...(v.attributes ? { attrs: json<Attrs>(v.attributes, {}) } : {}), ...(v.image ? { image: v.image } : {}) })) }
+  const at = new Set(groups.map((g) => g.uuid as string))
+  const link = (list: string[]) => list.map(seedId).filter((u) => at.has(u))
+  return { rev, cats: seed.categories.map((c) => ({ code: c.code, hi: c.hi, en: c.en, ...('optional' in c && c.optional ? { optional: true } : {}), also: link(c.also) })), packs: seed.packs.map((p) => ({ code: p.code, hi: p.hi, en: p.en, first: p.first as Pack['first'], items: link(p.items) })),
+    groups: groups.map(wire), variants: variants.map((v): MasterVariant => ({ uuid: v.uuid, groupUuid: v.gu, mode: MODE[v.sell_mode], ...(v.net_qty === null ? {} : { netQty: Number(v.net_qty), netUnit: v.net_unit }), ...(v.brand ? { brand: v.brand } : {}), ...(v.attributes ? { attrs: json<Attrs>(v.attributes, {}) } : {}), ...(v.image ? { image: v.image } : {}) })) }
 }
 
 /** Only this shop's own parents and types, and its own wording for shared ones. */

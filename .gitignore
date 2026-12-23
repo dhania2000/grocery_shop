@@ -32,3 +32,5 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 !.env.example
+# masters and state of the photo batches
+/product-images/

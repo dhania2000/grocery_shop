@@ -105,6 +105,11 @@ export async function saveProduct(p: ProductInput) {
   return p.uuid ?? id
 }
 
+/** First price, cost and stock of items that were chosen from the library. */
+export const fillProducts = (rows: { uuid: string; pricePaise: number; costPaise?: number; stock: number }[]) => send('product.fill', { rows }, {
+  apply: async () => { for (const r of rows) await db.products.where('uuid').equals(r.uuid).modify((p) => { p.pricePaise = r.pricePaise; if (r.costPaise !== undefined) p.costPaise = r.costPaise; p.stock += r.stock }) },
+})
+
 export async function addExpense(e: { category: string; tender: Tender; kind: Expense['kind']; vendor?: string; note?: string; recurrence?: 'none' | 'monthly' | 'yearly'; attachmentId?: number }) {
   if (e.tender.paise <= 0) throw new Error('रकम डालें')
   return send('expense.create', { ...e, vendor: text(e.vendor), note: text(e.note) }, {

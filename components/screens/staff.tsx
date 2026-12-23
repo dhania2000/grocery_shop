@@ -1,11 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { createStaff, listStaff, resetStaffPassword, setStaffActive, type ActionResult, type StaffRow } from '@/app/actions/staff'
+import { createStaff, deleteStaff, listStaff, resetStaffPassword, setStaffActive, type ActionResult, type StaffRow } from '@/app/actions/staff'
 import { emailOf } from '@/lib/email'
 import { timeHi } from '@/lib/money'
 import { getJson, post } from '@/lib/sync'
 import { Card, Check, Note, Page, Row, Select, Spin, Text, useRun } from '../kit'
+import { RemoveButton } from '../remove'
 import { BigButton, ScreenHeader, Sheet } from '../shared'
 
 type Role = { code: string; name: string; fixed: number; permissions: string | null }
@@ -48,7 +49,7 @@ function Change({ s, onDone }: { s: StaffRow; onDone: () => void }) {
   const [pw, setPw] = useState('')
   const [busy, run] = useRun()
   const on = s.status === 'active'
-  return <div className="flex flex-col gap-4"><p className="text-lg">{s.roleHi} · {s.login}</p><Text label="नया पासवर्ड दें" type="password" autoComplete="new-password" value={pw} onChange={setPw} /><BigButton disabled={busy || pw.length < 8} onClick={async () => { if (await run(() => must(resetStaffPassword(s.id, pw)), 'पासवर्ड बदल गया')) onDone() }}>पासवर्ड बदलें</BigButton><BigButton variant={on ? 'danger' : 'primary'} disabled={busy} onClick={async () => { if (await run(() => must(setStaffActive(s.id, !on)), on ? 'खाता बंद कर दिया' : 'खाता चालू कर दिया')) onDone() }}>{on ? 'खाता बंद करें (हर फ़ोन से निकल जाएगा)' : 'खाता चालू करें'}</BigButton></div>
+  return <div className="flex flex-col gap-4"><p className="text-lg">{s.roleHi} · {s.login}</p><Text label="नया पासवर्ड दें" type="password" autoComplete="new-password" value={pw} onChange={setPw} /><BigButton disabled={busy || pw.length < 8} onClick={async () => { if (await run(() => must(resetStaffPassword(s.id, pw)), 'पासवर्ड बदल गया')) onDone() }}>पासवर्ड बदलें</BigButton><BigButton variant={on ? 'danger' : 'primary'} disabled={busy} onClick={async () => { if (await run(() => must(setStaffActive(s.id, !on)), on ? 'खाता बंद कर दिया' : 'खाता चालू कर दिया')) onDone() }}>{on ? 'खाता बंद करें (हर फ़ोन से निकल जाएगा)' : 'खाता चालू करें'}</BigButton><RemoveButton label="कर्मचारी हटाएँ" title={`${s.name} को हटाएँ?`} onYes={() => must(deleteStaff(s.id))} onDone={onDone}><p className="text-lg">हर फ़ोन से निकल जाएगा और दोबारा लॉगिन नहीं कर पाएगा। इनके बनाए बिल वैसे ही रहेंगे।</p></RemoveButton></div>
 }
 const MODULE: Record<string, string> = { sales: 'बिक्री', credit: 'उधार', customers: 'ग्राहक', products: 'सामान', inventory: 'माल', purchase: 'खरीद', suppliers: 'सप्लायर', services: 'ऑनलाइन काम', banking: 'बैंक सेवा', cash: 'गल्ला', expenses: 'खर्च', reports: 'रिपोर्ट', settings: 'सेटिंग', users: 'कर्मचारी' }
 function RoleForm({ r, perms, onDone }: { r?: Role; perms: Perm[]; onDone: () => void }) {
@@ -61,6 +62,7 @@ function RoleForm({ r, perms, onDone }: { r?: Role; perms: Perm[]; onDone: () =>
       <Text label="काम का नाम" value={name} onChange={setName} />
       {[...new Set(list.map((p) => p.module))].map((m) => <fieldset key={m} className="rounded-2xl border-2 p-3"><legend className="px-2 font-bold">{MODULE[m] ?? m}</legend>{list.filter((p) => p.module === m).map((p) => <Check key={p.code} label={`${p.name}${p.sensitive ? ' (सोचकर दें)' : ''}`} checked={on.has(p.code)} onChange={(v) => { const n = new Set(on); if (v) n.add(p.code); else n.delete(p.code); setOn(n) }} />)}</fieldset>)}
       <BigButton disabled={busy || !name.trim()} onClick={async () => { if (await run(() => post('role.save', { code: r?.code ?? null, nameHi: name, permissions: [...on] }), 'सेव हो गया')) onDone() }}>सेव करें</BigButton>
+      {r && !r.fixed && <RemoveButton label="यह काम हटाएँ" title={`${r.name} हटाएँ?`} onYes={() => post('role.delete', { code: r.code })} onDone={onDone} />}
     </div>
   )
 }

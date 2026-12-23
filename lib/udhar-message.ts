@@ -29,12 +29,12 @@ export function udharMessage(c: Customer, shop: string, data: { sales: Sale[]; l
   }
   const undone = new Set(data.ledger.flatMap((l) => (l.txnType === 'reversal' && l.saleUuid ? [l.saleUuid] : [])))
   for (const l of data.ledger) {
-    if (l.customerUuid !== c.uuid || l.kind !== 'credit' || l.createdAt < from) continue
+    if (l.customerUuid !== c.uuid || l.undone || l.kind !== 'credit' || l.createdAt < from) continue
     if (l.txnType === 'quick_credit') rows.push({ at: l.createdAt, what: noMoney(l.note ?? '') || 'उधार सामान' })
     // The bill itself is not on this phone (made by someone else, or a very busy shop): say so instead of leaving the day out.
     else if (l.txnType === 'credit_sale' && !(l.saleUuid && (seen.has(l.saleUuid) || undone.has(l.saleUuid)))) rows.push({ at: l.createdAt, what: 'उधार सामान (बिल दुकान पर देखें)' })
   }
-  const paid = data.ledger.reduce((n, l) => n + (l.customerUuid === c.uuid && l.txnType === 'payment' && l.createdAt >= from ? l.amountPaise : 0), 0)
+  const paid = data.ledger.reduce((n, l) => n + (l.customerUuid === c.uuid && l.txnType === 'payment' && !l.undone && l.createdAt >= from ? l.amountPaise : 0), 0)
   if (!rows.length && !paid && !c.balancePaise) return ''
   const days = new Map<string, string[]>()
   for (const r of rows.sort((a, b) => a.at - b.at)) { const d = istDate(r.at); days.set(d, [...(days.get(d) ?? []), r.what]) }

@@ -64,7 +64,7 @@ const family = `WITH item AS (SELECT p.id, p.name_hi item, p.is_active active, C
   LEFT JOIN inventory_balances b ON b.product_id=p.id
   LEFT JOIN (SELECT i.product_id, SUM(i.qty_base-i.returned_qty_base) sold, ROUND(SUM((i.line_total_paise-i.tax_paise)*(1-i.returned_qty_base/i.qty_base))) total, ROUND(SUM(COALESCE(i.line_cost_paise,0)*(1-i.returned_qty_base/i.qty_base))) cost, SUM(i.line_cost_paise IS NULL) unknown FROM sale_items i JOIN sales s ON s.id=i.sale_id WHERE ${live} AND i.product_id IS NOT NULL AND ${within('s.created_at')} GROUP BY i.product_id) x ON x.product_id=p.id
   LEFT JOIN (SELECT i.product_id, SUM(i.landed_cost_paise) bought FROM purchase_invoice_items i JOIN purchase_invoices pi ON pi.id=i.purchase_invoice_id WHERE pi.shop_id={shop} AND ${within('pi.created_at')} GROUP BY i.product_id) y ON y.product_id=p.id
-  WHERE p.shop_id={shop} AND p.deleted_at IS NULL)`
+  WHERE p.shop_id={shop} AND (p.deleted_at IS NULL OR x.sold IS NOT NULL OR y.bought IS NOT NULL))`
 const twice = (a: Args) => [a.from, a.to, a.from, a.to]
 const physical = (q: string) => `IF(COUNT(DISTINCT IF(${q}<>0,u,NULL))=1, ROUND(SUM(${q}*f)/IF(MAX(IF(${q}<>0,u,NULL))='pc',1,1000),2), NULL)`
 const physicalUnit = (q: string) => `IF(COUNT(DISTINCT IF(${q}<>0,u,NULL))=1, CASE MAX(IF(${q}<>0,u,NULL)) WHEN 'g' THEN 'किलो' WHEN 'ml' THEN 'लीटर' ELSE 'पीस' END, '')`

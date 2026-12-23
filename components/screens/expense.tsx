@@ -32,7 +32,7 @@ export function ExpenseScreen() {
       <Page>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{shop?.expenseCategories.map((c) => <button key={c.name} type="button" onClick={() => pick(c)} className="min-h-16 rounded-2xl bg-card p-3 text-lg font-bold shadow-sm">{c.name}</button>)}</div>
         <h2 className="font-heading text-xl font-bold">लिखे हुए खर्च</h2>
-        <More list={list ?? []} step={20}>{(e) => <Row key={e.uuid} title={e.category} sub={[timeHi(e.createdAt), METHOD[e.method] ?? e.method, e.kind !== 'business' && KIND[e.kind], e.vendor, e.note, e.nextDue && `अगला ${dateHi(e.nextDue)}`].filter(Boolean).join(' · ')} right={rupees(e.amountPaise)} onClick={can('cash.approve') || can('accounting.manage') ? () => setUndo(e) : undefined} />}</More>
+        <More list={list ?? []} step={20}>{(e) => <Row key={e.uuid} title={e.category} sub={[timeHi(e.createdAt), METHOD[e.method] ?? e.method, e.kind !== 'business' && KIND[e.kind], e.vendor, e.note, e.nextDue && `अगला ${dateHi(e.nextDue)}`].filter(Boolean).join(' · ')} right={rupees(e.amountPaise)} rightSub={can('cash.approve') || can('accounting.manage') ? 'हटाएँ' : undefined} onClick={can('cash.approve') || can('accounting.manage') ? () => setUndo(e) : undefined} />}</More>
         {list && !list.length && <Empty>अभी कोई खर्च नहीं लिखा</Empty>}
       </Page>
       <Sheet open={!!cat} onClose={() => setCat(null)} title={cat ?? ''}>
@@ -46,7 +46,7 @@ export function ExpenseScreen() {
           <BigButton disabled={busy || toPaise(amount) <= 0} onClick={async () => { if (await run(() => addExpense({ category: cat!, tender: { ...m, paise: toPaise(amount) }, kind, vendor, note, recurrence: again, attachmentId: bill }), 'खर्च लिख लिया')) setCat(null) }}>{rupees(toPaise(amount))} सेव करें</BigButton>
         </div>
       </Sheet>
-      <Confirm open={!!undo} onClose={() => setUndo(null)} title="खर्च रद्द करें?" danger reason yes="हाँ, रद्द करें" onYes={(reason) => post('expense.reverse', { expenseUuid: undo!.uuid, reason })}><p className="text-lg">{undo?.category} · {rupees(undo?.amountPaise ?? 0)}। पैसा वापस उसी जगह जुड़ जाएगा।</p></Confirm>
+      <Confirm open={!!undo} onClose={() => setUndo(null)} title="खर्च हटाएँ?" danger reason yes="हाँ, हटाएँ" onYes={(reason) => post('expense.reverse', { expenseUuid: undo!.uuid, reason })}><p className="text-lg">{undo?.category} · {rupees(undo?.amountPaise ?? 0)}। पैसा वापस उसी जगह जुड़ जाएगा।</p></Confirm>
     </div>
   )
 }
