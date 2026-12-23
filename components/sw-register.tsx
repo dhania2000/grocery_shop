@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { toast } from 'sonner'
-import { watchInstall } from '@/lib/install'
+import '@/lib/install' // on every page, so the browser's offer to install is never missed
 
 /** Called by the app itself after login, so the phone keeps the page and every file it is made of. */
 export async function keepForOffline() {
@@ -16,8 +16,7 @@ export async function keepForOffline() {
 
 export function ServiceWorkerRegister() {
   useEffect(() => {
-    const stop = watchInstall()
-    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return stop
+    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {})
     let asked = Date.now()
     const look = async () => {
@@ -28,7 +27,7 @@ export function ServiceWorkerRegister() {
     }
     document.addEventListener('visibilitychange', look)
     const timer = setInterval(look, 60 * 60000)
-    return () => { stop(); clearInterval(timer); document.removeEventListener('visibilitychange', look) }
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look) }
   }, [])
   return null
 }

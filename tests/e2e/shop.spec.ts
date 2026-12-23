@@ -110,7 +110,7 @@ test('every screen opens on a phone without an error or sideways scroll', async 
     expect(small, `${n}: touch size`).toEqual([])
     await shot(page, `s${String(i).padStart(2, '0')}`)
   }
-  for (const s of ['दुकान की जानकारी', 'रसीद', 'हिसाब के नियम', 'दिखावट', 'PIN और पासवर्ड', 'बैकअप', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'फ़ोन में ऐप लगाएँ', 'बाहर निकलें']) {
+  for (const s of ['दुकान की जानकारी', 'रसीद', 'हिसाब के नियम', 'दिखावट', 'PIN और पासवर्ड', 'बैकअप', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'ऐप का शॉर्टकट लगाएँ', 'बाहर निकलें']) {
     await more()
     await page.locator('main button', { has: page.getByText('सेटिंग', { exact: true }) }).click()
     await page.getByRole('button', { name: new RegExp(`^${s}`) }).click()

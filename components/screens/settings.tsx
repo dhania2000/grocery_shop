@@ -6,12 +6,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addEmail, changePassword, endSession, logoutOthers } from '@/app/actions/account'
 import { emailOf } from '@/lib/email'
 import { fromPaise, rupees, timeHi, toPaise } from '@/lib/money'
-import { install, useInstall } from '@/lib/install'
 import { readLegacy } from '@/lib/legacy'
 import { clearPin, getPin, setPin } from '@/lib/pin'
 import { setPrefs, usePrefs } from '@/lib/prefs'
 import { forgetDevice, getJson, post, useShop } from '@/lib/sync'
 import { Card, Check, Chips, Confirm, Empty, Mobile, Note, Page, PhotoButton, Pic, Row, Rs, Text, useRun } from '../kit'
+import { InstallPage } from '../install'
 import { useMe } from '../me'
 import { BigButton, ScreenHeader } from '../shared'
 
@@ -24,7 +24,7 @@ export function SettingsScreen() {
   const list: [Tab, string, string, boolean][] = [
     ['shop', 'दुकान की जानकारी', 'नाम, पता, मोबाइल, UPI', own], ['receipt', 'रसीद', 'कागज़ की चौड़ाई, लोगो, लिखावट', own], ['rules', 'हिसाब के नियम', 'उधार की सीमा, GST, गोल रकम', own],
     ['look', 'दिखावट', 'बड़े अक्षर, सारे काम होम पर', true], ['safety', 'PIN और पासवर्ड', 'फ़ोन पर ताला, दूसरे फ़ोन से निकलें', true], ['backup', 'बैकअप', 'हिसाब की सुरक्षित कॉपी', can('backup.manage')],
-    ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['install', 'फ़ोन में ऐप लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
+    ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['install', 'ऐप का शॉर्टकट लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
   ]
   const t = list.find((x) => x[0] === tab)
   if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page>{me && <MyPhoto name={me.name} role={me.roleHi} email={me.email} photo={me.photo} />}{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
@@ -163,8 +163,7 @@ function Import({ onDone }: { onDone: () => void }) {
   )
 }
 function Install() {
-  const can = useInstall()
-  return <>{can && <BigButton onClick={() => void install()}>अभी लगाएँ</BigButton>}<Card title="Android (Chrome)"><p className="text-lg">ऊपर तीन बिंदु ⋮ दबाएँ, फिर "ऐप इंस्टॉल करें" या "होम स्क्रीन पर जोड़ें" चुनें।</p></Card><Card title="iPhone (Safari)"><p className="text-lg">नीचे शेयर बटन दबाएँ, फिर "Add to Home Screen" चुनें।</p></Card><Card title="कंप्यूटर (Chrome / Edge)"><p className="text-lg">पते की पट्टी में दाईं तरफ इंस्टॉल का निशान दबाएँ।</p></Card><Note>ऐप खोलकर एक बार इंटरनेट से चलाएँ, उसके बाद बिल बिना इंटरनेट भी बनेंगे।</Note></>
+  return <><InstallPage /><Note>ऐप खोलकर एक बार इंटरनेट से चलाएँ, उसके बाद बिल बिना इंटरनेट भी बनेंगे।</Note></>
 }
 function Logout() {
   const [sure, setSure] = useState(false)

@@ -9,6 +9,7 @@ import { sync, useShop, useSync } from '@/lib/sync'
 import { useTodaySummary } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
 import { Pic, SearchBox } from '../kit'
+import { InstallCard } from '../install'
 import { useMe } from '../me'
 import { useNav, type Route } from '../nav'
 import { ScreenHeader } from '../shared'
@@ -56,8 +57,8 @@ export function HomeScreen() {
       <header className="flex items-center justify-between gap-2">
         <Pic src={me.photo} alt={me.name} className="size-14 shrink-0 rounded-full" />
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-3xl font-extrabold text-primary">{shop?.shop.nameHi || 'अपनी दुकान'}</h1>
-          <p suppressHydrationWarning className="text-base text-muted-foreground">{new Date().toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className={cn('line-clamp-2 break-words font-heading font-extrabold text-primary', (shop?.shop.nameHi ?? '').length > 16 ? 'text-lg' : 'text-2xl', 'leading-snug')}>{shop?.shop.nameHi || 'अपनी दुकान'}</h1>
+          <p suppressHydrationWarning className="text-sm text-muted-foreground">{new Date().toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         <div className="flex gap-2"><SyncBadge /><button type="button" onClick={() => go({ name: 'notices' })} aria-label={`सूचनाएँ${s?.unread ? `, ${s.unread} नई` : ''}`} className="relative flex size-12 items-center justify-center rounded-full bg-card shadow-sm"><Bell className="size-6" aria-hidden="true" />{!!s?.unread && <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-destructive px-1 text-center text-sm font-bold text-destructive-foreground">{s.unread}</span>}</button></div>
       </header>
@@ -74,6 +75,7 @@ export function HomeScreen() {
               </span>
             </button>
           ) : <section className="rounded-3xl bg-primary p-5 text-primary-foreground"><p className="opacity-90">नमस्ते</p><p className="font-heading text-3xl font-extrabold">{me.name}</p><p className="opacity-90">{me.roleHi}</p></section>}
+          <InstallCard />
           {!!chips?.length && <div className="flex flex-wrap gap-2">{chips}</div>}
           <nav aria-label="काम चुनें" className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-6">
             {tiles.map((t, i) => (

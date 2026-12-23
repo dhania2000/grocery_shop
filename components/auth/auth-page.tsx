@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
+import { InstallLink } from '@/components/install'
 import { getMe } from '@/lib/server/auth'
 import { dbProblem, getPool, isDbConfigured } from '@/lib/server/mysql'
 
@@ -25,6 +26,7 @@ export async function AuthPage({ hint, children }: { hint: string; children: Rea
         <h1 className="text-lg text-muted-foreground">{ready ? hint : 'डेटाबेस जोड़ें'}</h1>
       </header>
       <section className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-sm">{ready ? children : <DbSetupHelp problem={problem} />}</section>
+      {ready && <InstallLink />}
     </main>
   )
 }

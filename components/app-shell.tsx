@@ -43,6 +43,9 @@ const TABS: { name: 'home' | 'pos' | 'khata' | 'services' | 'more'; label: strin
 /** Screens without a button of their own at the bottom, where the round mic does not cover anything. */
 const MIC: Route['name'][] = ['home', 'more', 'khata', 'today', 'services', 'expense', 'notices']
 
+/** Where the shortcuts of the app's icon lead (see app/manifest.ts). */
+const SHORTCUTS: Record<string, Route> = { bill: { name: 'pos' }, credit: { name: 'khata', intent: 'credit' }, payment: { name: 'khata', intent: 'payment' }, today: { name: 'today' } }
+
 function Screen({ r }: { r: Route }) {
   switch (r.name) {
     case 'home': return <HomeScreen />
@@ -82,7 +85,9 @@ export function AppShell({ me }: { me: Me }) {
   useEffect(() => { const t = setTimeout(() => void keepForOffline().catch(() => {}), 1000); return () => clearTimeout(t) }, [])
   // The phone's back button closes an open sheet first, then goes back one screen.
   useEffect(() => {
-    history.replaceState({ r: { name: 'home' } }, '')
+    const to = SHORTCUTS[new URLSearchParams(location.search).get('go') ?? '']
+    history.replaceState({ r: { name: 'home' } }, '', '/')
+    if (to) go(to)
     const back = (e: PopStateEvent) => {
       if (document.querySelector('[role=dialog]')) {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
@@ -92,7 +97,7 @@ export function AppShell({ me }: { me: Me }) {
     }
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
-  }, [show])
+  }, [show, go])
 
   const tabs = TABS.filter((t) => canRoute(me, { name: t.name }))
   return (
