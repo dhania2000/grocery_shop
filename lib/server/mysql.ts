@@ -4,7 +4,7 @@ import { dbUrl } from '@/scripts/db-url.mjs'
 /**
  * Connection to the owner's self-hosted MySQL 8 / MariaDB 10.6+ database
  * (schema: database/apni_dukaan.sql). Configure with:
- *   DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME   (or one DATABASE_URL)
+ *   DATABASE_URL=mysql://USER:PASSWORD@HOST:3306/DATABASE
  */
 export const SHOP_ID = 1
 export const ORG_ID = 1
@@ -17,7 +17,7 @@ export function isDbConfigured() {
 
 export function getPool() {
   const uri = dbUrl()
-  if (!uri) throw new Error('DB_HOST, DB_USER and DB_NAME are not set')
+  if (!uri) throw new Error('DATABASE_URL is not set')
   if (!globalForPool.adPool) {
     globalForPool.adPool = mysql.createPool({
       uri,

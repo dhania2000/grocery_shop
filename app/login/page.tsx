@@ -57,9 +57,9 @@ function DbSetupHelp({ unreachable }: { unreachable: boolean }) {
       </p>
       <ol className="flex list-decimal flex-col gap-2 pl-5">
         <li>
-          सर्वर पर ये नाम सेट करें:
-          <code className="mt-1 block whitespace-pre-line rounded-xl bg-muted p-2 font-mono text-sm">
-            {'DB_HOST\nDB_PORT\nDB_USER\nDB_PASSWORD\nDB_NAME'}
+          सर्वर पर <code className="font-mono text-sm">DATABASE_URL</code> सेट करें:
+          <code className="mt-1 block break-all rounded-xl bg-muted p-2 font-mono text-sm">
+            mysql://USER:PASSWORD@HOST:3306/DATABASE
           </code>
         </li>
         <li>

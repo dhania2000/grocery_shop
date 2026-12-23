@@ -16,8 +16,8 @@ Needs Node 22.12+ or 24, pnpm 10 and MySQL 8 (or MariaDB 10.6+).
 
 ```
 pnpm install
-copy .env.example .env.local      # fill in the DB_ lines
-pnpm db:migrate                   # needs the same DB_ values in the environment
+copy .env.example .env.local      # fill in DATABASE_URL
+pnpm db:migrate                   # needs DATABASE_URL in the environment
 pnpm dev
 ```
 

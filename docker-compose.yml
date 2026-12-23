@@ -19,11 +19,7 @@ services:
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     environment:
-      DB_HOST: db
-      DB_USER: dukaan
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: apni_dukaan
-      DB_PRIVATE_NETWORK: "true"
+      DATABASE_URL: mysql://dukaan:${DB_PASSWORD}@db:3306/apni_dukaan?allowPublicKeyRetrieval=true
       BACKUP_KEY: ${BACKUP_KEY:?set BACKUP_KEY in .env}
       SETUP_KEY: ${SETUP_KEY:?set SETUP_KEY in .env}
       CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
