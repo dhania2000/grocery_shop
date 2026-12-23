@@ -64,7 +64,7 @@ function Screen({ r }: { r: Route }) {
     case 'library': return <LibraryScreen {...r} />
     case 'expense': return <ExpenseScreen />
     case 'today': return <TodayScreen />
-    case 'banking': return <BankingScreen />
+    case 'banking': return <BankingScreen withdraw={r.withdraw} />
     case 'suppliers': return <SuppliersScreen id={r.id} />
     case 'purchase': return <PurchaseScreen />
     case 'galla': return <GallaScreen />

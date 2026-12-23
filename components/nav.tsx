@@ -3,8 +3,10 @@
 import { createContext, useContext } from 'react'
 
 export type Route =
-  | { name: 'home' | 'more' | 'stock' | 'expense' | 'today' | 'banking' | 'purchase' | 'galla' | 'staff' | 'accounts' | 'settings' | 'notices' | 'search' | 'sync' }
+  | { name: 'home' | 'more' | 'stock' | 'expense' | 'today' | 'purchase' | 'galla' | 'staff' | 'accounts' | 'settings' | 'notices' | 'search' | 'sync' }
   | { name: 'pos'; say?: string }
+  /** `withdraw`: straight to writing a withdrawal of this many paise (0 = not said). */
+  | { name: 'banking'; withdraw?: number }
   /** `write`: straight to the form for a new job, with what was already said. */
   | { name: 'services'; write?: { service?: number; q?: string; customerUuid?: string } }
   | { name: 'khata'; intent?: 'credit' | 'payment' }

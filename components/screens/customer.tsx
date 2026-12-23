@@ -11,10 +11,9 @@ import { dateHi, fromPaise, priceUnit, rupees, timeHi, toPaise } from '@/lib/mon
 import { post, serverUuid, useShop } from '@/lib/sync'
 import { Card, Check, Chips, Confirm, CustomerPicker, Empty, METHOD, MethodPicker, Mobile, More, Note, Page, PhotoButton, Pic, ProductPicker, Row, Rs, Text, useRun } from '../kit'
 import { useMe } from '../me'
-import { dueMessage } from '@/lib/due-message'
 import { useNav } from '../nav'
 import { RemoveButton } from '../remove'
-import { openWhatsApp } from '../pos/receipt'
+import { openWhatsApp, remindDue } from '../pos/receipt'
 import { BigButton, Field, Numpad, ScreenHeader, Sheet, inputClass } from '../shared'
 import { SaleDetail } from './sales'
 
@@ -33,11 +32,6 @@ export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' |
   if (c === undefined) return null
   if (c === null) return <div><ScreenHeader title="ग्राहक" back={{ name: 'khata' }} /><Page><Empty>यह ग्राहक नहीं मिला</Empty></Page></div>
 
-  const remind = () => {
-    if (!c.mobile) return toast.error('इस ग्राहक का मोबाइल नंबर नहीं है')
-    if (!c.consent) return toast.error('पहले "बदलें" में जाकर WhatsApp की अनुमति चालू करें')
-    openWhatsApp(dueMessage({ name: c.name, shop: shop?.shop.nameHi || shop?.shop.name || 'अपनी दुकान', due: c.balancePaise, upi: shop?.settings.upi_id }), c.mobile, { customerUuid: c.uuid, template: 'due_reminder' })
-  }
   return (
     <div>
       <ScreenHeader title={c.name} back={{ name: 'khata' }} />
@@ -55,7 +49,7 @@ export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' |
           {can('credit.create') && <BigButton variant="danger" onClick={() => setView('credit')}>उधार लिखें</BigButton>}
           {can('credit.collect') && <BigButton onClick={() => setView('payment')}>पैसे मिले</BigButton>}
           {c.mobile && <a href={`tel:+91${c.mobile}`} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 bg-card font-heading text-lg font-bold"><Phone className="size-5" aria-hidden="true" />फ़ोन</a>}
-          {c.balancePaise > 0 && <BigButton variant="outline" onClick={remind}><MessageCircle className="size-5" aria-hidden="true" />याद दिलाएँ</BigButton>}
+          {c.balancePaise > 0 && <BigButton variant="outline" onClick={() => remindDue(c, shop)}><MessageCircle className="size-5" aria-hidden="true" />याद दिलाएँ</BigButton>}
         </div>
         {can('customer.manage') && <BigButton variant="outline" onClick={() => setView('more')}>खाते के दूसरे काम</BigButton>}
         <h2 className="font-heading text-xl font-bold">लेन-देन</h2>

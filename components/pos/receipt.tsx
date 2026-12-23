@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Printer, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { db, type Customer, type Sale } from '@/lib/db'
+import { dueMessage } from '@/lib/due-message'
 import { rupees, timeHi } from '@/lib/money'
 import { send, useShop, type getRef } from '@/lib/sync'
 import { BigButton } from '../shared'
@@ -21,6 +22,13 @@ export const WhatsAppIcon = ({ className }: { className?: string }) => <svg view
 export function openWhatsApp(text: string, mobile?: string, log?: { customerUuid?: string; template: string }) {
   window.open(`https://wa.me/${mobile ? `91${mobile}` : ''}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
   if (mobile && log) void send('message.log', { customerUuid: log.customerUuid ?? null, mobile, template: log.template, body: text.slice(0, 1000) }).catch(() => {})
+}
+
+/** The reminder of what is due, ready in WhatsApp. Says why when it cannot be sent. */
+export function remindDue(c: Customer, shop?: { shop: { name: string; nameHi?: string | null }; settings: Record<string, string> }) {
+  if (!c.mobile) return toast.error('इस ग्राहक का मोबाइल नंबर नहीं है')
+  if (!c.consent) return toast.error('पहले "बदलें" में जाकर WhatsApp की अनुमति चालू करें')
+  openWhatsApp(dueMessage({ name: c.name, shop: shop?.shop.nameHi || shop?.shop.name || 'अपनी दुकान', due: c.balancePaise, upi: shop?.settings.upi_id }), c.mobile, { customerUuid: c.uuid, template: 'due_reminder' })
 }
 
 /** size: 58 or 80 mm roll, or a full page. */

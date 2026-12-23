@@ -394,11 +394,13 @@ export const stockCommands = {
           purchase_invoice_id: pid, product_id: p.id, unit_id: p.sale_unit_id, qty: got / unitsPer(modeOf(p)), base_qty: got, rate_paise: Math.round((l.linePaise * unitsPer(modeOf(p))) / l.qtyBase),
           tax_paise: l.taxPaise, landed_cost_paise: landed, batch_no: l.batchNo, expiry_date: l.expiryDate, qty_label: l.qtyLabel,
         })
-        await moveStock(ctx, p, { type: 'purchase', qty: got, valuePaise: landed, refType: 'purchase', refId: pid })
+        const { qtyAfter } = await moveStock(ctx, p, { type: 'purchase', qty: got, valuePaise: landed, refType: 'purchase', refId: pid })
         stock += landed
+        // What was sold before these goods were written down has already left this batch.
+        const kept = Math.max(0, Math.min(got, qtyAfter))
         if (l.expiryDate || l.batchNo)
           await insert(ctx, 'product_batches', {
-            product_id: p.id, batch_no: l.batchNo, mfg_date: l.mfgDate, expiry_date: l.expiryDate, qty_received: got, qty_remaining: got,
+            product_id: p.id, batch_no: l.batchNo, mfg_date: l.mfgDate, expiry_date: l.expiryDate, qty_received: got, qty_remaining: kept, ...(kept > 0 ? {} : { status: 'exhausted' }),
             unit_cost_paise: Math.round((landed * unitsPer(modeOf(p))) / got), purchase_invoice_item_id: itemId,
           })
         const rate = Math.round((landed * unitsPer(modeOf(p))) / got)

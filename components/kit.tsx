@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Camera, Images, Loader2, Mic, Search, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -12,7 +12,7 @@ import { shrink } from '@/lib/photo'
 import { customerFields, productFields, search } from '@/lib/search'
 import { upload, useShop } from '@/lib/sync'
 import { cn } from '@/lib/utils'
-import { getRecognizer } from '@/lib/voice'
+import { getRecognizer, speak } from '@/lib/voice'
 import { LiveCamera, ownCamera } from './auth/photo-picker'
 import { BigButton, Field, Sheet, inputClass } from './shared'
 
@@ -40,20 +40,40 @@ export function useRun() {
 }
 
 /** Listens once and hands over the words heard. */
-export function useListen(onText: (t: string) => void) {
+/** `onText` gets the sentence once it is complete, and every other way the phone thinks it may have been said. `part` is what is heard so far. */
+export function useListen(onText: (t: string, all: string[]) => void) {
   const [on, setOn] = useState(false)
+  const [part, setPart] = useState('')
   const stop = useRef<(() => void) | null>(null)
-  const toggle = () => {
-    if (on) return stop.current?.()
+  const drop = useRef<(() => void) | null>(null)
+  const tell = useRef(onText)
+  useEffect(() => { tell.current = onText })
+  // Nothing said after the screen is gone may still act.
+  useEffect(() => () => drop.current?.(), [])
+  const start = (quiet = false) => {
     const r = getRecognizer()
-    if (!r) return toast.error('इस फ़ोन/ब्राउज़र में आवाज़ नहीं चलती। Chrome में खोलें या लिखें।')
-    r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript; if (t) onText(t) }
-    r.onerror = (e) => { setOn(false); toast.error(e.error === 'not-allowed' ? 'माइक की अनुमति चालू करें' : e.error === 'network' ? 'आवाज़ के लिए इंटरनेट चाहिए, अभी लिखें' : 'आवाज़ समझ नहीं आई, फिर से बोलें') }
-    r.onend = () => setOn(false)
+    if (!r) return quiet ? undefined : void toast.error('इस फ़ोन/ब्राउज़र में आवाज़ नहीं चलती। Chrome में खोलें या लिखें।')
+    let sofar = ''
+    let told = false
+    const say = (all: string[]) => { if (told || !all[0]) return; told = true; tell.current(all[0], all) }
+    speak('')
+    setPart('')
+    r.onresult = (e) => {
+      const list = Array.from(e.results)
+      sofar = list.map((x) => x[0]?.transcript ?? '').join(' ').trim()
+      setPart(sofar)
+      const last = list[list.length - 1]
+      if (last && last.isFinal !== false) say(list.length > 1 ? [sofar] : [...new Set(Array.from(last).map((x) => x.transcript.trim()).filter(Boolean))])
+    }
+    r.onerror = (e) => { setOn(false); if (!quiet && !told) toast.error(e.error === 'not-allowed' ? 'माइक की अनुमति चालू करें' : e.error === 'network' ? 'आवाज़ के लिए इंटरनेट चाहिए, अभी लिखें' : 'आवाज़ समझ नहीं आई, फिर से बोलें') }
+    // Some phones stop without ever calling the sentence complete.
+    r.onend = () => { setOn(false); say([sofar]) }
     stop.current = () => r.stop()
+    drop.current = () => { told = true; r.stop() }
     try { r.start(); setOn(true) } catch { setOn(false) }
   }
-  return [on, toggle] as const
+  const toggle = () => (on ? stop.current?.() : start())
+  return [on, toggle, part, start] as const
 }
 
 export function MicButton({ onText, label = 'बोलकर लिखें', className }: { onText: (t: string) => void; label?: string; className?: string }) {
@@ -215,7 +235,7 @@ export function Pic({ src, alt, className }: { src?: string; alt: string; classN
 export const useProducts = (all = false) => { const l = useLiveQuery(familyProducts, []); return useMemo(() => l?.filter((p) => all || p.active), [l, all]) }
 export const useCustomers = () => useLiveQuery(() => db.customers.orderBy('uuid').toArray().then((l) => l.sort((a, b) => a.name.localeCompare(b.name, 'hi'))), [])
 
-export function CustomerPicker({ onPick, allowNew = true }: { onPick: (c: Customer) => void; allowNew?: boolean }) {
+export function CustomerPicker({ onPick, allowNew = true, heard = '' }: { onPick: (c: Customer) => void; allowNew?: boolean; /** The name that was spoken, for a new customer. */ heard?: string }) {
   const list = useCustomers()
   const [q, setQ] = useState('')
   const [mobile, setMobile] = useState('')
@@ -225,7 +245,7 @@ export function CustomerPicker({ onPick, allowNew = true }: { onPick: (c: Custom
   return (
     <div className="flex flex-col gap-3">
       <SearchBox value={q} onChange={setQ} placeholder="ग्राहक का नाम या मोबाइल" />
-      {allowNew && !adding && <BigButton variant="outline" onClick={() => setAdding(true)}><UserPlus className="size-6" aria-hidden="true" />नया ग्राहक{q && `: ${q}`}</BigButton>}
+      {allowNew && !adding && <BigButton variant="outline" onClick={() => { if (!q) setQ(heard); setAdding(true) }}><UserPlus className="size-6" aria-hidden="true" />नया ग्राहक{(q || heard) && `: ${q || heard}`}</BigButton>}
       {adding && (
         <Card>
           <Text label="ग्राहक का नाम" value={q} onChange={setQ} mic />

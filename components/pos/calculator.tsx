@@ -25,7 +25,7 @@ export function Calculator({ products, lines, total, priceFor, onQty, onEdit, on
   const [query, setQuery] = useState('')
   const [text, setText] = useState('')
   const result = calcPaise(text)
-  // What is in stock comes first; the rest is shown but cannot be added, since a bill for it would be refused. The order does not depend on the bill, so nothing moves under the finger.
+  // What is in stock comes first; the rest can be sold too, for goods nobody wrote down yet. The order does not depend on the bill, so nothing moves under the finger.
   const list = useMemo(() => search([...products].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || Number(b.favorite) - Number(a.favorite) || b.soldCount - a.soldCount), query, productFields), [products, query])
 
   return (
@@ -40,30 +40,30 @@ export function Calculator({ products, lines, total, priceFor, onQty, onEdit, on
       {tab === 'items' ? (
         <>
           <SearchBox value={query} onChange={setQuery} placeholder="सामान खोजें" />
-          {products.length > 0 && !products.some((p) => p.stock > 0) && <><Note>अभी किसी सामान का स्टॉक नहीं चढ़ा है। पहले लिखें कि दुकान में कितना माल है, फिर यहाँ से जुड़ेगा।</Note>{onStock && <BigButton variant="accent" onClick={onStock}>माल चढ़ाएँ</BigButton>}</>}
+          {products.length > 0 && !products.some((p) => p.stock > 0) && <><Note>अभी किसी सामान का स्टॉक नहीं चढ़ा है। बिल फिर भी बनेगा। माल चढ़ा देंगे तो हिसाब सही दिखेगा।</Note>{onStock && <BigButton variant="accent" onClick={onStock}>माल चढ़ाएँ</BigButton>}</>}
           <More list={list} step={40}>{(p) => {
             const line = lines.find((l) => l.productUuid === p.uuid)
             const step = p.mode === 'packed' ? 1 : 250
             const have = line?.qtyBase ?? 0
-            const more = (by: number) => onQty(p, Math.min(have + by, p.stock))
-            const full = have >= p.stock
+            const more = (by: number) => onQty(p, have + by)
+            const full = have > p.stock || p.stock <= 0
             return (
-              <div key={p.uuid} className={cn('flex flex-wrap items-center gap-2 rounded-2xl border-2 p-2', line && 'border-primary bg-secondary', p.stock <= 0 && 'opacity-60')}>
-                <button type="button" aria-label={`${p.nameHi} जोड़ें`} disabled={full} onClick={() => more(perUnit(p))} className="flex min-h-14 min-w-40 flex-1 items-center gap-3 text-left">
+              <div key={p.uuid} className={cn('flex flex-wrap items-center gap-2 rounded-2xl border-2 p-2', line && 'border-primary bg-secondary')}>
+                <button type="button" aria-label={`${p.nameHi} जोड़ें`} onClick={() => more(perUnit(p))} className="flex min-h-14 min-w-40 flex-1 items-center gap-3 text-left">
                   <Pic src={p.image ?? p.familyPhoto} alt={p.nameHi} className="size-14 shrink-0" />
                   <span className="min-w-0">
                     <span className="block break-words font-heading text-lg font-bold leading-tight">{p.nameHi}</span>
                     <span className="block text-base">{rupees(priceFor(p))} / {priceUnit(p)}</span>
-                    <span className={cn('block text-sm', full ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{p.stock <= 0 ? 'माल खत्म' : full ? `बस ${qtyLabel(p, p.stock)} ही है` : `${qtyLabel(p, p.stock)} बचा`}</span>
+                    <span className={cn('block text-sm', full ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{p.stock <= 0 ? 'माल खत्म' : full ? `लिखा माल बस ${qtyLabel(p, p.stock)}` : `${qtyLabel(p, p.stock)} बचा`}</span>
                   </span>
                 </button>
                 {line ? (
                   <div className="ml-auto flex items-center gap-1">
                     <button type="button" aria-label={`${p.nameHi} कम करें`} onClick={() => onQty(p, line.qtyBase - step)} className="flex size-12 items-center justify-center rounded-xl bg-card"><Minus className="size-6" aria-hidden="true" /></button>
                     <button type="button" aria-label={`${p.nameHi} की मात्रा बदलें, ${line.qtyLabel}`} onClick={() => onEdit(line)} className="min-h-12 min-w-20 rounded-xl px-1 text-center"><span className="block text-sm font-semibold underline underline-offset-2">{line.qtyLabel}</span><strong className="block tabular">{rupees(lineAmount(line))}</strong></button>
-                    <button type="button" aria-label={`${p.nameHi} बढ़ाएँ`} disabled={full} onClick={() => more(step)} className="disabled:opacity-40 flex size-12 items-center justify-center rounded-xl bg-card"><Plus className="size-6" aria-hidden="true" /></button>
+                    <button type="button" aria-label={`${p.nameHi} बढ़ाएँ`} onClick={() => more(step)} className="flex size-12 items-center justify-center rounded-xl bg-card"><Plus className="size-6" aria-hidden="true" /></button>
                   </div>
-                ) : p.stock > 0 && <Plus className="mr-2 size-6 text-primary" aria-hidden="true" />}
+                ) : <Plus className="mr-2 size-6 text-primary" aria-hidden="true" />}
               </div>
             )
           }}</More>

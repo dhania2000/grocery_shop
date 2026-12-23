@@ -48,7 +48,7 @@ export function SaleDetail({ id }: { id: string }) {
   if (view === 'return') return <Return sale={sale} onDone={() => setView(null)} />
   return (
     <div className="flex flex-col gap-4">
-      {sale.conflict && <Note bad>इस बिल में माल स्टॉक से ज़्यादा बिका। गिनती करके स्टॉक ठीक करें।</Note>}
+      {sale.conflict && <Note bad>इस बिल में लिखे हुए माल से ज़्यादा बिका। माल चढ़ाते ही यह अपने-आप घट जाएगा।</Note>}
       {sale.hasUnverifiedCost && can('product.view_cost') && <Note>इस बिल में किसी सामान का खरीद भाव पता नहीं, इसलिए कमाई अधूरी है।</Note>}
       <Receipt id={id} copy />
       {live && can('sale.return') && sale.status !== 'returned' && <BigButton variant="accent" onClick={() => setView('return')}>सामान वापस लें</BigButton>}

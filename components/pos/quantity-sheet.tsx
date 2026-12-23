@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import type { Product } from '@/lib/db'
 import { lineTotal, qtyForAmount, qtyLabel, rupees, toPaise, unitLabel } from '@/lib/money'
+import { shortText } from '@/lib/short'
 import { cn } from '@/lib/utils'
 import { BigButton, Numpad, Sheet } from '../shared'
 
@@ -144,9 +145,7 @@ function Body({ product, price, precision, onAdd }: { product: Product; price: n
       )}
 
       {product.stock < qtyBase && (
-        <p className="rounded-xl bg-destructive/10 p-3 font-semibold text-destructive">
-          स्टॉक कम है: सिर्फ {qtyLabel(product, Math.max(0, product.stock))} बचा है
-        </p>
+        <p className="rounded-xl bg-accent/20 p-3 font-semibold">{shortText(product)}</p>
       )}
 
       <BigButton disabled={qtyBase <= 0 || total <= 0} onClick={() => onAdd(product, qtyBase, tab === 'amount')}>

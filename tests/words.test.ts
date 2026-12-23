@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { billTotals, commissionFor, fiscalYear, istDate, taxInside } from '@/lib/core'
-import type { Customer, Product } from '@/lib/db'
-import { customerFields, productFields, search } from '@/lib/search'
-import { parseItem, parseVoice, spokenQty, tokens, understand } from '@/lib/voice'
+import type { Customer, Product, Supplier } from '@/lib/db'
+import { customerFields, productFields, search, soundKey } from '@/lib/search'
+import { parseItem, parseVoice, spokenQty, tokens } from '@/lib/voice'
+import { bestHearing, goodsOf, isNo, isYes, onlyNumber, recall, understand } from '@/lib/voice-ask'
 
 const p = (nameHi: string, nameEn: string, mode: Product['mode'], aliases: string[] = []) => ({ uuid: nameHi, nameHi, nameEn, mode, aliases }) as unknown as Product
 const products = [p('चीनी', 'Sugar', 'weight', ['शक्कर']), p('सरसों तेल', 'Mustard Oil', 'volume'), p('नारियल तेल', 'Coconut Oil', 'volume'), p('बिस्कुट', 'Biscuit', 'packed'), p('चावल', 'Rice', 'weight'), p('आटा', 'Atta', 'weight')]
@@ -45,10 +47,182 @@ describe('24 voice assistant', () => {
   test('balance', () => expect(u('रामलाल का कितना बाकी है')).toMatchObject({ kind: 'balance' }))
   test('expense', () => expect(u('बिजली का खर्च 700 रुपये लिखो')).toMatchObject({ kind: 'expense', category: 'बिजली बिल', paise: 70000 }))
   test('stock', () => expect(u('चीनी कितनी बची है')).toMatchObject({ kind: 'stock', products: [{ nameHi: 'चीनी' }] }))
-  test('today', () => expect(u('आज की बिक्री कितनी हुई')).toEqual({ kind: 'today' }))
+  test('today', () => expect(u('आज की बिक्री कितनी हुई')).toEqual({ kind: 'period', period: 'today', what: 'sales' }))
   test('sale goes to the bill', () => expect(u('दो किलो चीनी')).toMatchObject({ kind: 'sale' }))
   test('open', () => expect(u('गल्ला खोलो')).toEqual({ kind: 'open', screen: 'galla' }))
   test('nonsense', () => expect(u('अरे भाई').kind).toBe('unknown'))
+})
+
+/** What shopkeepers really say, against every name in the library. */
+describe('voice: one sentence, one meaning', () => {
+  const lib = JSON.parse(readFileSync('lib/server/library-seed.json', 'utf8')) as { parents: { id: string; hi: string; en: string; aliases?: string[]; sizes?: string }[] }
+  const all = lib.parents.map((x) => ({ uuid: x.id, nameHi: x.hi, nameEn: x.en, aliases: x.aliases ?? [], mode: x.id === 'mustardoil' ? 'volume' : /साबुन/.test(x.hi) ? 'packed' : /^g/.test(x.sizes ?? '') ? 'weight' : /^ml/.test(x.sizes ?? '') ? 'volume' : 'packed', pricePaise: 4500, stock: 1e5, active: true, soldCount: 0 })) as unknown as Product[]
+  const people = ['महिपाल घर', 'रामलाल', 'सुनील शर्मा', 'कमला देवी', 'दिनेश'].map((name, i) => ({ uuid: String(i), name, prices: {} })) as unknown as Customer[]
+  const data = { products: all, customers: people, suppliers: [{ uuid: 's', name: 'थोक भंडार' }] as unknown as Supplier[], expenseCategories: ['बिजली बिल', 'दुकान किराया', 'चाय-पानी', 'अन्य खर्च'], services: [], groups: [] }
+  const u = (s: string) => understand(s, data)
+  test.each([
+    ['महिपाल को 500 रुपये दिए', 'credit'],
+    ['रामलाल को 200 रुपये उधार दिए', 'credit'],
+    ['रामलाल से 300 रुपये मिले', 'payment'],
+    ['रामलाल ने 300 जमा कराए', 'payment'],
+    ['गजेंद्र के खाते में 200 रुपये लिखो', 'credit'],
+    ['गजेंद्र ने 500 रुपये दिए', 'payment'],
+    ['महिपाल का हिसाब बताओ', 'balance'],
+    ['महिपाल का कितना उधार है', 'balance'],
+    ['mahipal ka kitna baki hai', 'balance'],
+    ['महिपाल के खाते में सवा किलो चीनी जोड़ो', 'goods'],
+    ['महिपाल के खाते में डेढ़ किलो चीनी जोड़ो', 'goods'],
+    ['महिपाल के खाते में पाव भर चाय पत्ती लिखो', 'goods'],
+    ['महिपाल के खाते में एक दर्जन साबुन लिखो', 'goods'],
+    ['महिपाल ने 5 किलो चीनी ली 100 रुपये दिए', 'goods'],
+    ['महीपाल के खाते में 2 किलो चिनी जोड़ो', 'goods'],
+    ['महिपाल के खाते में आधा लीटर सरसों का तेल डाल दो', 'goods'],
+    ['5 किलो चीनी कितने की है', 'quote'],
+    ['2 किलो चावल के कितने पैसे हुए', 'quote'],
+    ['चीनी का भाव क्या है', 'stock'],
+    ['चीनी का रेट बताओ', 'stock'],
+    ['चीनी का भाव 48 रुपये कर दो', 'setprice'],
+    ['चावल का रेट 60 करो', 'setprice'],
+    ['50 किलो चीनी आई 2000 रुपये में', 'instock'],
+    ['चीनी का 50 किलो माल आया', 'instock'],
+    ['20 किलो आटा खरीदा 700 का', 'instock'],
+    ['नया ग्राहक जोड़ो रमेश कुमार मोबाइल 9812345678', 'newcustomer'],
+    ['नया ग्राहक सुनीता देवी', 'newcustomer'],
+    ['महिपाल को फोन लगाओ', 'call'],
+    ['महिपाल को व्हाट्सएप भेजो', 'remind'],
+    ['महिपाल को याद दिलाओ', 'remind'],
+    ['महिपाल ने क्या क्या लिया', 'history'],
+    ['महिपाल ने आखिरी बार कब पैसे दिए', 'history'],
+    ['कल की बिक्री कितनी हुई', 'period'],
+    ['इस महीने की बिक्री बताओ', 'period'],
+    ['इस हफ्ते कितनी बिक्री हुई', 'period'],
+    ['आज कितना उधार दिया', 'period'],
+    ['आज कितने पैसे आए', 'period'],
+    ['आज की कमाई कितनी है', 'period'],
+    ['गल्ले में कितना पैसा है', 'cash'],
+    ['सबसे ज्यादा उधार किसका है', 'topdues'],
+    ['किस किस से पैसे लेने हैं', 'topdues'],
+    ['कुल कितना उधार है', 'dues'],
+    ['सबसे ज्यादा क्या बिकता है', 'best'],
+    ['कौन सा माल खत्म है', 'lowstock'],
+    ['क्या मंगाना है', 'lowstock'],
+    ['चाय पानी में 50 रुपये खर्च हुए', 'expense'],
+    ['बिजली का बिल 1200 भरा', 'expense'],
+    ['दुकान का किराया 3000 दिया', 'expense'],
+    ['1000 रुपये निकाले आधार से', 'withdraw'],
+    ['आधार से 2000 रुपये निकालने हैं', 'withdraw'],
+    ['2 किलो चीनी और 1 किलो चावल का बिल बनाओ', 'sale'],
+    ['दो किलो चीनी दे दो', 'sale'],
+    ['सरसों का तेल दिखाओ', 'library'],
+    ['गल्ला खोलो', 'open'],
+    ['रिपोर्ट दिखाओ', 'open'],
+    ['सेटिंग खोलो', 'open'],
+    ['थोक भंडार को 5000 रुपये दिए', 'paysupplier'],
+    ['मदद', 'help'],
+    ['तुम क्या कर सकते हो', 'help'],
+    ['पुराने बिल दिखाओ', 'open'],
+    ['सुनील शर्मा के नाम 350 रुपये चढ़ा दो', 'credit'],
+    ['कमला देवी को तीन सौ का उधार', 'credit'],
+    ['दिनेश को 100 रुपये उधार दे दो', 'credit'],
+    ['दिनेश ने 250 रुपये दे दिए', 'payment'],
+    ['दिनेश ने 100 रुपये उधार लिए', 'credit'],
+    ['कमला देवी ने फोन पे से 400 भेजे', 'payment'],
+    ['सुनील से 500 रुपये ले लिए', 'payment'],
+    ['sunil ke khate me 200 rupaye likho', 'credit'],
+    ['dinesh ne 500 diye', 'payment'],
+    ['rahul ko 200 rupaye udhar', 'credit'],
+    ['रामलाल के खाते में 3 किलो चावल और 2 किलो चीनी लिख दो', 'goods'],
+    ['रामलाल को आधा किलो बेसन उधार दे दो', 'goods'],
+    ['दिनेश ढाई किलो आलू ले गया', 'goods'],
+    ['दिनेश ने 2 किलो चावल लिए', 'goods'],
+    ['कमला के खाते में 5 लीटर सरसों का तेल चढ़ाओ', 'goods'],
+    ['कमला के खाते में 50 रुपये का धनिया पाउडर लिखो', 'goods'],
+    ['ramlal ke khate me 5 kilo chini jodo', 'goods'],
+    ['सवा दो किलो चीनी का कितना हुआ', 'quote'],
+    ['पौने दो किलो बेसन कितने का', 'quote'],
+    ['आटा कितना बचा है', 'stock'],
+    ['नमक है क्या', 'stock'],
+    ['सरसों का तेल कितने का है', 'stock'],
+    ['चावल क्या भाव है', 'stock'],
+    ['बेसन का दाम 90 रुपये रखो', 'setprice'],
+    ['सरसों के तेल का भाव 160 कर दो', 'setprice'],
+    ['chini ka rate 46 kar do', 'setprice'],
+    ['10 किलो बेसन मंगाया 850 रुपये का', 'instock'],
+    ['2 क्विंटल गेहूं आया', 'instock'],
+    ['30 किलो चावल आया 45 रुपये किलो', 'instock'],
+    ['स्टॉक में 20 किलो चीनी जोड़ो', 'instock'],
+    ['नया खाता खोलो मुकेश मीणा गांव रामपुर', 'newcustomer'],
+    ['नया ग्राहक जोड़ो', 'newcustomer'],
+    ['दिनेश को कॉल करो', 'call'],
+    ['सुनील को तकादा भेजो', 'remind'],
+    ['कमला का पिछला लेनदेन बताओ', 'history'],
+    ['आज का मुनाफा बताओ', 'period'],
+    ['कल का खर्चा कितना था', 'period'],
+    ['आज की बिक्री', 'period'],
+    ['कैश कितना है', 'cash'],
+    ['सबसे ज्यादा बाकी किस पर है', 'topdues'],
+    ['बाजार में कुल कितना उधार बाकी है', 'dues'],
+    ['कौन सा सामान कम है', 'lowstock'],
+    ['कौन सा सामान ज्यादा बिकता है', 'best'],
+    ['पेट्रोल में 200 रुपये खर्च', 'expense'],
+    ['300 रुपये चाय में लगे', 'expense'],
+    ['बिजली का बिल 900 रुपये', 'expense'],
+    ['5000 रुपये आधार से निकालो', 'withdraw'],
+    ['एक किलो चीनी आधा किलो बेसन', 'sale'],
+    ['चीनी 2 किलो', 'sale'],
+    ['50 रुपये की चीनी', 'sale'],
+    ['थोक भंडार को 2000 यूपीआई से दिए', 'paysupplier'],
+    ['सप्लायर दिखाओ', 'open'],
+    ['ग्राहक दिखाओ', 'open'],
+    ['अरे भाई सुनो', 'unknown'],
+    ['चाय पत्ती दिखाओ', 'library'],
+    ['रामलाल के 200 वापस किए', 'payment'],
+    ['रामलाल को 5 किलो चीनी दी 100 नकद दिए', 'goods'],
+    ['दिनेश का खाता दिखाओ', 'balance'],
+    ['पिछले महीने की बिक्री', 'open'],
+    ['परसों की बिक्री कितनी थी', 'period'],
+    ['5 तारीख की बिक्री', 'open'],
+    ['50 रुपये की कितनी चीनी आएगी', 'quote'],
+  ])('%s', (s, kind) => expect(u(s).kind).toBe(kind))
+
+  const items = (s: string) => { const a = u(s); return 'items' in a ? a.items.map((i) => `${i.matches.map((m) => m.nameHi).join('/')} ${i.amountPaise ? `₹${i.amountPaise / 100}` : spokenQty(i.spoken, i.matches[0])}`).join(', ') : a.kind }
+  test.each([
+    ['महिपाल के खाते में सवा किलो चीनी जोड़ो', 'चीनी 1250'], ['महिपाल के खाते में पाव भर चाय पत्ती लिखो', 'चाय पत्ती 250'], ['महिपाल के खाते में एक दर्जन साबुन लिखो', 'नहाने का साबुन 12'],
+    ['पौने दो किलो बेसन कितने का', 'बेसन 1750'], ['2 क्विंटल गेहूं आया', 'गेहूं 200000'], ['दिनेश ढाई किलो आलू ले गया', 'आलू 2500'], ['महीपाल के खाते में 2 किलो चिनी जोड़ो', 'चीनी 2000'],
+    ['कमला के खाते में 5 लीटर सरसों का तेल चढ़ाओ', 'सरसों का तेल 5000'], ['कमला के खाते में 50 रुपये का धनिया पाउडर लिखो', 'धनिया पाउडर ₹50'], ['50 किलो चीनी आई 2000 रुपये में', 'चीनी 50000'],
+  ])('%s', (s, want) => expect(items(s)).toBe(want))
+
+  test('money goes the way it was said', () => {
+    expect(u('महिपाल को 500 रुपये दिए')).toMatchObject({ kind: 'credit', paise: 50000 })
+    expect(u('महिपाल ने 500 रुपये दिए')).toMatchObject({ kind: 'payment', paise: 50000 })
+    expect(u('महिपाल ने 5 किलो चीनी ली 100 रुपये दिए')).toMatchObject({ kind: 'goods', paidPaise: 10000 })
+    expect(u('30 किलो चावल आया 45 रुपये किलो')).toMatchObject({ kind: 'instock', ratePaise: 4500 })
+    expect(u('गजेंद्र के खाते में 200 रुपये लिखो')).toMatchObject({ kind: 'credit', customers: [], name: 'गजेंद्र' })
+    expect(u('नया ग्राहक जोड़ो रमेश कुमार मोबाइल 98123 45678 गाँव रामपुर')).toEqual({ kind: 'newcustomer', name: 'रमेश कुमार', mobile: '9812345678', village: 'रामपुर' })
+  })
+  test('yes, no and a bare number', () => {
+    expect(['हाँ', 'हाँ जी', 'ठीक है', 'ok', 'सेव करो'].every(isYes)).toBe(true)
+    expect(['नहीं', 'हाँ नहीं', 'हाँ महिपाल के खाते में 200 लिखो', 'महिपाल'].some(isYes)).toBe(false)
+    expect(['नहीं', 'रहने दो', 'मत लिखो'].every(isNo)).toBe(true)
+    expect(onlyNumber('नहीं 300 कर दो')).toMatchObject({ num: 300, unit: false })
+    expect(onlyNumber('3 किलो')).toMatchObject({ num: 3, unit: true })
+    expect(onlyNumber('महिपाल 300')).toBeUndefined()
+  })
+  test('"उसने" is the last person, "उसका भाव" the last item', () => {
+    const m = { customer: 'महिपाल घर', product: 'चीनी' }
+    expect(recall('उसने 200 दिए', m)).toBe('महिपाल घर ने 200 दिए')
+    expect(recall('उसका भाव क्या है', m)).toBe('चीनी का भाव क्या है')
+    expect(recall('उसने 200 दिए', {})).toBe('उसने 200 दिए')
+  })
+  test('of several hearings the one with a real name wins; the first stays when equal', () => {
+    expect(bestHearing(['मही पल खाते में लिखो', 'महिपाल के खाते में 200 लिखो'], data).ask).toMatchObject({ kind: 'credit', paise: 20000 })
+    expect(bestHearing(['रामलाल के खाते में 200 लिखो', 'दिनेश के खाते में 200 लिखो'], data).text).toContain('रामलाल')
+  })
+  test('what was put right by hand is known next time', () => {
+    const learned = { [`c:${soundKey('गज्जू')}`]: '4', [`p:${soundKey('खांडसारी')}`]: 'sugar' }
+    expect(understand('गज्जू के खाते में 200 लिखो', { ...data, learned })).toMatchObject({ customers: [{ uuid: '4' }] })
+  })
+  test('several items for one bill', () => expect(goodsOf('2 किलो चीनी और 1 किलो चावल', all).map((i) => i.matches[0]?.nameHi)).toEqual(['चीनी', 'चावल']))
 })
 
 describe('goods on credit by voice', () => {

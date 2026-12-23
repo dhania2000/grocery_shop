@@ -394,9 +394,9 @@ export async function runCommand(registry: Record<string, Handler>, me: Me, cmd:
       await conn.query(`INSERT INTO devices (shop_id, user_id, device_uuid, last_seen_at, last_sync_at) VALUES (?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())
          ON DUPLICATE KEY UPDATE shop_id=VALUES(shop_id), user_id=VALUES(user_id), last_seen_at=UTC_TIMESTAMP(), last_sync_at=UTC_TIMESTAMP()`, [me.shopId, me.id, cmd.device])
       if (ctx.offline || ctx.conflicts.length) {
-        await conn.query(`INSERT INTO offline_sync_records (shop_id, device_id, entity_type, entity_uuid, operation, payload, status, conflict_note, applied_at)
-           SELECT ?, id, ?, ?, 'create', ?, ?, ?, UTC_TIMESTAMP() FROM devices WHERE device_uuid=?`,
-          [me.shopId, cmd.type, id, JSON.stringify(cmd.payload), ctx.conflicts.length ? 'conflict' : 'applied', ctx.conflicts.join('; ').slice(0, 500) || null, cmd.device])
+        await conn.query(`INSERT INTO offline_sync_records (shop_id, device_id, entity_type, entity_uuid, operation, payload, client_created_at, status, conflict_note, applied_at)
+           SELECT ?, id, ?, ?, 'create', ?, ?, ?, ?, UTC_TIMESTAMP() FROM devices WHERE device_uuid=?`,
+          [me.shopId, cmd.type, id, JSON.stringify(cmd.payload), ctx.at, ctx.conflicts.length ? 'conflict' : 'applied', ctx.conflicts.join('; ').slice(0, 500) || null, cmd.device])
       }
     }
     await conn.query('INSERT INTO idempotency_records SET ?', [{

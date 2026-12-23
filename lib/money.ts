@@ -32,8 +32,8 @@ export function unitLabel(p: Pick<Product, 'mode'>) {
 }
 
 export function qtyLabel(p: Pick<Product, 'mode'>, qtyBase: number) {
-  if (p.mode === 'weight') return qtyBase >= 1000 ? `${trim(qtyBase / 1000)} किलो` : `${trim(qtyBase)} ग्राम`
-  if (p.mode === 'volume') return qtyBase >= 1000 ? `${trim(qtyBase / 1000)} लीटर` : `${trim(qtyBase)} मिली`
+  if (p.mode === 'weight') return Math.abs(qtyBase) >= 1000 ? `${trim(qtyBase / 1000)} किलो` : `${trim(qtyBase)} ग्राम`
+  if (p.mode === 'volume') return Math.abs(qtyBase) >= 1000 ? `${trim(qtyBase / 1000)} लीटर` : `${trim(qtyBase)} मिली`
   return `${trim(qtyBase)} पीस`
 }
 

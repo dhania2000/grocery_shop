@@ -17,12 +17,12 @@ import { BigButton, Numpad, ScreenHeader, Sheet } from '../shared'
 const waits = (t: BankTxn) => t.status === 'success' && ['aeps_withdrawal', 'micro_atm'].includes(t.type) && t.settledPaise < t.principalPaise
 type Tab = 'today' | 'stuck' | 'wait' | 'all'
 
-export function BankingScreen() {
+export function BankingScreen({ withdraw }: { withdraw?: number }) {
   const list = useLiveQuery(() => db.bankTxns.orderBy('createdAt').reverse().toArray(), [])
   const { can } = useMe()
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<Tab>('today')
-  const [view, setView] = useState<'new' | 'settle' | 'rates' | null>(null)
+  const [view, setView] = useState<'new' | 'settle' | 'rates' | null>(withdraw !== undefined && can('banking.manage') ? 'new' : null)
   const [open, setOpen] = useState<string | null>(null)
   const today = istDate(Date.now())
   const shown = useMemo(() => search((list ?? []).filter((t) => q || tab === 'all' || (tab === 'today' ? istDate(t.createdAt) === today : tab === 'stuck' ? ['pending', 'disputed', 'refund_pending'].includes(t.status) : waits(t))), q, (t) => [t.txnNo, t.rrn, t.customerName, t.mobile, t.refLast4]), [list, q, tab, today])
@@ -41,7 +41,7 @@ export function BankingScreen() {
         {list && !shown.length && <Empty>यहाँ कोई लेन-देन नहीं</Empty>}
         {can('settlement.manage') && <BigButton variant="outline" onClick={() => setView('rates')}>कंपनियाँ और कमीशन</BigButton>}
       </Page>
-      <Sheet open={view === 'new'} onClose={() => setView(null)} title="लेन-देन लिखें">{view === 'new' && <New onDone={() => setView(null)} />}</Sheet>
+      <Sheet open={view === 'new'} onClose={() => setView(null)} title="लेन-देन लिखें">{view === 'new' && <New paise={withdraw} onDone={() => setView(null)} />}</Sheet>
       <Sheet open={view === 'settle'} onClose={() => setView(null)} title="कंपनी से पैसा आया">{view === 'settle' && <Settle list={(list ?? []).filter((t) => waits(t) && t.txnNo)} onDone={() => setView(null)} />}</Sheet>
       <Sheet open={view === 'rates'} onClose={() => setView(null)} title="कंपनियाँ और कमीशन">{view === 'rates' && <Rates />}</Sheet>
       <Sheet open={!!one} onClose={() => setOpen(null)} title={one ? BANK_TYPES[one.type].label : ''}>{one && <Detail t={one} />}</Sheet>
@@ -49,10 +49,10 @@ export function BankingScreen() {
   )
 }
 
-function New({ onDone }: { onDone: () => void }) {
+function New({ onDone, paise }: { onDone: () => void; paise?: number }) {
   const shop = useShop()
   const [type, setType] = useState<BankTxnType>('aeps_withdrawal')
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(fromPaise(paise))
   const [typed, setCharge] = useState<string | null>(null)
   const [com, setCom] = useState<string | null>(null)
   const [prov, setProv] = useState('')

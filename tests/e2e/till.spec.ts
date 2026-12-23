@@ -56,21 +56,20 @@ test('calculator: tap items, the total adds itself, and it becomes a bill', asyn
   const total = page.getByTestId('calc-total')
   const items = box.getByRole('button', { name: / जोड़ें$/ })
   await expect(items).toHaveCount(11) // ten that came with the shop, none in stock, and the new one
-  await expect(box.getByRole('button', { name: 'चीनी जोड़ें' })).toBeDisabled() // none left: a bill for it would be refused
-  await expect(items.nth(2)).toBeDisabled() // what is in stock comes first
+  await expect(box.getByRole('button', { name: 'चीनी जोड़ें' })).toBeEnabled() // none written down, but it may be on the shelf: the bill is never refused
   const ghee = box.getByRole('button', { name: 'देसी घी जोड़ें' })
   await ghee.click()
   await expect(total).toHaveText('₹600')
   await ghee.click()
   await expect(total).toHaveText('₹1,200')
   await ghee.click()
-  await expect(ghee).toBeDisabled() // all three are on the bill
+  await expect(ghee).toBeEnabled() // all three are on the bill, a fourth could still go on
   await box.getByRole('button', { name: 'देसी घी कम करें' }).click()
   await box.getByRole('button', { name: 'देसी घी कम करें' }).click()
   await expect(total).toHaveText('₹600')
   await box.getByRole('button', { name: 'आटा जोड़ें' }).click()
-  await box.getByRole('button', { name: 'आटा बढ़ाएँ' }).click() // 1.1 kg is all there is, at 38 = 41.80
-  await expect(box.getByRole('button', { name: /आटा की मात्रा बदलें, 1.1 किलो/ })).toContainText('₹41.8')
+  await box.getByRole('button', { name: 'आटा बढ़ाएँ' }).click() // more than the 1.1 kg written down: 1.25 at 38 = 47.50
+  await expect(box.getByRole('button', { name: /आटा की मात्रा बदलें, 1.25 किलो/ })).toContainText('₹47.5')
   await box.getByRole('button', { name: /आटा की मात्रा बदलें/ }).click()
   await page.getByRole('dialog').last().getByLabel('मात्रा (ग्राम)').fill('500')
   await page.getByRole('dialog').last().getByRole('button', { name: /ठीक है/ }).click()

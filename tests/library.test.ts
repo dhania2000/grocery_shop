@@ -6,7 +6,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import type { Product } from '@/lib/db'
 import { buildView, chooseFirst, familyNames, searchLibrary, stateOf, suggest, variantName, type Library } from '@/lib/library'
 import type { Me } from '@/lib/permissions'
-import { findIn, parseVoice, spokenSize, understand } from '@/lib/voice'
+import { findIn, parseVoice, spokenSize } from '@/lib/voice'
+import { understand } from '@/lib/voice-ask'
 import { setup, type T } from './helpers'
 
 let t: T

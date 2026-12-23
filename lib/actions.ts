@@ -38,10 +38,7 @@ export async function completeSale(i: { lines: CartLine[]; billDiscountPaise: nu
   if (credit > 0 && !i.customerUuid) throw new Error('उधार के लिए ग्राहक चुनें')
   const need = new Map<string, number>()
   for (const l of i.lines) if (l.productUuid) need.set(l.productUuid, (need.get(l.productUuid) ?? 0) + l.qtyBase)
-  for (const [id, q] of need) {
-    const p = await db.products.get(id)
-    if (p && p.stock < q) throw new Error(`${p.nameHi} का माल कम है, पहले माल चढ़ाएँ`)
-  }
+  // Goods on the shelf that nobody wrote down yet can still be sold: the stock goes below zero, and the next goods written down make up for it.
   const payload = {
     lines: i.lines.map((l) => ({ productUuid: l.productUuid ?? null, name: l.name, qtyBase: l.qtyBase, qtyLabel: l.qtyLabel, byAmount: !!l.byAmount, unitPricePaise: l.unitPricePaise, discountPaise: l.discountPaise, free: l.free, costPaise: l.costPaise ?? null })),
     billDiscountPaise: i.billDiscountPaise, payments, customerUuid: i.customerUuid ?? null, dueDate: i.dueDate ?? null, note: text(i.note), cashReceivedPaise: i.cashReceivedPaise ?? null,

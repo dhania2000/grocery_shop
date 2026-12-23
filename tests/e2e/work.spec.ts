@@ -144,13 +144,13 @@ test('the assistant asks before it writes; reports open and download; the books 
   await expect(page.getByLabel('आवेदक का नाम', { exact: true })).toHaveValue('रमेश')
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/v3-job.png` })
   await page.locator('button[aria-label="बोलकर काम करें"]').click()
-  // More than there is cannot be written; an unknown name is asked for.
+  // More than was written down can be sold, with a word about it; an unknown name is asked for.
   await box(page).getByLabel('या यहाँ लिखें').fill('गजेंद्र के खाते में 900 किलो चीनी जोड़ो')
   await box(page).getByRole('button', { name: 'ठीक', exact: true }).click()
-  await expect(box(page).getByText('यह ग्राहक नहीं मिला। सूची से चुनें।')).toBeVisible()
+  await expect(box(page).getByText('"गजेंद्र" नाम का ग्राहक नहीं मिला। सूची से चुनें।')).toBeVisible()
   await box(page).getByRole('button', { name: /^रमेश/ }).click()
-  await expect(box(page).getByText(/चीनी का माल कम है/)).toBeVisible()
-  await expect(box(page).getByRole('button', { name: /उधार लिखें$/ })).toBeDisabled()
+  await expect(box(page).getByText(/चीनी: लिखा हुआ माल .*बिल फिर भी बन जाएगा/)).toBeVisible()
+  await expect(box(page).getByRole('button', { name: /उधार लिखें$/ })).toBeEnabled()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/v2-short.png` })
   await page.keyboard.press('Escape')
 
@@ -164,6 +164,89 @@ test('the assistant asks before it writes; reports open and download; the books 
   await page.getByRole('button', { name: 'जाँच करें' }).click()
   await expect(page.getByText('✓').first()).toBeVisible()
   await expect(page.getByText('✗')).toHaveCount(0)
+})
+
+test('the microphone: the best hearing wins, "yes" saves, what is said next belongs to it, and goods sold before they were written down are made up for', async ({ page }) => {
+  // The phone's own listening, played by the test: a few hearings of one sentence, the first one not always right.
+  await page.addInitScript(() => {
+    const w = window as any
+    w.webkitSpeechRecognition = w.SpeechRecognition = class {
+      start() { w.mic = this }
+      stop() { (this as any).onend?.() }
+    }
+    w.hear = (all: string[]) => {
+      const r = w.mic; w.mic = null
+      const part = (l: string[], isFinal: boolean) => ({ results: [Object.assign(l.map((transcript) => ({ transcript })), { isFinal })] })
+      r.onresult(part([all[0].slice(0, 5)], false)); r.onresult(part(all, true)); r.onend()
+    }
+  })
+  await login(page, 'u9876543210@test.in', 'dukaanPass1')
+  const get = async () => { const s = await pull(page); return { c: s.customers.find((c: any) => c.name === 'रमेश').balancePaise as number, p: s.products.find((p: any) => p.nameHi === 'चीनी') } }
+  const say = async (...all: string[]) => {
+    if (!(await page.evaluate(() => !!(window as any).mic))) await box(page).getByRole('button', { name: 'दबाकर बोलें' }).click()
+    await page.waitForFunction(() => !!(window as any).mic)
+    await page.evaluate((l) => (window as any).hear(l), all)
+  }
+  const shot = async (n: string) => { if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/${n}.png` }) }
+  const start = await get()
+  await page.locator('button[aria-label="बोलकर काम करें"]').click()
+  await shot('s0-open')
+
+  // It listens at once. The second hearing is the one that makes sense.
+  await say('महेश खा तेमें पचास', 'रमेश के खाते में 50 रुपये लिखो')
+  await expect(box(page).getByRole('button', { name: 'हाँ, ₹50 उधार लिखें' })).toBeVisible()
+  await say('नहीं 60')
+  await expect(box(page).getByRole('button', { name: 'हाँ, ₹60 उधार लिखें' })).toBeVisible()
+  await shot('s1-credit')
+  await say('हाँ')
+  await expect.poll(async () => (await get()).c).toBe(start.c + 6000)
+  await say('उसने 60 रुपये दिए')
+  await expect(box(page).getByRole('button', { name: 'हाँ, ₹60 मिले' })).toBeVisible()
+  await say('हाँ जी')
+  await expect.poll(async () => (await get()).c).toBe(start.c)
+
+  // Five kilos more than the book has: the bill is made and the credit written.
+  const kg = start.p.stock / 1000 + 5
+  await say(`उसके खाते में ${kg} किलो चीनी जोड़ो`)
+  await expect(box(page).getByText(/बिल फिर भी बन जाएगा/)).toBeVisible()
+  await shot('s2-short')
+  await say('हाँ')
+  await expect.poll(async () => (await get()).p.stock).toBe(-5000)
+  expect((await get()).c).toBe(start.c + Math.round((start.p.pricePaise * kg) / 100) * 100)
+  await say('50 किलो चीनी आई 2000 रुपये में')
+  await expect(box(page).getByText(/5 किलो पहले बिक चुका है, इसमें से घटेगा/)).toBeVisible()
+  await box(page).getByRole('button', { name: 'नकद दिए' }).click()
+  await shot('s3-in')
+  await say('हाँ')
+  await expect.poll(async () => (await get()).p.stock).toBe(45000)
+
+  // Questions, a price, a customer; and "no" writes nothing.
+  await say('5 किलो चीनी कितने की है')
+  await expect(box(page).getByText(`₹${(start.p.pricePaise * 5) / 100}`)).toBeVisible()
+  await say('रमेश ने क्या क्या लिया')
+  await expect(box(page).getByText(/^चीनी .*किलो/).first()).toBeVisible()
+  await shot('s4-history')
+  await say('चीनी का भाव 48 रुपये कर दो')
+  await expect(box(page).getByRole('button', { name: 'हाँ, भाव ₹48 करें' })).toBeVisible()
+  await shot('s5-price')
+  await say('नहीं')
+  await expect(box(page).getByRole('button', { name: /भाव ₹48/ })).toHaveCount(0)
+  expect((await get()).p.pricePaise).toBe(start.p.pricePaise)
+  await say('नया ग्राहक सुखराम मोबाइल 98123 45678 गाँव रामपुर')
+  await expect(box(page).getByLabel('ग्राहक का नाम', { exact: true })).toHaveValue('सुखराम')
+  await expect(box(page).getByLabel('गाँव / मोहल्ला', { exact: true })).toHaveValue('रामपुर')
+  await shot('s6-customer')
+  await say('हाँ')
+  await expect.poll(async () => (await pull(page)).customers.find((c: any) => c.name === 'सुखराम')?.mobile).toBe('9812345678')
+  await say('आज की बिक्री कितनी हुई')
+  await expect(box(page).getByText('आज: बिक्री')).toBeVisible()
+  await shot('s7-today')
+
+  // Two items at once go on the bill together.
+  await say('2 किलो चीनी और 1 किलो आटा बेचो')
+  await expect(page.getByRole('button', { name: /बिल देखें|2 सामान/ }).first()).toBeVisible()
+  await expect(page.getByText(/2 सामान/).first()).toBeVisible()
+  await shot('s8-bill')
 })
 
 test('a salesman sees only his work; the PIN locks the phone; logout clears it', async ({ page, browser }) => {

@@ -195,6 +195,29 @@ test('14 + 15 offline bill syncs once however often it is sent', async () => {
   expect(await t.run('sale.create', { ...payload, note: 'बदला हुआ' }, t.owner, id, at)).toMatchObject({ ok: false })
 })
 
+test('sold before it was written down: the bill and the credit stand, and the next goods make up for it', async () => {
+  const p = await t.product('बिना चढ़ा सामान', 1500, 0, 0, 'packed')
+  const c = await t.customer('पहले ले गया')
+  await t.ok('sale.create', { lines: [t.line(p, 5, 1500)], customerUuid: c, payments: [] })
+  expect(Number((await t.q('SELECT b.qty_on_hand q FROM inventory_balances b JOIN products p ON p.id=b.product_id WHERE p.uuid=?', [p]))[0].q)).toBe(-5)
+  await t.ok('purchase.create', { payments: [t.cash(3000)], lines: [{ productUuid: p, qtyBase: 3, linePaise: 3000, batchNo: 'a', expiryDate: '2099-01-01' }] })
+  await t.ok('purchase.create', { payments: [t.cash(20_000)], lines: [{ productUuid: p, qtyBase: 20, linePaise: 20_000, batchNo: 'b', expiryDate: '2099-01-01' }] })
+  const [r] = await t.q('SELECT b.qty_on_hand q, b.value_paise v FROM inventory_balances b JOIN products p ON p.id=b.product_id WHERE p.uuid=?', [p])
+  expect([Number(r.q), r.v]).toEqual([18, 18_000])
+  const left = await t.q('SELECT x.batch_no n, x.qty_remaining q, x.status s FROM product_batches x JOIN products p ON p.id=x.product_id WHERE p.uuid=? ORDER BY x.id', [p])
+  expect(left.map((x) => [x.n, Number(x.q), x.s])).toEqual([['a', 0, 'exhausted'], ['b', 18, 'active']])
+})
+
+test('a real phone names itself: more than the stock, and work from hours ago, are both kept', async () => {
+  const { execute } = await import('@/lib/server/commands')
+  const p = await t.product('फ़ोन से बिका', 1500, 0, 0, 'packed')
+  for (const at of [Date.now(), Date.now() - 3 * 3600_000]) {
+    const id = randomUUID()
+    expect(await execute(t.owner, { id, type: 'sale.create', payload: { lines: [t.line(p, 2, 1500)], payments: [t.cash(3000)] }, at, device: '7d3f6e0a-1111-4222-8333-944445555666' })).toMatchObject({ ok: true })
+    expect((await t.q('SELECT status FROM offline_sync_records WHERE entity_uuid=?', [id]))[0].status).toBe('conflict')
+  }
+})
+
 test('23 books are sound after everything above', async () => {
   expect(await t.sound()).toEqual([])
 })

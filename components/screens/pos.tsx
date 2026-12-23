@@ -14,6 +14,8 @@ import { productFields, search } from '@/lib/search'
 import { canRoute } from '@/lib/permissions'
 import { useShop } from '@/lib/sync'
 import { parseVoice, speak, spokenQty } from '@/lib/voice'
+import { goodsOf, type GoodsItem } from '@/lib/voice-ask'
+import { getLearned, learn } from '@/lib/voice-learned'
 import { cn } from '@/lib/utils'
 import { Check, Chips, CustomerPicker, Empty, More, Pic, Row, Rs, SearchBox, Text, useListen, useProducts, useRun } from '../kit'
 import { useMe } from '../me'
@@ -53,14 +55,17 @@ export function PosScreen({ say }: { say?: string }) {
   const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | 'off' | null>(null)
   /** Items ticked to be taken off this screen; null while selling. */
   const [ticked, setTicked] = useState<Set<string> | null>(null)
+  const learned = useLiveQuery(getLearned, [])
   const [busy, run] = useRun()
   const [editing, setEditing] = useState<CartLine | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const customer = useLiveQuery(async () => (cart.customerUuid ? db.customers.get(cart.customerUuid) : undefined), [cart.customerUuid])
 
   // The open bill survives an app restart or a dead battery.
-  const setCart = (c: Cart) => { setCartState(c); void (c.lines.length ? db.carts.put({ id: 'now', label: '', at: Date.now(), data: c }) : db.carts.delete('now')) }
-  useEffect(() => { void db.carts.get('now').then((c) => c && setCartState(c.data as Cart)) }, [])
+  // Several things spoken at once are added one after the other, each on top of the last.
+  const latest = useRef<Cart>(EMPTY)
+  const setCart = (c: Cart) => { latest.current = c; setCartState(c); void (c.lines.length ? db.carts.put({ id: 'now', label: '', at: Date.now(), data: c }) : db.carts.delete('now')) }
+  useEffect(() => { void db.carts.get('now').then((c) => { if (c && !latest.current.lines.length) { latest.current = c.data as Cart; setCartState(latest.current) } }) }, [])
 
   const t = billTotals(cart.lines, toPaise(cart.discount), roundsBill(shop?.settings))
   const categories = useMemo(() => ['सब', 'पसंद', ...(shop?.categories ?? []).filter((c) => everything?.some((p) => p.category === c))], [everything, shop])
@@ -86,6 +91,7 @@ export function PosScreen({ say }: { say?: string }) {
 
   const pick = (p: Product) => (priceFor(p, customer) > 0 ? setPicked(p) : setAsk(p))
   const add = (p: Product, qtyBase: number, byAmount = false, quiet = false) => {
+    const cart = latest.current
     const same = cart.lines.find((l) => l.productUuid === p.uuid && !l.byAmount && !byAmount && !l.discountPaise && !l.free && l.unitPricePaise === priceFor(p, customer))
     const q = qtyBase + (same?.qtyBase ?? 0)
     const line: CartLine = { key: same?.key ?? crypto.randomUUID(), productUuid: p.uuid, name: p.nameHi, mode: p.mode, qtyBase: q, qtyLabel: qtyLabel(p, q), byAmount, unitPricePaise: priceFor(p, customer), discountPaise: 0, free: false }
@@ -100,8 +106,46 @@ export function PosScreen({ say }: { say?: string }) {
     if (!old) return add(p, qtyBase, false, true)
     setCart({ ...cart, lines: qtyBase <= 0 ? cart.lines.filter((l) => l !== old) : cart.lines.map((l) => (l === old ? { ...l, qtyBase, qtyLabel: qtyLabel(p, qtyBase), byAmount: false } : l)) })
   }
-  const hear = (text: string) => {
-    const v = parseVoice(text, everything ?? [])
+  /** Puts one spoken item on the bill, or opens what is still missing (false). */
+  const put = (p: Product, i: GoodsItem) => {
+    if (priceFor(p, customer) <= 0) { setAsk(p); return false }
+    const q = i.amountPaise ? qtyForAmount(i.amountPaise, priceFor(p, customer), p.mode, Number(shop?.settings.weighing_precision_g ?? 5)) : spokenQty(i.spoken, p)
+    if (!q) { setPicked(p); return false }
+    add(p, q, !!i.amountPaise)
+    return true
+  }
+  /** Those that are clear go on the bill first; the others are asked one by one. */
+  const putAll = (list: GoodsItem[]) => {
+    const clear = (i: GoodsItem) => i.matches.length === 1 && priceFor(i.matches[0], customer) > 0 && (!!i.amountPaise || !!spokenQty(i.spoken, i.matches[0]))
+    const now = list.filter(clear)
+    now.forEach((i) => put(i.matches[0], i))
+    if (now.length) speak(`${now.map((i) => i.matches[0].nameHi).join(', ')} जुड़ गया`)
+    const next = ([i, ...rest]: GoodsItem[]) => {
+      if (!i) return
+      if (!i.matches.length) { toast.error(`"${i.name || i.spoken}" नहीं मिला`); return next(rest) }
+      const go = (p: Product) => {
+        setChoices(null)
+        if (i.matches.length > 1) void learn('p', i.name, p.uuid)
+        if (put(p, i)) next(rest)
+        else if (rest.length) toast.info(`ये अभी नहीं जुड़े, फिर से बोलें: ${rest.map((x) => x.spoken).join(', ')}`)
+      }
+      if (i.matches.length === 1) return go(i.matches[0])
+      setChoices({ title: `${i.name || i.spoken}: कौन सा?`, list: i.matches, then: go })
+    }
+    next(list.filter((i) => !clear(i)))
+  }
+  const hear = (first: string, all: string[] = [first]) => {
+    const list = everything ?? []
+    const text = all.find((x) => parseVoice(x, list).kind !== 'unknown') ?? first
+    const several = goodsOf(text, list, learned)
+    if (/हटा|निकाल|hata/.test(text)) {
+      const gone = new Set(several.flatMap((i) => i.matches.map((p) => p.uuid)))
+      const keep = latest.current.lines.filter((l) => !l.productUuid || !gone.has(l.productUuid))
+      if (keep.length < latest.current.lines.length) { setCart({ ...latest.current, lines: keep }); return speak('बिल से हटा दिया') }
+    }
+    if (several.length > 1 && several.some((i) => i.matches.length)) return putAll(several)
+    const v = parseVoice(text, list)
+    if (v.kind === 'unknown' && several[0]?.matches.length) return putAll(several)
     if (v.kind === 'total') return speak(`कुल बिल ${t.total / 100} रुपये`)
     if (v.kind === 'unknown') { setQuery(text.replace(/[।.]/g, '')); return toast.error(`"${text}" नहीं मिला`) }
     const then = (p: Product) => {
@@ -115,7 +159,7 @@ export function PosScreen({ say }: { say?: string }) {
     if (v.matches.length > 1) { setChoices({ list: v.matches, then }); speak(`कौन सा? ${v.matches.slice(0, 5).map((p) => p.nameHi).join('. ')}`) }
     else then(v.matches[0])
   }
-  const [listening, listen] = useListen(hear)
+  const [listening, listen, part] = useListen(hear)
   const said = useRef(false)
   useEffect(() => { if (say && everything?.length && !said.current) { said.current = true; hear(say) } })
 
@@ -141,7 +185,7 @@ export function PosScreen({ say }: { say?: string }) {
           </section>
         ) : <>
         <div className="grid grid-cols-2 gap-3">
-          <BigButton variant={listening ? 'danger' : 'accent'} onClick={listen}><Mic className="size-6" aria-hidden="true" />{listening ? 'सुन रहे हैं…' : 'बोलकर जोड़ें'}</BigButton>
+          <BigButton variant={listening ? 'danger' : 'accent'} onClick={listen}><Mic className="size-6" aria-hidden="true" />{listening ? part || 'सुन रहे हैं…' : 'बोलकर जोड़ें'}</BigButton>
           <BigButton variant="outline" onClick={() => setOpen('misc')}><PenLine className="size-6" aria-hidden="true" />बिना सूची का</BigButton>
         </div>
         <div className={cn('grid gap-3', can('product.manage') && !!everything?.length && 'grid-cols-2')}>
