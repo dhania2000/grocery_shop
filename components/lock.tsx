@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { Delete, Lock } from 'lucide-react'
+import { Delete, Loader2, Lock } from 'lucide-react'
 import { endSession } from '@/app/actions/account'
 import { checkPin, clearPin, getPin, MAX_FAILS } from '@/lib/pin'
 import { useRun } from './kit'
@@ -19,8 +19,21 @@ export function PinLock({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', on)
     return () => document.removeEventListener('visibilitychange', on)
   }, [])
-  if (state === 'check') return null
+  if (state === 'check') return <Opening />
   return <>{state === 'open' ? children : <Pad out={state === 'out'} onOpen={() => setState('open')} onOut={() => setState('out')} />}</>
+}
+
+/** What is seen until the app is ready, instead of an empty page. The PIN is never skipped, however long it takes. */
+function Opening() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(t) }, [])
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 p-5 text-center">
+      <p className="font-heading text-4xl font-extrabold text-primary">अपनी दुकान</p>
+      <p role="status" className="flex items-center gap-2 text-lg text-muted-foreground"><Loader2 className="size-6 animate-spin" aria-hidden="true" />खुल रही है…</p>
+      {slow && <BigButton onClick={() => window.location.reload()}>फिर से खोलें</BigButton>}
+    </main>
+  )
 }
 
 function Pad({ out, onOpen, onOut }: { out: boolean; onOpen: () => void; onOut: () => void }) {

@@ -44,6 +44,9 @@ const TABS: { name: 'home' | 'pos' | 'khata' | 'services' | 'more'; label: strin
 /** Screens without a button of their own at the bottom, where the round mic does not cover anything. */
 const MIC: Route['name'][] = ['home', 'more', 'khata', 'today', 'services', 'expense', 'notices']
 
+/** Next.js keeps its own notes in the history state and reloads the whole page on "back" when they are missing, so they are always carried along. */
+const entry = (r: Route) => ({ ...history.state, r })
+
 /** Where the shortcuts of the app's icon lead (see app/manifest.ts). */
 const SHORTCUTS: Record<string, Route> = { bill: { name: 'pos' }, credit: { name: 'khata', intent: 'credit' }, payment: { name: 'khata', intent: 'payment' }, today: { name: 'today' } }
 
@@ -81,19 +84,19 @@ export function AppShell({ me }: { me: Me }) {
   const [talk, setTalk] = useState(false)
   const now = useRef<Route>({ name: 'home' })
   const show = useCallback((r: Route) => { now.current = canRoute(me, r) ? r : { name: 'home' }; setAt((x) => ({ r: now.current, n: x.n + 1 })); window.scrollTo({ top: 0 }) }, [me])
-  const go = useCallback((r: Route) => { show(r); history.pushState({ r: now.current }, '') }, [show])
+  const go = useCallback((r: Route) => { show(r); history.pushState(entry(now.current), '') }, [show])
 
   useEffect(() => { loadPrefs(); return startSync(me.id) }, [me.id])
   useEffect(() => { const t = setTimeout(() => void keepForOffline().catch(() => {}), 1000); return () => clearTimeout(t) }, [])
   // The phone's back button closes an open sheet first, then goes back one screen.
   useEffect(() => {
     const to = SHORTCUTS[new URLSearchParams(location.search).get('go') ?? '']
-    history.replaceState({ r: { name: 'home' } }, '', '/')
+    history.replaceState(entry({ name: 'home' }), '', '/')
     if (to) go(to)
     const back = (e: PopStateEvent) => {
       if (document.querySelector('[role=dialog]')) {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-        return history.pushState({ r: now.current }, '')
+        return history.pushState(entry(now.current), '')
       }
       show((e.state?.r as Route) ?? { name: 'home' })
     }

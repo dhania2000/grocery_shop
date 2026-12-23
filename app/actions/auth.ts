@@ -60,7 +60,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
     await saveFile({ id: made.userId, shopId: made.shopId, name, email, role: 'owner', roleHi: '', permissions: [] }, 'person', photo).catch((e) => console.error('[auth] photo not saved', e))
   }
   await createSession(made.userId)
-  redirect('/')
+  redirect('/', 'replace')
 }
 
 export async function login(_: FormState, form: FormData): Promise<FormState> {
@@ -115,12 +115,12 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   )
   await audit(pool, { shopId: u.shop_id, userId: Number(u.id), action: 'login', entityType: 'user', entityId: Number(u.id), ip })
   await createSession(Number(u.id))
-  redirect('/')
+  redirect('/', 'replace')
 }
 
 export async function logout() {
   const me = await getMe()
   await destroySession()
   if (me) await audit(getPool(), { shopId: me.shopId, userId: me.id, action: 'logout', entityType: 'user', entityId: me.id, ip: await clientIp() })
-  redirect('/login')
+  redirect('/login', 'replace')
 }

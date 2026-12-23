@@ -110,7 +110,9 @@ function Detail({ t }: { t: BankTxn }) {
 
 function Settle({ list, onDone }: { list: BankTxn[]; onDone: () => void }) {
   const providers = [...new Map(list.map((t) => [t.providerId, t.provider]))]
-  const [prov, setProv] = useState(String(providers[0]?.[0] ?? ''))
+  const [pick, setProv] = useState('')
+  // The entry may reach the list only after this sheet is open, so the first company is worked out each time.
+  const prov = pick || String(providers[0]?.[0] ?? '')
   const mine = list.filter((t) => String(t.providerId) === prov)
   const [off, setOff] = useState<Record<string, boolean>>({})
   const [paid, setPaid] = useState<Record<string, string>>({})
