@@ -107,7 +107,8 @@ export function Check({ label, checked, onChange }: { label: string; checked: bo
   return <label className="flex min-h-12 items-center gap-3 text-lg"><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-7 shrink-0 accent-primary" />{label}</label>
 }
 
-export function Row({ title, sub, right, rightSub, onClick, tone, icon }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; rightSub?: ReactNode; onClick?: () => void; tone?: 'bad' | 'good'; icon?: ReactNode }) {
+/** end: a button of its own at the right edge, inside the same card (a button cannot hold another one). */
+export function Row({ title, sub, right, rightSub, onClick, tone, icon, end }: { end?: ReactNode; title: ReactNode; sub?: ReactNode; right?: ReactNode; rightSub?: ReactNode; onClick?: () => void; tone?: 'bad' | 'good'; icon?: ReactNode }) {
   const body = (
     <>
       {icon}
@@ -116,6 +117,7 @@ export function Row({ title, sub, right, rightSub, onClick, tone, icon }: { titl
     </>
   )
   const cls = 'flex w-full min-h-16 items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-sm'
+  if (end) return <div className="flex min-h-20 items-stretch rounded-2xl bg-card shadow-sm"><button type="button" onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-4 pl-4 pr-1 text-left">{body}</button>{end}</div>
   return onClick ? <button type="button" onClick={onClick} className={cls}>{body}</button> : <div className={cls}>{body}</div>
 }
 export const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-3xl border-2 border-dashed p-8 text-center text-lg text-muted-foreground">{children}</p>
