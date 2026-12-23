@@ -117,7 +117,7 @@ export function Row({ title, sub, right, rightSub, onClick, tone, icon, end }: {
     </>
   )
   const cls = 'flex w-full min-h-16 items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-sm'
-  if (end) return <div className="flex min-h-20 items-stretch rounded-2xl bg-card shadow-sm"><button type="button" onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-4 pl-4 pr-1 text-left">{body}</button>{end}</div>
+  if (end) return <div className="flex min-h-20 items-stretch rounded-2xl bg-card shadow-sm"><button type="button" onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-4 pl-4 pr-4 text-left">{body}</button>{end}</div>
   return onClick ? <button type="button" onClick={onClick} className={cls}>{body}</button> : <div className={cls}>{body}</div>
 }
 export const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-3xl border-2 border-dashed p-8 text-center text-lg text-muted-foreground">{children}</p>
