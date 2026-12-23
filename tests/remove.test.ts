@@ -96,6 +96,7 @@ test('the drawer: its sum can be set right by the owner, each time with the reas
   const set = async (d: number, why: string, reason: string | null = null) => { const b = await cash(); return { expectedPaise: b, actualPaise: b + d, why, reason } }
   await no('cash.correct', await set(100, 'owner'), '', await t.user('salesman'))
   await no('cash.correct', await set(100, 'owner'), 'पहले गल्ला खोलें', other)
+  await no('cash.correct', await set(100, 'start'), 'पहले गल्ला खोलें', other)
   await no('cash.correct', { ...(await set(100, 'owner')), expectedPaise: 1 }, 'बदल गया')
   await no('cash.correct', await set(0, 'owner'), 'इतने ही')
   await no('cash.correct', await set(-500, 'difference'), 'ज़रूरी')
@@ -111,6 +112,50 @@ test('the drawer: its sum can be set right by the owner, each time with the reas
   const [s] = await t.q('SELECT opening_paise FROM cash_sessions')
   expect(s.opening_paise).toBe(520000)
   expect(await t.sound()).toEqual([])
+})
+
+test('a sum typed by mistake is taken out on any day, open or closed, and is no gain, loss or withdrawal', async () => {
+  const { openShop } = await import('@/lib/server/new-shop')
+  const conn = await t.pool.getConnection()
+  const { shopId, userId } = await openShop(conn, { shopName: 'तीसरी', name: 'ग', email: 'ga@test.in', hash: 'x' })
+  conn.release()
+  const me = { ...t.owner, id: userId, shopId }
+  const gl = async (c: string) => Number((await t.q(`SELECT COALESCE(SUM(jl.debit_paise-jl.credit_paise),0) n FROM journal_lines jl JOIN financial_accounts f ON f.id=jl.account_id WHERE f.shop_id=? AND f.code=?`, [shopId, c]))[0].n)
+  const all = () => Promise.all(['1000', '1190', '3900', '4900', '5300', '3010'].map(gl))
+  const zero = async () => t.ok('cash.correct', { expectedPaise: await gl('1000'), actualPaise: 0, why: 'start', reason: null }, me)
+  const session = async () => (await pull(me)).cashSessions[0]
+  const none = [0, 0, 0, 0, 0, 0]
+  const WRONG = 25000000
+  // First day
+  await t.ok('cash.open', { openingPaise: WRONG }, me)
+  await zero()
+  expect([await all(), (await session()).openingPaise]).toEqual([none, 0])
+  // As "too much, nobody knows why"
+  await t.ok('cash.correct', { expectedPaise: 0, actualPaise: WRONG, why: 'difference', reason: 'गलती' }, me)
+  expect(await gl('4900')).toBe(-WRONG)
+  await zero()
+  expect(await all()).toEqual(none)
+  // Counted wrong in the evening, not yet looked at; and after it was accepted
+  for (const accept of [false, true]) {
+    await t.ok('cash.close', { countedPaise: WRONG, reason: 'गलत गिना' }, me)
+    if (accept) await t.ok('cash.approve', { id: (await pull(me)).ref.reviews[0].id }, me)
+    await zero()
+    expect(await all()).toEqual(none)
+    expect(await session()).toMatchObject({ countedPaise: 0, expectedPaise: 0, differencePaise: 0 })
+    expect((await pull(me)).ref.reviews).toEqual([])
+    await t.ok('cash.reopen', { sessionUuid: (await session()).uuid, reason: 'फिर से' }, me)
+    expect(await all()).toEqual(none)
+  }
+  // Typed on a later morning; a real sale since then
+  await t.ok('cash.close', { countedPaise: 0 }, me)
+  await t.q('UPDATE cash_sessions s JOIN cash_registers g ON g.id=s.cash_register_id SET s.business_date=DATE_SUB(s.business_date, INTERVAL 1 DAY) WHERE g.shop_id=?', [shopId])
+  await t.ok('cash.open', { openingPaise: WRONG, reason: 'गलत लिखा' }, me)
+  await t.ok('money.owner', { direction: 'in', tender: t.cash(5000) }, me)
+  await t.ok('cash.correct', { expectedPaise: WRONG + 5000, actualPaise: 5000, why: 'start', reason: null }, me)
+  expect(await all()).toEqual([5000, 0, 0, 0, 0, 0])
+  expect((await pull(me)).ref.reviews).toEqual([])
+  const { checkIntegrity } = await import('@/lib/server/integrity')
+  expect((await checkIntegrity(t.pool as any, shopId) as any[]).filter((x) => x.ok === false)).toEqual([])
 })
 
 test('a supplier: a wrong payment is taken back, and only a clear account can be removed', async () => {

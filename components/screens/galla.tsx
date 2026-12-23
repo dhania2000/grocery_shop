@@ -41,7 +41,7 @@ function DayBook({ at }: { at: string }) {
 }
 
 /** Set the drawer to what is really in it, and say what the difference was. */
-function Correct({ expected, first, onClose }: { expected: number; first: boolean; onClose: () => void }) {
+function Correct({ expected, onClose }: { expected: number; onClose: () => void }) {
   const [was] = useState(expected)
   const [value, setValue] = useState('')
   const [why, setWhy] = useState<'start' | 'owner' | 'difference' | ''>('')
@@ -50,7 +50,7 @@ function Correct({ expected, first, onClose }: { expected: number; first: boolea
   const actual = toPaise(value)
   const diff = actual - was
   const choices = [
-    ...(first ? [['start', 'शुरू की रकम गलत लिखी थी'] as const] : []), ['owner', diff < 0 ? 'मैंने पैसे निकाले' : 'मैंने पैसे डाले'] as const, ['difference', diff < 0 ? 'पता नहीं, पैसे कम हैं' : 'पता नहीं, पैसे ज़्यादा हैं'] as const,
+    ['start', 'गलती से गलत रकम लिख दी थी'] as const, ['owner', diff < 0 ? 'मैंने पैसे निकाले' : 'मैंने पैसे डाले'] as const, ['difference', diff < 0 ? 'पता नहीं, पैसे कम हैं' : 'पता नहीं, पैसे ज़्यादा हैं'] as const,
   ]
   return (
     <Sheet open onClose={onClose} title="गल्ले की रकम बदलें">
@@ -85,6 +85,7 @@ export function GallaScreen() {
   const [reason, setReason] = useState('')
   const [review, setReview] = useState<number | null>(null)
   const [correct, setCorrect] = useState(false)
+  const [zero, setZero] = useState<number | null>(null)
   const [reopen, setReopen] = useState<string | null>(null)
   const [busy, run] = useRun()
   const counted = NOTES.reduce((n, d) => n + d * 100 * (Number(count[d]) || 0), 0) || toPaise(typed)
@@ -106,7 +107,7 @@ export function GallaScreen() {
     <div>
       <ScreenHeader title="गल्ले का हिसाब" back={{ name: 'home' }} />
       <Page>
-        <section className="rounded-3xl bg-primary p-5 text-primary-foreground"><p className="opacity-90">गल्ले में अभी होने चाहिए</p><p className="font-heading text-5xl font-extrabold tabular">{rupees(expected)}</p>{session && !session.closedAt && can('cash.approve') && <button type="button" disabled={s.unsent > 0} onClick={() => setCorrect(true)} className="mt-3 min-h-12 w-full rounded-2xl bg-primary-foreground px-4 text-lg font-bold text-primary disabled:opacity-60">गल्ले की रकम बदलें</button>}</section>
+        <section className="rounded-3xl bg-primary p-5 text-primary-foreground"><p className="opacity-90">गल्ले में अभी होने चाहिए</p><p className="font-heading text-5xl font-extrabold tabular">{rupees(expected)}</p>{session && !session.closedAt && can('cash.approve') && <button type="button" disabled={s.unsent > 0} onClick={() => setCorrect(true)} className="mt-3 min-h-12 w-full rounded-2xl bg-primary-foreground px-4 text-lg font-bold text-primary disabled:opacity-60">गल्ले की रकम बदलें</button>}{!first && expected !== 0 && can('cash.approve') && <button type="button" disabled={s.unsent > 0} onClick={() => setZero(expected)} className="mt-3 min-h-12 w-full rounded-2xl border-2 border-primary-foreground/60 px-4 text-lg font-bold disabled:opacity-60">गल्ला शून्य करें</button>}</section>
         {s.unsent > 0 && <Note>{s.unsent} काम भेजना बाकी है। रकम बदलने या गल्ला बंद करने से पहले इंटरनेट चालू करें। <button type="button" className="underline" onClick={() => void sync()}>अभी भेजें</button></Note>}
         {!first && <DayBook at={`${expected}.${session?.uuid}.${session?.closedAt}`} />}
         {!session && can('cash.open_close') && (
@@ -138,7 +139,11 @@ export function GallaScreen() {
         {all.filter((x) => x.closedAt).map((x) => <Row key={x.uuid} title={dateHi(x.day)} sub={x.note} right={rupees(x.countedPaise ?? 0)} rightSub={x.differencePaise ? `${rupees(Math.abs(x.differencePaise))} ${x.differencePaise < 0 ? 'कम' : 'ज़्यादा'}` : 'बराबर'} tone={x.differencePaise ? 'bad' : undefined} onClick={can('cash.approve') && x === all.find((y) => y.closedAt) ? () => setReopen(x.uuid) : undefined} />)}
         {!all.some((x) => x.closedAt) && <Empty>अभी कोई दिन बंद नहीं हुआ</Empty>}
       </Page>
-      {correct && <Correct expected={expected} first={all.length === 1} onClose={() => setCorrect(false)} />}
+      {correct && <Correct expected={expected} onClose={() => setCorrect(false)} />}
+      <Confirm open={zero !== null} onClose={() => setZero(null)} title="गल्ला शून्य करें?" danger yes="हाँ, शून्य करें" onYes={() => post('cash.correct', { expectedPaise: zero!, actualPaise: 0, why: 'start', reason: null })}>
+        <p className="text-lg">गल्ले में लिखे <b className="tabular">{rupees(zero ?? 0)}</b> हट जाएँगे और ₹0 हो जाएगा।</p>
+        <p className="text-lg">यह तभी करें जब रकम गलती से लिखी गई हो। बिल, उधार और खर्च वैसे ही रहेंगे।</p>
+      </Confirm>
       <Confirm open={review !== null} onClose={() => setReview(null)} title="फर्क मान लें?" yes="हाँ, हिसाब में डालें" onYes={() => post('cash.approve', { id: review! })}><p className="text-lg">कम पैसे दुकान का नुकसान और ज़्यादा पैसे दूसरी आमदनी में लिखे जाएँगे।</p></Confirm>
       <Confirm open={!!reopen} onClose={() => setReopen(null)} title="गल्ला दोबारा खोलें?" reason yes="हाँ, खोलें" onYes={(reason) => post('cash.reopen', { sessionUuid: reopen!, reason })}><p className="text-lg">गिनती गलत हो गई हो तो ही खोलें। यह लिखा रहेगा कि किसने खोला।</p></Confirm>
     </div>

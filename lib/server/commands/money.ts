@@ -43,14 +43,14 @@ export const moneyCommands = {
 
   /**
    * The drawer holds another sum than the app says. The books never change silently: what the difference was is written down with it.
-   * start: the very first count was typed wrong. owner: the owner put money in or took it out. difference: nobody knows, so it is a loss or a gain.
+   * start: a sum was typed wrong, today or earlier, and never existed. owner: the owner put money in or took it out. difference: nobody knows, so it is a loss or a gain.
    */
   'cash.correct': command({
     perm: ['cash.approve'],
     schema: z.object({ expectedPaise: z.number().int(), actualPaise: paise, why: z.enum(['start', 'owner', 'difference']), reason: optText(255) }),
     async run(ctx, i) {
-      const s = await one(ctx, `SELECT cs.* FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=? AND cs.status='open' ORDER BY cs.id DESC LIMIT 1`, [ctx.me.shopId])
-      if (!s) throw new UserError('पहले गल्ला खोलें')
+      const s = await one(ctx, `SELECT cs.* FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=? ORDER BY cs.business_date DESC LIMIT 1`, [ctx.me.shopId])
+      if (!s || (s.status !== 'open' && i.why !== 'start')) throw new UserError('पहले गल्ला खोलें')
       const book = await glBalance(ctx, '1000')
       // Someone sold something in between: the person must look at the new figure first.
       if (book !== i.expectedPaise) throw new UserError('इस बीच गल्ले का हिसाब बदल गया। नई रकम देखकर फिर से करें')
@@ -58,11 +58,33 @@ export const moneyCommands = {
       if (d === 0) throw new UserError('गल्ले में पहले से इतने ही लिखे हैं')
       if (i.why === 'difference' && (i.reason ?? '').length < 3) throw new UserError('फर्क क्यों है, यह लिखना ज़रूरी है')
       if (i.why === 'start') {
-        const n = await one(ctx, 'SELECT COUNT(*) n FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=?', [ctx.me.shopId])
-        if (n!.n !== 1) throw new UserError('शुरुआती रकम सिर्फ पहले दिन बदल सकती है')
-        if (s.opening_paise + d < 0) throw new UserError('शुरुआती रकम शून्य से कम नहीं हो सकती')
-        await exec(ctx, 'UPDATE cash_sessions SET opening_paise=opening_paise+? WHERE id=?', [d, s.id])
-        await post(ctx, 'cash_opening', s.id, i.reason ?? 'शुरुआती रकम ठीक की', [dr('1000', d), cr('3900', d)])
+        // Money that never existed must not stay behind as a gain either: what was booked as "too much" goes first.
+        let left = Math.max(0, -d)
+        let found = 0
+        const note = i.reason ?? 'गलत लिखी रकम हटाई'
+        for (const r of left ? await rows(ctx, 'SELECT * FROM cash_reconciliation WHERE cash_session_id=? AND difference_paise>0 ORDER BY id DESC', [s.id]) : []) {
+          const x = Math.min(left, r.difference_paise)
+          if (!x) break
+          const open = r.resolution === 'investigating'
+          await post(ctx, open ? 'cash_difference' : 'cash_difference_ok', s.id, note, [cr('1000', x), dr(open ? '1190' : '4900', x)])
+          if (x === r.difference_paise) await exec(ctx, 'DELETE FROM cash_reconciliation WHERE id=?', [r.id])
+          else await exec(ctx, 'UPDATE cash_reconciliation SET difference_paise=difference_paise-?, counted_paise=counted_paise-? WHERE id=?', [x, x, r.id])
+          if (r.phase === 'closing') found += x
+          left -= x
+        }
+        if (left) {
+          const g = await one(ctx, `SELECT COALESCE(SUM(jl.credit_paise-jl.debit_paise),0) n FROM journal_lines jl JOIN journal_entries je ON je.id=jl.journal_entry_id JOIN financial_accounts fa ON fa.id=jl.account_id WHERE je.shop_id=? AND je.source_type='cash_correct' AND je.source_id=? AND fa.code='4900'`, [ctx.me.shopId, s.id])
+          const x = Math.min(left, Math.max(0, Number(g!.n)))
+          if (x) await post(ctx, 'cash_correct', s.id, note, [cr('1000', x), dr('4900', x)])
+          left -= x
+        }
+        const rest = d > 0 ? d : -left
+        if (rest) await post(ctx, 'cash_opening', s.id, note, [dr('1000', rest), cr('3900', rest)])
+        // The day's own record follows, so the wrong sum is not shown again. What it was stays in the audit log.
+        const counted = s.status === 'open' ? null : Math.max(0, s.counted_close_paise + d)
+        const diff = s.status === 'open' ? null : s.difference_paise - found
+        await exec(ctx, 'UPDATE cash_sessions SET opening_paise=?, counted_close_paise=?, difference_paise=?, expected_close_paise=?, status=? WHERE id=?',
+          [Math.max(0, s.opening_paise + d), counted, diff, counted === null ? null : counted - diff!, s.status === 'closed' && diff === 0 ? 'approved' : s.status, s.id])
       } else if (i.why === 'owner') await post(ctx, d > 0 ? 'owner_capital' : 'owner_drawing', null, i.reason ?? (d > 0 ? 'मालिक ने पैसे डाले' : 'मालिक ने पैसे निकाले'), [dr('1000', d), d > 0 ? cr('3000', d) : dr('3010', -d)])
       else await post(ctx, 'cash_correct', s.id, i.reason!, [dr('1000', d), d < 0 ? dr('5300', -d) : cr('4900', d)])
       await audit(ctx, 'cash_correct', 'cash_session', s.id, { old: book, new: { actual: i.actualPaise, why: i.why }, reason: i.reason ?? undefined })
