@@ -17,6 +17,8 @@ export type Product = {
   groupUuid?: string | null; masterUuid?: string | null; netQty?: number | null; netUnit?: string | null; attrs?: Attrs
   /** Names of its type and parent, added when the list is read (never stored), so that search and voice know the family. */
   family?: string[]; parentUuid?: string; familyPhoto?: string
+  /** Taken off the selling screen by the owner. Everywhere else it is as before. */
+  offBill?: boolean
 }
 export type Customer = {
   uuid: string; name: string; nickname?: string; mobile?: string; village?: string; address?: string; type: 'udhar' | 'monthly'; photo?: string; notes?: string

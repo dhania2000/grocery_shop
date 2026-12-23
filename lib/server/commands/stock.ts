@@ -5,6 +5,7 @@ import { UserError } from '../errors'
 import {
   audit, byUuid, can, childId, command, consumeBatches, cr, dr, exec, insert, modeOf, moveMoney, moveStock, moveSupplier, nextNo, one, own, post, rows, type Ctx, type Line, type Row,
 } from '../engine'
+import { OFF_BILL, offBillIds } from '../off-bill'
 import { json, libraryReady, needLibrary } from '../library'
 import { groupOf } from './library'
 import { date, id, mobile, money, moveTenders, optDate, optText, paise, positive, qty, sum, tender, text, uuid } from './shared'
@@ -250,6 +251,22 @@ export const stockCommands = {
         if (Object.keys(set).length) await exec(ctx, 'UPDATE products SET ?, version=version+1 WHERE id=?', [set, p.id])
       }
       await audit(ctx, 'product_bulk', 'product', null, { new: { ...i, uuids: i.uuids.length } })
+      return { count: list.length }
+    },
+  }),
+
+  /** Off the selling screen or back on it. Stock, price, catalog and old bills stay as they are. */
+  'product.offBill': command({
+    perm: ['product.manage'],
+    schema: z.object({ uuids: z.array(uuid).min(1).max(2000), off: z.boolean() }),
+    async run(ctx, i) {
+      const list = await rows(ctx, 'SELECT id FROM products WHERE shop_id=? AND uuid IN (?)', [ctx.me.shopId, i.uuids])
+      const ids = offBillIds(ctx.settings[OFF_BILL])
+      for (const p of list) if (i.off) ids.add(p.id); else ids.delete(p.id)
+      const value = [...ids].join(',')
+      if (value.length > 60_000) throw new UserError('एक साथ इतने सामान नहीं हटा सकते')
+      await exec(ctx, 'INSERT INTO shop_settings (shop_id, setting_key, setting_value, updated_by) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_by=VALUES(updated_by)', [ctx.me.shopId, OFF_BILL, value, ctx.me.id])
+      await audit(ctx, 'product_off_bill', 'product', null, { new: { off: i.off, count: list.length } })
       return { count: list.length }
     },
   }),

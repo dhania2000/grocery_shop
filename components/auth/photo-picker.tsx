@@ -6,6 +6,9 @@ import { shrink } from '@/lib/photo'
 
 const button = 'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl border-2 bg-card px-3 text-lg font-semibold'
 
+/** A phone opens its own camera app; a computer has none, so the picture is taken inside the page. */
+export const ownCamera = () => window.matchMedia('(pointer: coarse)').matches || !navigator.mediaDevices?.getUserMedia
+
 /** The shopkeeper's photo, from the camera or from the gallery. It is made small here, before anything is sent. */
 export function PhotoPicker({ value, onChange, now }: { value: Blob | null; onChange: (photo: Blob | null) => void; now?: string }) {
   const camera = useRef<HTMLInputElement>(null)
@@ -33,10 +36,9 @@ export function PhotoPicker({ value, onChange, now }: { value: Blob | null; onCh
       setError('यह फोटो नहीं खुली, दूसरी चुनें')
     }
   }
-  // A phone opens its own camera app; a computer has none, so the picture is taken inside the page.
   const openCamera = () => {
     setError('')
-    if (window.matchMedia('(pointer: coarse)').matches || !navigator.mediaDevices?.getUserMedia) camera.current?.click()
+    if (ownCamera()) camera.current?.click()
     else setLive(true)
   }
 
@@ -62,7 +64,8 @@ export function PhotoPicker({ value, onChange, now }: { value: Blob | null; onCh
   )
 }
 
-function LiveCamera({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: (problem?: string) => void }) {
+/** The camera inside the page, for a computer. `whole`: the back camera and the full picture, for goods and papers; otherwise a square face photo. */
+export function LiveCamera({ onPhoto, onClose, whole }: { onPhoto: (photo: Blob) => void; onClose: (problem?: string) => void; whole?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const [ready, setReady] = useState(false)
   const close = useRef(onClose)
@@ -71,26 +74,29 @@ function LiveCamera({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onCl
   useEffect(() => {
     let stream: MediaStream | undefined
     let gone = false
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then((s) => {
+    navigator.mediaDevices.getUserMedia({ video: whole ? { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: 'user' }, audio: false }).then((s) => {
       // Closed while the browser was still asking: switch the camera off again.
       if (gone) return s.getTracks().forEach((t) => t.stop())
       stream = s
       if (video.current) video.current.srcObject = s
     }, () => { if (!gone) close.current('कैमरा नहीं खुला। कैमरे की अनुमति दें या गैलरी से चुनें।') })
     return () => { gone = true; stream?.getTracks().forEach((t) => t.stop()) }
-  }, [])
+  }, [whole])
 
   const snap = () => {
     const v = video.current!
     const side = Math.min(v.videoWidth, v.videoHeight)
+    const [w, h] = whole ? [v.videoWidth, v.videoHeight] : [side, side]
     const c = document.createElement('canvas')
-    c.width = c.height = Math.min(700, side)
-    c.getContext('2d')!.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, c.width, c.height)
+    const k = whole ? 1 : Math.min(1, 700 / side)
+    c.width = Math.round(w * k)
+    c.height = Math.round(h * k)
+    c.getContext('2d')!.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, c.width, c.height)
     c.toBlob((b) => (b ? onPhoto(b) : onClose('फोटो नहीं खिंची, फिर से कोशिश करें')), 'image/jpeg', 0.85)
   }
   return (
     <div className="flex w-full flex-col gap-3">
-      <video ref={video} autoPlay muted playsInline onLoadedMetadata={() => setReady(true)} className="aspect-square w-full rounded-3xl bg-muted object-cover" />
+      <video ref={video} autoPlay muted playsInline onLoadedMetadata={() => setReady(true)} className={`w-full rounded-3xl bg-muted ${whole ? 'max-h-[60dvh] object-contain' : 'aspect-square object-cover'}`} />
       <div className="flex gap-3">
         <button type="button" disabled={!ready} onClick={snap} className={`${button} border-primary bg-primary text-primary-foreground disabled:opacity-50`}>फोटो खींचें</button>
         <button type="button" onClick={() => onClose()} className={button}>रहने दें</button>

@@ -156,7 +156,7 @@ export function CustomerForm({ customer, name = '', onDone }: { customer?: Custo
           <Text label="गाँव / मोहल्ला" value={f.village} onChange={set('village')} mic />
           <Text label="पता" value={f.address} onChange={set('address')} />
           <Rs label="उधार की सीमा" value={limit} onChange={setLimit} placeholder="2000" />
-          <div className="flex items-center gap-3"><Pic src={f.photo} alt={f.name || '?'} className="size-16" /><PhotoButton kind="customer" onDone={(x) => set('photo')(x.url)} /></div>
+          <div className="flex items-center gap-3"><Pic key={f.photo} src={f.photo} alt={f.name || '?'} className="size-16" /><PhotoButton kind="customer" label={f.photo ? 'फोटो बदलें' : 'फोटो लगाएँ'} onDone={(x) => set('photo')(x.url)} /></div>
           <Text label="नोट" value={f.notes} onChange={set('notes')} area />
           <Check label="बाकी की याद दिलाएँ" checked={f.reminder} onChange={set('reminder')} />
           <Check label="WhatsApp भेजने की अनुमति ली है" checked={f.consent} onChange={set('consent')} />

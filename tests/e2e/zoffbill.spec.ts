@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// An address of its own: the app lets one address open ten accounts an hour, and the other tests use those.
+test.use({ extraHTTPHeaders: { 'x-forwarded-for': '10.0.0.10' } })
+const shot = (page: Page, name: string) => (process.env.E2E_SHOTS ? page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` }) : null)
+const pull = (page: Page) => page.evaluate(async () => (await (await fetch('/api/pull')).json()).products as { nameHi: string; offBill?: boolean; active: boolean }[])
+
+test('items go off the selling screen only and come back; a customer photo is taken with the camera', async ({ page, browser }) => {
+  await page.goto('/signup')
+  for (const [k, v] of [['दुकान का नाम', 'छँटाई स्टोर'], ['आपका नाम', 'दाता'], ['ईमेल', 'off@test.in'], [/नया पासवर्ड/, 'dataPass12'], ['पासवर्ड फिर से डालें', 'dataPass12']] as const) await page.getByLabel(k).fill(v)
+  await page.getByRole('button', { name: 'खाता बनाएँ' }).click()
+  const nav = (n: string) => page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: n }).click()
+  const tile = (n: string) => page.locator('main').getByRole('button', { name: new RegExp(`^${n} (?!और)`) })
+  const sell = async () => { await nav('होम'); await page.getByRole('button', { name: /^सामान बेचें/ }).click(); await expect(tile('आटा')).toBeVisible() }
+  await sell()
+  await shot(page, 'o1-sell')
+  await page.getByRole('button', { name: 'यहाँ से हटाएँ' }).click()
+  await expect(page.getByRole('button', { name: '0 सामान हटाएँ' })).toBeDisabled()
+  await tile('चीनी').click()
+  await tile('चावल').click()
+  await tile('आटा').click()
+  await tile('आटा').click() // changed his mind about this one
+  await expect(tile('चीनी')).toHaveAttribute('aria-pressed', 'true')
+  await expect(tile('आटा')).toHaveAttribute('aria-pressed', 'false')
+  await shot(page, 'o2-tick')
+  await page.getByRole('button', { name: '2 सामान हटाएँ' }).click()
+  await expect(tile('चीनी')).toHaveCount(0)
+  await expect(tile('चावल')).toHaveCount(0)
+  await expect(tile('आटा')).toBeVisible()
+
+  // The server knows, so every phone and computer shows the same; the item itself is untouched.
+  await expect.poll(async () => (await pull(page)).filter((p) => p.offBill).map((p) => p.nameHi).sort()).toEqual(['चावल', 'चीनी'])
+  expect((await pull(page)).every((p) => p.active)).toBe(true)
+  await page.reload()
+  await sell()
+  await expect(tile('चीनी')).toHaveCount(0)
+  await nav('होम')
+  await page.getByRole('button', { name: /^दुकान का माल/ }).click()
+  await expect(tile('चीनी')).toBeVisible()
+
+  // Looked for by name it says where it went, and one tap brings it back.
+  await sell()
+  await page.getByPlaceholder('सामान खोजें').fill('चीनी')
+  await expect(page.getByText('यह सामान इस स्क्रीन से हटाया हुआ है')).toBeVisible()
+  await page.getByRole('button', { name: 'हटाया हुआ वापस लाएँ (1)' }).click()
+  await shot(page, 'o3-back')
+  await page.getByRole('dialog').getByRole('button', { name: /^चीनी/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'बंद करें' }).click()
+  await page.getByPlaceholder('सामान खोजें').fill('')
+  await expect(tile('चीनी')).toBeVisible()
+  await expect.poll(async () => (await pull(page)).filter((p) => p.offBill).length).toBe(1)
+
+  // On a computer the camera opens inside the page.
+  const state = await page.context().storageState()
+  const pc = await (await browser.newContext({ storageState: state, viewport: { width: 1280, height: 800 }, hasTouch: false })).newPage()
+  await pc.goto('/')
+  await pc.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: 'खाते' }).click()
+  await pc.getByRole('button', { name: /नया ग्राहक/ }).first().click()
+  await pc.getByRole('dialog').getByText('और जानकारी').click()
+  await pc.getByRole('dialog').getByRole('button', { name: 'फोटो लगाएँ' }).click()
+  await shot(pc, 'o4-ask')
+  await pc.getByRole('button', { name: 'कैमरे से खींचें' }).click()
+  await expect(pc.getByRole('button', { name: 'फोटो खींचें' })).toBeEnabled()
+  await shot(pc, 'o5-live')
+  await pc.getByRole('button', { name: 'फोटो खींचें' }).click()
+  await expect(pc.getByRole('dialog').getByRole('button', { name: 'फोटो बदलें' })).toBeVisible()
+  await expect.poll(() => pc.getByRole('dialog').locator('img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(100)
+  await shot(pc, 'o6-photo')
+  await pc.context().close()
+})

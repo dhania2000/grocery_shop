@@ -51,5 +51,12 @@ export async function saveGroup(g: GroupInput) {
 export const placeProducts = (items: { productUuid: string; groupUuid: string | null }[]) => send('product.group', { items }, {
   apply: async () => { for (const i of items) await db.products.update(i.productUuid, { groupUuid: i.groupUuid, masterUuid: null }) },
 })
+/** Off the selling screen, or back on it. The item stays in the shop's list. */
+export async function setOffBill(uuids: string[], off: boolean) {
+  for (let n = 0; n < uuids.length; n += 1000) {
+    const part = uuids.slice(n, n + 1000)
+    await send('product.offBill', { uuids: part, off }, { apply: () => db.products.where('uuid').anyOf(part).modify({ offBill: off }) })
+  }
+}
 /** Pinned to the top of the bill, or taken out of use. Deleting is a separate step (components/remove.tsx). */
 export const markProduct = (uuid: string, set: { favorite?: boolean; active?: boolean }) => send('product.bulk', { uuids: [uuid], ...set }, { apply: () => db.products.update(uuid, set) })

@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Calculator as CalculatorIcon, Layers, Mic, PauseCircle, PenLine, Plus, Star, Trash2, UserRound } from 'lucide-react'
+import { Calculator as CalculatorIcon, CheckCircle2, Circle, Layers, ListX, Mic, PauseCircle, PenLine, Plus, RotateCcw, Star, Trash2, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { billTotals, lineAmount } from '@/lib/core'
 import { completeSale, fillProducts, roundsBill, type CartLine, type Tender } from '@/lib/actions'
 import { db, type Customer, type Product } from '@/lib/db'
 import type { Group } from '@/lib/library'
-import { useGroups } from '@/lib/library-store'
+import { setOffBill, useGroups } from '@/lib/library-store'
 import { priceUnit, qtyForAmount, qtyLabel, rupees, toPaise } from '@/lib/money'
 import { productFields, search } from '@/lib/search'
 import { canRoute } from '@/lib/permissions'
@@ -20,6 +20,7 @@ import { useMe } from '../me'
 import { useNav } from '../nav'
 import { VariantCard } from '../library/cards'
 import { Calculator } from '../pos/calculator'
+import { OffBill } from '../pos/off-bill'
 import { QuantitySheet } from '../pos/quantity-sheet'
 import { Receipt } from '../pos/receipt'
 import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
@@ -48,7 +49,10 @@ function AskPrice({ p, onClose, onDone }: { p: Product; onClose: () => void; onD
 }
 
 export function PosScreen({ say }: { say?: string }) {
-  const everything = useProducts()
+  const all = useProducts()
+  // What the owner took off this screen is not offered here in any way; the shop's list still has it.
+  const everything = useMemo(() => all?.filter((p) => !p.offBill), [all])
+  const off = useMemo(() => all?.filter((p) => p.offBill) ?? [], [all])
   // Everything the shop sells is shown. Without a price nobody can be billed for it, so the price is asked first.
   const products = useMemo(() => everything?.filter((p) => p.pricePaise > 0), [everything])
   const left = everything && products ? everything.length - products.length : 0
@@ -63,7 +67,10 @@ export function PosScreen({ say }: { say?: string }) {
   const [category, setCategory] = useState('सब')
   const [picked, setPicked] = useState<Product | null>(null)
   const [choices, setChoices] = useState<{ title?: string; list: Product[]; then: (p: Product) => void } | null>(null)
-  const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | null>(null)
+  const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | 'off' | null>(null)
+  /** Items ticked to be taken off this screen; null while selling. */
+  const [ticked, setTicked] = useState<Set<string> | null>(null)
+  const [busy, run] = useRun()
   const [editing, setEditing] = useState<CartLine | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const customer = useLiveQuery(async () => (cart.customerUuid ? db.customers.get(cart.customerUuid) : undefined), [cart.customerUuid])
@@ -79,7 +86,7 @@ export function PosScreen({ say }: { say?: string }) {
 
   /** One picture per family: with a single item it is that item, with more it opens the choice. Pinned items also stand alone at the top. */
   const tiles = useMemo(() => {
-    if (query || category === 'पसंद' || !groups) return visible.map((p) => ({ p }) as Tile)
+    if (ticked || query || category === 'पसंद' || !groups) return visible.map((p) => ({ p }) as Tile)
     const size = new Map<string, Product[]>()
     for (const p of visible) if (p.parentUuid) size.set(p.parentUuid, [...(size.get(p.parentUuid) ?? []), p])
     const done = new Set<string>()
@@ -91,7 +98,9 @@ export function PosScreen({ say }: { say?: string }) {
       if (!done.has(g.uuid) && all.some((x) => !x.favorite) && !p.favorite) { done.add(g.uuid); out.push({ g, all }) }
       return out
     })
-  }, [visible, query, category, groups])
+  }, [visible, query, category, groups, ticked])
+  const offFound = useMemo(() => (query ? search(off, query, productFields) : off), [off, query])
+  const tick = (id: string) => setTicked((o) => { const n = new Set(o); if (!n.delete(id)) n.add(id); return n })
 
   const pick = (p: Product) => (priceFor(p, customer) > 0 ? setPicked(p) : setAsk(p))
   const add = (p: Product, qtyBase: number, byAmount = false, quiet = false) => {
@@ -128,7 +137,7 @@ export function PosScreen({ say }: { say?: string }) {
   const said = useRef(false)
   useEffect(() => { if (say && everything?.length && !said.current) { said.current = true; hear(say) } })
 
-  const setCustomer = (c?: Customer) => setCart({ ...cart, customerUuid: c?.uuid, lines: cart.lines.map((l) => { const p = products?.find((x) => x.uuid === l.productUuid); return p && l.unitPricePaise === priceFor(p, customer) ? { ...l, unitPricePaise: priceFor(p, c) } : l }) })
+  const setCustomer = (c?: Customer) => setCart({ ...cart, customerUuid: c?.uuid, lines: cart.lines.map((l) => { const p = all?.find((x) => x.uuid === l.productUuid); return p && l.unitPricePaise === priceFor(p, customer) ? { ...l, unitPricePaise: priceFor(p, c) } : l }) })
   const hold = async () => {
     await db.carts.put({ id: crypto.randomUUID(), label: customer?.name ?? `${cart.lines[0].name}${cart.lines.length > 1 ? ` + ${cart.lines.length - 1}` : ''}`, at: Date.now(), data: cart })
     setCart(EMPTY)
@@ -143,12 +152,22 @@ export function PosScreen({ say }: { say?: string }) {
       <div className="flex flex-col gap-3 px-4 pt-4">
         <SearchBox value={query} onChange={setQuery} placeholder="सामान खोजें" />
         <Chips label="श्रेणी" options={categories.map((c) => [c, c] as const)} value={category} onChange={setCategory} />
+        {ticked ? (
+          <section aria-label="यहाँ से हटाएँ" className="flex flex-col gap-3 rounded-3xl border-2 border-primary bg-card p-4">
+            <p className="text-lg"><strong>जो सामान यहाँ नहीं चाहिए उसे दबाकर चुनें।</strong> यह सिर्फ बेचने वाली स्क्रीन से हटेगा। दुकान की सूची, माल और हिसाब वैसे ही रहेंगे।</p>
+            <div className="grid grid-cols-2 gap-3"><BigButton variant="outline" disabled={!visible.length} onClick={() => setTicked(new Set([...ticked, ...visible.map((p) => p.uuid)]))}>सब चुनें ({visible.length})</BigButton><BigButton variant="outline" disabled={!ticked.size} onClick={() => setTicked(new Set())}>कोई नहीं</BigButton></div>
+          </section>
+        ) : <>
         <div className="grid grid-cols-2 gap-3">
           <BigButton variant={listening ? 'danger' : 'accent'} onClick={listen}><Mic className="size-6" aria-hidden="true" />{listening ? 'सुन रहे हैं…' : 'बोलकर जोड़ें'}</BigButton>
           <BigButton variant="outline" onClick={() => setOpen('misc')}><PenLine className="size-6" aria-hidden="true" />बिना सूची का</BigButton>
         </div>
-        <BigButton variant="outline" onClick={() => setOpen('calc')}><CalculatorIcon className="size-6" aria-hidden="true" />कैलकुलेटर</BigButton>
+        <div className={cn('grid gap-3', can('product.manage') && !!everything?.length && 'grid-cols-2')}>
+          <BigButton variant="outline" onClick={() => setOpen('calc')}><CalculatorIcon className="size-6" aria-hidden="true" />कैलकुलेटर</BigButton>
+          {can('product.manage') && !!everything?.length && <BigButton variant="outline" onClick={() => setTicked(new Set())}><ListX className="size-6" aria-hidden="true" />यहाँ से हटाएँ</BigButton>}
+        </div>
         {left > 0 && can('product.manage') && <button type="button" onClick={() => go({ name: 'library', setup: 'fill' })} className="min-h-14 rounded-2xl border-2 border-dashed border-primary px-4 py-3 text-left text-lg font-semibold text-primary">{left} सामान के भाव बाकी हैं। एक साथ भरें</button>}
+        </>}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <More list={tiles} step={40}>{({ p, g, all }) => g ? (
             <button key={g.uuid} type="button" onClick={() => setChoices({ title: g.nameHi, list: all, then: (x) => { setChoices(null); pick(x) } })} className="relative flex flex-col gap-2 rounded-3xl border-2 border-primary/30 bg-card p-3 text-left shadow-sm active:scale-[0.98]">
@@ -158,7 +177,8 @@ export function PosScreen({ say }: { say?: string }) {
               <span className={cn('text-sm', all.some((x) => x.stock > 0) ? 'text-muted-foreground' : 'font-semibold text-destructive')}>{all.some((x) => x.stock > 0) ? 'दबाकर चुनें' : 'माल खत्म'}</span>
             </button>
           ) : (
-            <button key={p.uuid} type="button" onClick={() => pick(p)} className="relative flex flex-col gap-2 rounded-3xl bg-card p-3 text-left shadow-sm active:scale-[0.98]">
+            <button key={p.uuid} type="button" onClick={() => (ticked ? tick(p.uuid) : pick(p))} aria-pressed={ticked ? ticked.has(p.uuid) : undefined} className={cn('relative flex flex-col gap-2 rounded-3xl bg-card p-3 text-left shadow-sm active:scale-[0.98]', ticked?.has(p.uuid) && 'ring-4 ring-primary')}>
+              {ticked && <span aria-hidden="true" className="absolute left-3 top-3 rounded-full bg-card text-primary shadow">{ticked.has(p.uuid) ? <CheckCircle2 className="size-9 fill-primary text-primary-foreground" /> : <Circle className="size-9" />}</span>}
               <Pic src={p.image ?? p.familyPhoto} alt={p.nameHi} className="h-24 w-full" />
               {p.favorite && <Star className="absolute right-4 top-4 size-5 fill-accent text-accent" aria-hidden="true" />}
               <span className="font-heading text-lg font-bold leading-tight">{p.nameHi}</span>
@@ -166,11 +186,18 @@ export function PosScreen({ say }: { say?: string }) {
               <span className={cn('text-sm', p.stock <= p.minStock ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{p.stock <= 0 ? 'माल खत्म' : `${qtyLabel(p, p.stock)} बचा`}</span>
             </button>)}</More>
         </div>
-        {products && !visible.length && <Empty>{everything?.length ? 'यह सामान नहीं मिला' : 'अभी कोई सामान नहीं जोड़ा'}{can('product.manage') && <button type="button" onClick={() => go({ name: 'library', add: 'product', q: query || undefined })} className="mx-auto mt-3 flex min-h-12 items-center gap-2 font-bold text-primary"><Plus className="size-6" aria-hidden="true" />नया सामान जोड़ें</button>}</Empty>}
-        {!!visible.length && !query && can('product.manage') && <BigButton variant="outline" onClick={() => go({ name: 'library', setup: 'start' })}><Plus className="size-6" aria-hidden="true" />और सामान दुकान में जोड़ें</BigButton>}
+        {products && !visible.length && <Empty>{offFound.length && can('product.manage') ? 'यह सामान इस स्क्रीन से हटाया हुआ है' : all?.length ? 'यह सामान नहीं मिला' : 'अभी कोई सामान नहीं जोड़ा'}{can('product.manage') && !offFound.length && <button type="button" onClick={() => go({ name: 'library', add: 'product', q: query || undefined })} className="mx-auto mt-3 flex min-h-12 items-center gap-2 font-bold text-primary"><Plus className="size-6" aria-hidden="true" />नया सामान जोड़ें</button>}</Empty>}
+        {!ticked && offFound.length > 0 && can('product.manage') && <BigButton variant="outline" onClick={() => setOpen('off')}><RotateCcw className="size-6" aria-hidden="true" />हटाया हुआ वापस लाएँ ({offFound.length})</BigButton>}
+        {!ticked && !!visible.length && !query && can('product.manage') && <BigButton variant="outline" onClick={() => go({ name: 'library', setup: 'start' })}><Plus className="size-6" aria-hidden="true" />और सामान दुकान में जोड़ें</BigButton>}
       </div>
 
-      {cart.lines.length > 0 && (
+      {ticked && (
+        <div className="fixed inset-x-0 bottom-20 z-20 mx-auto grid max-w-3xl grid-cols-[auto_1fr] gap-2 p-3 md:bottom-0 md:left-56">
+          <BigButton variant="outline" className="shadow-xl" onClick={() => setTicked(null)}>रहने दें</BigButton>
+          <BigButton className="shadow-xl" disabled={busy || !ticked.size} onClick={async () => { if (await run(() => setOffBill([...ticked], true), `${ticked.size} सामान यहाँ से हट गए`)) { setTicked(null); setQuery('') } }}>{ticked.size} सामान हटाएँ</BigButton>
+        </div>
+      )}
+      {!ticked && cart.lines.length > 0 && (
         <div className="fixed inset-x-0 bottom-20 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56">
           <BigButton className="w-full justify-between shadow-xl" onClick={() => setOpen('cart')}><span>{cart.lines.length} सामान</span><span className="text-2xl tabular">{rupees(t.total)}</span><span>बिल देखें</span></BigButton>
         </div>
@@ -188,6 +215,7 @@ export function PosScreen({ say }: { say?: string }) {
         </div>
       </Sheet>
 
+      <Sheet open={open === 'off'} onClose={() => setOpen(null)} title="यहाँ से हटाए हुए सामान">{open === 'off' && <OffBill products={off} start={query} />}</Sheet>
       <Sheet open={open === 'calc'} onClose={() => setOpen(null)} title="कैलकुलेटर">
         <Calculator products={products ?? []} lines={cart.lines} total={t.total} priceFor={(p) => priceFor(p, customer)} onQty={setQty} onStock={me && canRoute(me, { name: 'stock' }) ? () => go({ name: 'stock' }) : undefined} onEdit={setEditing} onClear={() => setCart(EMPTY)} onBill={() => setOpen('cart')} onPay={() => setOpen('pay')}
           onOther={(paise) => setCart({ ...cart, lines: [...cart.lines, { key: crypto.randomUUID(), name: 'अन्य सामान', mode: 'packed', qtyBase: 1, qtyLabel: '1 पीस', unitPricePaise: paise, discountPaise: 0, free: false, costPaise: null }] })} />

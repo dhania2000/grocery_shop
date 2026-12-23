@@ -4,6 +4,7 @@ import type { Attrs } from '@/lib/library'
 import { json, libraryReady, libraryRev, OWN_GROUPS, ownGroups } from './library'
 import { sha256 } from './hash'
 import { getPool } from './mysql'
+import { OFF_BILL, offBillIds } from './off-bill'
 import { profit, scoped } from './reports'
 
 type R = Record<string, any>
@@ -103,6 +104,8 @@ export async function pull(me: Me, known?: string) {
   const cashNow = can('cash.open_close', 'cash.approve') ? Number((await all(`SELECT COALESCE(SUM(l.debit_paise-l.credit_paise),0) b FROM journal_lines l JOIN financial_accounts f ON f.id=l.account_id WHERE f.shop_id={shop} AND f.code='1000'`))[0].b) : null
   const p = can('report.profit') ? await profit(me.shopId, today, today) : null
 
+  const offBill = offBillIds(settings.find((s) => s.k === OFF_BILL)?.v)
+
   return {
     rev,
     now: Date.now(),
@@ -112,7 +115,7 @@ export async function pull(me: Me, known?: string) {
       stock: Number(x.qty_on_hand ?? 0) - Number(exp.get(x.id)?.gone ?? 0), expiredQty: Number(exp.get(x.id)?.gone ?? 0), nextExpiry: exp.get(x.id)?.next ?? null, minStock: Number(x.min_stock), reorderQty: Number(x.reorder_qty), favorite: !!x.is_favorite, active: !!x.is_active,
       aliases: (ali.get(x.id) ?? []).map((a) => a.alias), soldCount: Number(cnt.get(x.id)?.n ?? 0), brand: x.brand ?? undefined, description: x.description ?? undefined, packLabel: x.pack_label ?? undefined, packQty: x.pack_base_qty === null ? null : Number(x.pack_base_qty),
       trackExpiry: !!x.track_expiry, taxConfigId: x.tax_config_id, hsn: x.hsn_code ?? undefined, supplierUuid: x.supplier, createdAt: ms(x.created_at),
-      groupUuid: x.grp ?? null, masterUuid: x.master ?? null, netQty: x.net_qty ? Number(x.net_qty) : null, netUnit: x.net_unit ?? null, attrs: json<Attrs>(x.attributes, {}),
+      groupUuid: x.grp ?? null, masterUuid: x.master ?? null, netQty: x.net_qty ? Number(x.net_qty) : null, netUnit: x.net_unit ?? null, attrs: json<Attrs>(x.attributes, {}), ...(offBill.has(x.id) ? { offBill: true } : {}),
     })),
     groups: ownGroups(groups),
     customers: customers.map((c) => ({
@@ -140,7 +143,7 @@ export async function pull(me: Me, known?: string) {
     ref: {
       library,
       shop: { name: shop.name, nameHi: shop.name_hi, address: shop.address, village: shop.village, district: shop.district, pincode: shop.pincode, mobile: shop.mobile, gstin: shop.gstin, cscId: shop.csc_id, emitraCode: shop.emitra_kiosk_code },
-      settings: Object.fromEntries(settings.map((s) => [s.k, s.v ?? ''])),
+      settings: Object.fromEntries(settings.filter((s) => s.k !== OFF_BILL).map((s) => [s.k, s.v ?? ''])),
       categories: categories.map((c) => c.name_hi), expenseCategories: expenseCats.map((c) => ({ name: c.name, personal: !!c.personal })),
       services: services.map((s) => ({ id: s.id, categoryId: s.category_id, category: s.category, portal: s.portal, name: s.name_hi, nameEn: s.name_en ?? '', documents: s.required_documents ?? '', days: s.typical_days, refundPolicy: s.refund_policy ?? '', active: !!s.is_active, govtFeePaise: s.govt_fee_paise ?? 0, portalPaise: s.portal_charge_paise ?? 0, chargePaise: s.service_charge_paise ?? 0, commissionPaise: s.expected_commission_paise ?? 0 })),
       serviceCategories: serviceCats as { id: number; name: string; portal: string }[], providers: providers.map((x) => ({ ...x, active: !!x.active })) as Provider[], wallets: money(wallets), banks: money(banks), rates: rates as (CommissionRate & { id: number })[], taxes: taxes as { id: number; name: string; rateBp: number }[],

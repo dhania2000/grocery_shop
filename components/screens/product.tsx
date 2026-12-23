@@ -74,7 +74,7 @@ function Form({ old }: { old?: Product }) {
         {!old && <button type="button" onClick={listen} aria-pressed={listening} className={cn('flex min-h-20 items-center gap-4 rounded-3xl p-4 text-left', listening ? 'animate-pulse bg-destructive text-destructive-foreground' : 'bg-accent text-accent-foreground')}><Mic className="size-10 shrink-0" aria-hidden="true" /><span><span className="block font-heading text-2xl font-bold">{listening ? 'सुन रहे हैं…' : 'बोलकर भरें'}</span><span>जैसे: "चीनी भाव 45 रुपये किलो खरीद 40 स्टॉक 50"</span></span></button>}
         <Text label="सामान का नाम" value={f.nameHi} onChange={set('nameHi')} mic />
         {twin && <Note>"{twin.nameHi}" पहले से है ({rupees(twin.pricePaise)})। <button type="button" className="underline" onClick={() => go({ name: 'product', id: twin.uuid })}>उसे खोलें</button></Note>}
-        <div className="flex items-center gap-4"><Pic src={f.image} alt={f.nameHi || '?'} className="size-24" /><PhotoButton kind="product" onDone={(x) => set('image')(x.url)} label={f.image ? 'दूसरी फोटो' : 'फोटो लें'} /></div>
+        <div className="flex items-center gap-4"><Pic src={f.image} alt={f.nameHi || '?'} className="size-24" /><PhotoButton kind="product" onDone={(x) => set('image')(x.url)} label={f.image ? 'दूसरी फोटो' : 'फोटो लगाएँ'} /></div>
         <p className="-mb-2 text-base font-semibold">कैसे बिकता है</p>
         <Chips label="कैसे बिकता है" options={[['packed', 'पैकेट / पीस'], ['weight', 'तौल कर (किलो)'], ['volume', 'नाप कर (लीटर)']]} value={f.mode} onChange={(v) => { if (old && old.stock !== 0) return toast.error('माल होने पर नाप नहीं बदल सकते'); set('mode')(v) }} />
         <div className="grid grid-cols-2 gap-3">

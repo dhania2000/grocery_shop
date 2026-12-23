@@ -53,7 +53,7 @@ function New({ onDone }: { onDone: () => void }) {
   const shop = useShop()
   const [type, setType] = useState<BankTxnType>('aeps_withdrawal')
   const [amount, setAmount] = useState('')
-  const [charge, setCharge] = useState('')
+  const [typed, setCharge] = useState<string | null>(null)
   const [com, setCom] = useState<string | null>(null)
   const [prov, setProv] = useState('')
   const [name, setName] = useState('')
@@ -70,6 +70,9 @@ function New({ onDone }: { onDone: () => void }) {
   const auto = provider && shop ? commissionFor(shop.rates, provider.id, type, p, istDate(Date.now())) : null
   const commission = com !== null ? toPaise(com) : auto ?? 0
   const dir = BANK_TYPES[type].cash
+  // 1% on a withdrawal unless the shopkeeper writes his own, 0 included; one that failed earns nothing.
+  const onePercent = dir === 'out' && status !== 'failed' ? fromPaise(Math.round(p / 100)) : ''
+  const charge = typed || onePercent
   if (shop && !provider) return <Empty>पहले "कंपनियाँ और कमीशन" में कंपनी जोड़ें</Empty>
   return (
     <div className="flex flex-col gap-4">
@@ -78,14 +81,14 @@ function New({ onDone }: { onDone: () => void }) {
       <Chips label="हुआ या नहीं" options={[['success', 'हो गया'], ['pending', 'रुका हुआ'], ['failed', 'फेल']]} value={status} onChange={setStatus} />
       <Text lang="en" label="RRN / रसीद नंबर" value={rrn} onChange={(v) => setRrn(v.replace(/[^A-Za-z0-9-]/g, '').slice(0, 40))} />
       <Text label="आधार / खाते के आखिरी 4 अंक" inputMode="numeric" value={last4} onChange={(v) => setLast4(v.replace(/\D/g, '').slice(0, 4))} />
-      <Rs label="ग्राहक से फीस ली" value={charge} onChange={setCharge} />
+      <Rs label={`ग्राहक से फीस ली${!typed && charge ? ' (1%)' : ''}`} value={typed ?? onePercent} placeholder={onePercent || '0'} onChange={setCharge} />
       <details className="rounded-2xl border-2 p-3"><summary className="min-h-10 cursor-pointer text-lg font-semibold">और जानकारी</summary><div className="mt-3 flex flex-col gap-4">
         <Select label="कंपनी" value={String(provider?.id ?? '')} onChange={setProv}>{best.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
         <Rs label={`कमीशन (अंदाज़ा${auto !== null ? ', रेट से' : ''})`} value={com ?? fromPaise(auto)} onChange={setCom} />
         <Text label="ग्राहक का नाम" value={name} onChange={setName} mic /><Mobile value={mobile} onChange={setMobile} />
         {dir !== 'none' && <Chips label="ग्राहक ने पैसे" options={[['cash', 'नकद'], ['upi', 'UPI']]} value={via} onChange={setVia} />}
       </div></details>
-      {status === 'success' && p > 0 && <p className="text-lg">{dir === 'out' ? `गल्ले से ${rupees(p)} जाएगा और कंपनी से वापस आएगा।` : dir === 'in' ? `ग्राहक से ${rupees(p + toPaise(charge))} मिलेगा, ${rupees(p)} वॉलेट से घटेगा।` : ''} कमाई सिर्फ फीस और कमीशन है।</p>}
+      {status === 'success' && p > 0 && <p className="text-lg">{dir === 'out' ? `गल्ले से ${rupees(p)} जाएगा और कंपनी से वापस आएगा।${toPaise(charge) ? ` ग्राहक से फीस ${rupees(toPaise(charge))}।` : ''}` : dir === 'in' ? `ग्राहक से ${rupees(p + toPaise(charge))} मिलेगा, ${rupees(p)} वॉलेट से घटेगा।` : ''} कमाई सिर्फ फीस और कमीशन है।</p>}
       <p className="text-sm text-muted-foreground">OTP, PIN, अंगूठे का निशान या पूरा आधार नंबर कभी न लिखें।</p>
       <BigButton disabled={busy || (type !== 'aeps_balance' && p <= 0)} onClick={async () => { if (await run(() => addBankTxn({ type, providerId: provider!.id, provider: provider!.name, customerName: name, mobile, refLast4: last4, rrn, principalPaise: p, chargePaise: toPaise(charge), expectedCommissionPaise: commission, status, paidVia: via }), 'लिख लिया')) onDone() }}>सेव करें</BigButton>
     </div>

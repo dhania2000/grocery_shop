@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Camera, Loader2, Mic, Search, UserPlus, X } from 'lucide-react'
+import { Camera, Images, Loader2, Mic, Search, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { db, type Customer, type Product } from '@/lib/db'
 import { saveCustomer, type Method, type Tender } from '@/lib/actions'
@@ -13,6 +13,7 @@ import { customerFields, productFields, search } from '@/lib/search'
 import { upload, useShop } from '@/lib/sync'
 import { cn } from '@/lib/utils'
 import { getRecognizer } from '@/lib/voice'
+import { LiveCamera, ownCamera } from './auth/photo-picker'
 import { BigButton, Field, Sheet, inputClass } from './shared'
 
 /** Runs an action with a busy flag; shows its error or success in plain words. Returns true when it worked. */
@@ -176,13 +177,28 @@ export function TenderEditor({ value, onChange, total }: { value: Tender[]; onCh
   )
 }
 
-export function PhotoButton({ kind, onDone, label = 'फोटो लें', job, name, pdf }: { kind: string; onDone: (f: { id: number; url: string }) => void; label?: string; job?: string; name?: string; pdf?: boolean }) {
-  const ref = useRef<HTMLInputElement>(null)
+/** Asks first: a new picture from the camera, or one that is already there. */
+export function PhotoButton({ kind, onDone, label = 'फोटो लगाएँ', job, name, pdf }: { kind: string; onDone: (f: { id: number; url: string }) => void; label?: string; job?: string; name?: string; pdf?: boolean }) {
+  const camera = useRef<HTMLInputElement>(null)
+  const gallery = useRef<HTMLInputElement>(null)
+  const [open, setOpen] = useState<'ask' | 'live' | null>(null)
   const [busy, run] = useRun()
+  const save = (f: File) => void run(async () => onDone(await upload(kind, await shrink(f, kind === 'document' || kind === 'bill' ? 1600 : 700), { job, name })), 'फ़ाइल जुड़ गई')
+  const take = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) save(f) }
+  const choose = (input: HTMLInputElement | null) => { input?.click(); setOpen(null) }
   return (
     <>
-      <input ref={ref} type="file" accept={pdf ? 'image/*,application/pdf' : 'image/*'} className="hidden" aria-label={label} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void run(async () => onDone(await upload(kind, await shrink(f, kind === 'document' || kind === 'bill' ? 1600 : 700), { job, name })), 'फ़ाइल जुड़ गई') }} />
-      <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 bg-card px-4 text-lg font-semibold disabled:opacity-50">{busy ? <Loader2 className="size-6 animate-spin" aria-hidden="true" /> : <Camera className="size-6" aria-hidden="true" />}{label}</button>
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" aria-label={`${label}: कैमरे से`} onChange={take} />
+      <input ref={gallery} type="file" accept={pdf ? 'image/*,application/pdf' : 'image/*'} className="hidden" aria-label={`${label}: गैलरी से`} onChange={take} />
+      <button type="button" disabled={busy} onClick={() => setOpen('ask')} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 bg-card px-4 text-lg font-semibold disabled:opacity-50">{busy ? <Loader2 className="size-6 animate-spin" aria-hidden="true" /> : <Camera className="size-6" aria-hidden="true" />}{label}</button>
+      <Sheet open={!!open} onClose={() => setOpen(null)} title={label}>
+        {open === 'live' ? <LiveCamera whole onClose={(problem) => { setOpen(null); if (problem) toast.error(problem) }} onPhoto={(b) => { setOpen(null); save(new File([b], 'photo.jpg', { type: 'image/jpeg' })) }} /> : (
+          <div className="flex flex-col gap-3">
+            <BigButton onClick={() => (ownCamera() ? choose(camera.current) : setOpen('live'))}><Camera className="size-6" aria-hidden="true" />कैमरे से खींचें</BigButton>
+            <BigButton variant="outline" onClick={() => choose(gallery.current)}><Images className="size-6" aria-hidden="true" />{pdf ? 'गैलरी या PDF से चुनें' : 'गैलरी से चुनें'}</BigButton>
+          </div>
+        )}
+      </Sheet>
     </>
   )
 }

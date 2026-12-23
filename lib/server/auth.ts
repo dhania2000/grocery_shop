@@ -8,7 +8,9 @@ import { sha256 } from './hash'
 import { HOST_SHOP, getPool, isDbConfigured } from './mysql'
 
 export const SESSION_COOKIE = 'ad_session'
-const SESSION_DAYS = 30
+/** The longest a browser keeps a cookie. Every day of use starts it again (stayIn), so only signing out ends it. */
+const SESSION_DAYS = 400
+const DAY = 24 * 60 * 60 * 1000
 
 function cookieOptions(expires: Date) {
   return {
@@ -27,13 +29,23 @@ export async function clientIp() {
 
 export async function createSession(userId: number) {
   const token = randomBytes(32).toString('base64url')
-  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000)
+  const expires = new Date(Date.now() + SESSION_DAYS * DAY)
   const h = await headers()
   await getPool().execute(
     'INSERT INTO user_sessions (user_id, shop_id, token_hash, ip_address, user_agent, expires_at) SELECT ?, MIN(shop_id), ?, ?, ?, ? FROM role_assignments WHERE user_id = ?',
     [userId, sha256(token), await clientIp(), h.get('user-agent')?.slice(0, 300) ?? null, expires, userId],
   )
   ;(await cookies()).set(SESSION_COOKIE, token, cookieOptions(expires))
+}
+
+/** Moves the end of this sign-in forward, at most once a day. One that was ended or has run out stays so. Only for route handlers: a page cannot set cookies. */
+export async function stayIn() {
+  const jar = await cookies()
+  const token = jar.get(SESSION_COOKIE)?.value
+  if (!token) return
+  const expires = new Date(Date.now() + SESSION_DAYS * DAY)
+  const [r] = (await getPool().query('UPDATE user_sessions SET expires_at=? WHERE token_hash=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() AND expires_at<?', [expires, sha256(token), new Date(+expires - DAY)])) as unknown as [{ affectedRows: number }]
+  if (r.affectedRows) jar.set(SESSION_COOKIE, token, cookieOptions(expires))
 }
 
 export async function destroySession() {

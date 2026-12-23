@@ -214,6 +214,42 @@ test('24 a backup restores into an empty database with the same books, and refus
   await copy.end()
 })
 
+test('taken off the selling screen: only there, for the owner to decide, and never in another shop', async () => {
+  const { pull } = await import('@/lib/server/pull')
+  const find = async (id: string) => { const p = await pull(t.owner); if ('unchanged' in p) throw new Error('x'); expect(p.ref.settings).not.toHaveProperty('pos_hidden'); return p.products.find((x) => x.uuid === id)! as Record<string, unknown> }
+  const [a, b] = [await t.product('छुपा चावल', 6000, 5000, 9000), await t.product('दिखता चावल', 6000, 5000, 9000)]
+  const before = await find(a)
+  expect(before.offBill).toBeUndefined()
+  expect(await t.run('product.offBill', { uuids: [a], off: true }, salesman)).toMatchObject({ ok: false })
+  expect(await t.ok('product.offBill', { uuids: [a], off: true }, { ...t.owner, shopId: 999 }).catch(() => 'refused')).toBe('refused')
+  await t.ok('product.offBill', { uuids: [a], off: true })
+  expect(await find(a)).toEqual({ ...before, offBill: true }) // price, stock and everything else as before
+  expect((await find(b)).offBill).toBeUndefined()
+  await t.ok('sale.create', { lines: [t.line(a, 1000, 6000)], payments: [t.cash(6000)] }) // a bill already begun still goes through
+  await t.ok('product.offBill', { uuids: [a, b], off: true })
+  await t.ok('product.offBill', { uuids: [a, b], off: false })
+  expect([(await find(a)).offBill, (await find(b)).offBill]).toEqual([undefined, undefined])
+})
+
+test('signed in until signing out: use moves the end forward, and an ended sign-in stays ended', async () => {
+  const { GET } = await import('../app/api/pull/route')
+  const { getMe, destroySession } = await import('@/lib/server/auth')
+  await as(t.owner)
+  const token = jar.get('ad_session')!
+  const left = async () => Number((await t.q('SELECT TIMESTAMPDIFF(DAY, UTC_TIMESTAMP(), expires_at) d FROM user_sessions ORDER BY id DESC LIMIT 1'))[0].d)
+  expect(await left()).toBeGreaterThan(395)
+  // A sign-in from before this change, on its last day
+  await t.q('UPDATE user_sessions SET expires_at=UTC_TIMESTAMP()+INTERVAL 1 DAY ORDER BY id DESC LIMIT 1')
+  expect((await GET(get('/api/pull'))).status).toBe(200)
+  expect(await left()).toBeGreaterThan(395)
+  expect(jar.get('ad_session')).toBe(token)
+  await destroySession()
+  jar.set('ad_session', token)
+  expect(await getMe()).toBeNull()
+  expect((await GET(get('/api/pull'))).status).toBe(401)
+  expect(Number((await t.q('SELECT revoked_at IS NOT NULL r FROM user_sessions ORDER BY id DESC LIMIT 1'))[0].r)).toBe(1)
+})
+
 test('23 books are sound after everything above', async () => expect(await t.sound()).toEqual([]))
 
 test('an older account without an email opens with its mobile number until it adds one', async () => {
