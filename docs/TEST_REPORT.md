@@ -5,8 +5,8 @@ Run on 23 December 2026, Windows 11, Node 24, MySQL 8.0, Microsoft Edge.
 | Check | Result |
 |---|---|
 | Type check (`pnpm typecheck`) | no errors |
-| Unit and database tests (`pnpm test`) | 109 of 109 passed |
-| Browser tests on the production build (`pnpm test:e2e`) | 11 of 11 passed |
+| Unit and database tests (`pnpm test`) | 113 of 113 passed |
+| Browser tests on the production build (`pnpm test:e2e`) | 12 of 12 passed |
 | Production build | passed |
 
 Database tests run against a real MySQL, not a stand-in. After each file the books are checked: debits = credits, and customer, supplier, stock, cash, bank and wallet balances equal their ledgers.
