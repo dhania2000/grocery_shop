@@ -4,7 +4,7 @@ import type { z } from 'zod'
 import type { Me, Permission } from '@/lib/permissions'
 import { fiscalYear, istDate, unitsPer, type SellMode } from '@/lib/core'
 import { AuthError, UserError } from './errors'
-import { SHOP_ID, getPool } from './mysql'
+import { getPool } from './mysql'
 
 export type Row = RowDataPacket & Record<string, any>
 export type Command = { id: string; type: string; payload: unknown; at?: number; device?: string }
@@ -63,7 +63,7 @@ export async function audit(
   extra: { old?: unknown; new?: unknown; reason?: string } = {},
 ) {
   await insert(ctx, 'audit_logs', {
-    shop_id: SHOP_ID,
+    shop_id: ctx.me.shopId,
     user_id: ctx.me.id,
     action,
     entity_type: entityType,
@@ -76,21 +76,26 @@ export async function audit(
 
 export async function notify(ctx: Ctx, kind: string, title: string, body?: string, refType?: string, refId?: number) {
   await insert(ctx, 'notifications', {
-    shop_id: SHOP_ID, kind, title_hi: title.slice(0, 200), body_hi: body?.slice(0, 500) ?? null, ref_type: refType ?? null, ref_id: refId ?? null,
+    shop_id: ctx.me.shopId, kind, title_hi: title.slice(0, 200), body_hi: body?.slice(0, 500) ?? null, ref_type: refType ?? null, ref_id: refId ?? null,
   })
 }
 
 /** Next document number, e.g. AD-00012. Runs under the shop lock, so numbers never repeat. */
 export async function nextNo(ctx: Ctx, type: string, prefix: string) {
   const fy = fiscalYear(ctx.date)
-  await exec(ctx, 'INSERT IGNORE INTO invoice_sequences (shop_id, doc_type, fiscal_year, prefix, next_number) VALUES (?,?,?,?,1)', [SHOP_ID, type, fy, prefix])
-  const s = (await one(ctx, 'SELECT prefix, next_number FROM invoice_sequences WHERE shop_id=? AND doc_type=? AND fiscal_year=?', [SHOP_ID, type, fy]))!
-  await exec(ctx, 'UPDATE invoice_sequences SET next_number = next_number + 1 WHERE shop_id=? AND doc_type=? AND fiscal_year=?', [SHOP_ID, type, fy])
+  await exec(ctx, 'INSERT IGNORE INTO invoice_sequences (shop_id, doc_type, fiscal_year, prefix, next_number) VALUES (?,?,?,?,1)', [ctx.me.shopId, type, fy, prefix])
+  const s = (await one(ctx, 'SELECT prefix, next_number FROM invoice_sequences WHERE shop_id=? AND doc_type=? AND fiscal_year=?', [ctx.me.shopId, type, fy]))!
+  await exec(ctx, 'UPDATE invoice_sequences SET next_number = next_number + 1 WHERE shop_id=? AND doc_type=? AND fiscal_year=?', [ctx.me.shopId, type, fy])
   return `${s.prefix}${fy.slice(2, 4)}-${String(s.next_number).padStart(5, '0')}`
 }
 
+/** A plain number sent by a phone could point into another shop, so it is looked up before it is used. */
+export async function own(ctx: Ctx, table: 'banking_providers' | 'bank_accounts' | 'wallet_accounts' | 'service_categories' | 'service_catalog' | 'attachments' | 'tax_configurations', id: number | null | undefined, label: string) {
+  if (id && !(await one(ctx, `SELECT 1 FROM ${table} WHERE id=? AND shop_id=?`, [id, ctx.me.shopId]))) throw new UserError(`${label} नहीं मिला`)
+}
+
 export async function byUuid(ctx: Ctx, table: string, uuid: string | null | undefined, label: string) {
-  const r = uuid ? await one(ctx, `SELECT * FROM ${table} WHERE uuid = ? AND shop_id = ?`, [uuid, SHOP_ID]) : undefined
+  const r = uuid ? await one(ctx, `SELECT * FROM ${table} WHERE uuid = ? AND shop_id = ?`, [uuid, ctx.me.shopId]) : undefined
   if (!r) throw new UserError(`${label} नहीं मिला`)
   return r
 }
@@ -112,13 +117,13 @@ export async function post(ctx: Ctx, source: string, sourceId: number | null, na
   if (debit !== credit) throw new Error(`Unbalanced journal for ${source}: ${debit} <> ${credit}`)
 
   const closed = await one(
-    ctx, `SELECT 1 FROM accounting_periods WHERE shop_id=? AND status <> 'open' AND ? BETWEEN period_start AND period_end`, [SHOP_ID, ctx.date])
+    ctx, `SELECT 1 FROM accounting_periods WHERE shop_id=? AND status <> 'open' AND ? BETWEEN period_start AND period_end`, [ctx.me.shopId, ctx.date])
   if (closed) throw new UserError('इस महीने का हिसाब बंद हो चुका है')
 
-  const accounts = await rows(ctx, 'SELECT id, code FROM financial_accounts WHERE shop_id=? AND code IN (?)', [SHOP_ID, real.map((l) => l.acc)])
+  const accounts = await rows(ctx, 'SELECT id, code FROM financial_accounts WHERE shop_id=? AND code IN (?)', [ctx.me.shopId, real.map((l) => l.acc)])
   const idOf = new Map(accounts.map((a) => [a.code, a.id]))
   const entry = await insert(ctx, 'journal_entries', {
-    uuid: randomUUID(), shop_id: SHOP_ID, entry_date: ctx.date, source_type: source, source_id: sourceId,
+    uuid: randomUUID(), shop_id: ctx.me.shopId, entry_date: ctx.date, source_type: source, source_id: sourceId,
     narration: narration.slice(0, 255), reverses_id: reversesId ?? null, posted_by: ctx.me.id, posted_at: ctx.at,
   })
   await exec(ctx, 'INSERT INTO journal_lines (journal_entry_id, account_id, debit_paise, credit_paise, party_type, party_id) VALUES ?', [
@@ -137,7 +142,7 @@ export async function reverse(ctx: Ctx, sources: string[], sourceId: number, nar
     ctx,
     `SELECT je.id, je.source_type FROM journal_entries je WHERE je.shop_id=? AND je.source_type IN (?) AND je.source_id=? AND je.reverses_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM journal_entries r WHERE r.reverses_id = je.id)`,
-    [SHOP_ID, sources, sourceId])
+    [ctx.me.shopId, sources, sourceId])
   for (const e of entries) {
     const lines = await rows(ctx, 'SELECT fa.code, jl.* FROM journal_lines jl JOIN financial_accounts fa ON fa.id = jl.account_id WHERE jl.journal_entry_id=?', [e.id])
     await post(ctx, e.source_type, sourceId, narration, lines.map((l) => ({
@@ -146,10 +151,10 @@ export async function reverse(ctx: Ctx, sources: string[], sourceId: number, nar
   }
 }
 
-export async function glBalance(c: Ctx | PoolConnection, code: string) {
-  const r = await one(c,
+export async function glBalance(ctx: Ctx, code: string) {
+  const r = await one(ctx,
     `SELECT COALESCE(SUM(jl.debit_paise - jl.credit_paise),0) b FROM journal_lines jl JOIN financial_accounts fa ON fa.id=jl.account_id WHERE fa.shop_id=? AND fa.code=?`,
-    [SHOP_ID, code])
+    [ctx.me.shopId, code])
   return Number(r!.b)
 }
 
@@ -164,7 +169,7 @@ export async function moveMoney(ctx: Ctx, m: Money, paise: number, kind: string,
   if (m.method === 'upi') return dr('1020', paise)
   const bank = m.method === 'bank'
   const table = bank ? 'bank_accounts' : 'wallet_accounts'
-  const a = m.accountId ? await one(ctx, `SELECT id, balance_paise FROM ${table} WHERE id=? AND shop_id=? AND is_active=1`, [m.accountId, SHOP_ID]) : undefined
+  const a = m.accountId ? await one(ctx, `SELECT id, balance_paise FROM ${table} WHERE id=? AND shop_id=? AND is_active=1`, [m.accountId, ctx.me.shopId]) : undefined
   if (!a) throw new UserError(bank ? 'बैंक खाता चुनें' : 'वॉलेट चुनें')
   const balance = a.balance_paise + paise
   await exec(ctx, `UPDATE ${table} SET balance_paise=?, version=version+1 WHERE id=?`, [balance, a.id])
@@ -197,7 +202,7 @@ export type StockMove = {
 /** Returns the value moved (always positive) and whether the cost is known. */
 export async function moveStock(ctx: Ctx, p: Row, m: StockMove) {
   const per = unitsPer(modeOf(p))
-  await exec(ctx, 'INSERT IGNORE INTO inventory_balances (product_id, shop_id) VALUES (?,?)', [p.id, SHOP_ID])
+  await exec(ctx, 'INSERT IGNORE INTO inventory_balances (product_id, shop_id) VALUES (?,?)', [p.id, ctx.me.shopId])
   const b = (await one(ctx, 'SELECT * FROM inventory_balances WHERE product_id=? FOR UPDATE', [p.id]))!
   const oldQty = Number(b.qty_on_hand)
   const qty = Math.round((oldQty + m.qty) * 1000) / 1000
@@ -223,7 +228,7 @@ export async function moveStock(ctx: Ctx, p: Row, m: StockMove) {
   const avg = qty > 0 ? Math.round((value * per) / qty) : unitCost
   await exec(ctx, 'UPDATE inventory_balances SET qty_on_hand=?, value_paise=?, avg_cost_paise_per_sale_unit=?, version=version+1 WHERE product_id=?', [qty, value, avg, p.id])
   await insert(ctx, 'inventory_movements', {
-    uuid: randomUUID(), shop_id: SHOP_ID, product_id: p.id, movement_type: m.type, qty_change: m.qty, unit_cost_paise: unitCost,
+    uuid: randomUUID(), shop_id: ctx.me.shopId, product_id: p.id, movement_type: m.type, qty_change: m.qty, unit_cost_paise: unitCost,
     ref_type: m.refType, ref_id: m.refId, note: m.note?.slice(0, 255) ?? null, created_by: ctx.me.id, created_at: ctx.at,
   })
   return { value: moved, known: m.qty > 0 || unitCost > 0, qtyAfter: qty }
@@ -271,7 +276,7 @@ type CustomerMove = {
 
 export async function moveCustomer(ctx: Ctx, customerId: number, m: CustomerMove): Promise<Line[]> {
   if (m.paise === 0) return []
-  const c = (await one(ctx, 'SELECT * FROM customers WHERE id=? AND shop_id=? FOR UPDATE', [customerId, SHOP_ID]))!
+  const c = (await one(ctx, 'SELECT * FROM customers WHERE id=? AND shop_id=? FOR UPDATE', [customerId, ctx.me.shopId]))!
   const home = khataOf(c)
   const parts: Record<Khata, number> = { temporary: 0, monthly: 0 }
   let balance = c.balance_paise as number
@@ -304,7 +309,7 @@ export async function moveCustomer(ctx: Ctx, customerId: number, m: CustomerMove
     balance += amount
     await insert(ctx, 'customer_credit_transactions', {
       uuid: khata === home || m.paise > 0 ? childId(ctx.id, `cct:${m.type}:${m.ref.type}`) : childId(ctx.id, `cct2:${m.type}:${m.ref.type}`),
-      shop_id: SHOP_ID, customer_id: customerId, txn_type: m.type, khata, amount_paise: amount, balance_after_paise: balance,
+      shop_id: ctx.me.shopId, customer_id: customerId, txn_type: m.type, khata, amount_paise: amount, balance_after_paise: balance,
       settled_paise: amount > 0 ? Math.min(amount, advance) : 0,
       due_date: m.due ?? null, ref_type: m.ref.type, ref_id: m.ref.id, note: m.note?.slice(0, 255) ?? null, method: m.method ?? null,
       created_by: ctx.me.id, created_at: ctx.at,
@@ -317,10 +322,10 @@ export async function moveCustomer(ctx: Ctx, customerId: number, m: CustomerMove
 
 export async function moveSupplier(ctx: Ctx, supplierId: number, m: { type: string; paise: number; method?: string; ref: { type: string; id: number | null }; note?: string }): Promise<Line[]> {
   if (m.paise === 0) return []
-  const s = (await one(ctx, 'SELECT * FROM suppliers WHERE id=? AND shop_id=? FOR UPDATE', [supplierId, SHOP_ID]))!
+  const s = (await one(ctx, 'SELECT * FROM suppliers WHERE id=? AND shop_id=? FOR UPDATE', [supplierId, ctx.me.shopId]))!
   const balance = s.balance_paise + m.paise
   await insert(ctx, 'supplier_ledger', {
-    uuid: childId(ctx.id, `sl:${m.type}:${m.ref.type}`), shop_id: SHOP_ID, supplier_id: supplierId, txn_type: m.type, amount_paise: m.paise,
+    uuid: childId(ctx.id, `sl:${m.type}:${m.ref.type}`), shop_id: ctx.me.shopId, supplier_id: supplierId, txn_type: m.type, amount_paise: m.paise,
     balance_after_paise: balance, method: m.method ?? null, ref_type: m.ref.type, ref_id: m.ref.id, note: m.note?.slice(0, 255) ?? null, created_by: ctx.me.id, created_at: ctx.at,
   })
   await exec(ctx, 'UPDATE suppliers SET balance_paise=?, version=version+1 WHERE id=?', [balance, supplierId])
@@ -344,7 +349,7 @@ export async function runCommand(registry: Record<string, Handler>, me: Me, cmd:
   const conn = await getPool().getConnection()
   try {
     if (!h.perm.some((p) => me.permissions.includes(p))) {
-      await conn.query('INSERT INTO audit_logs SET ?', [{ shop_id: SHOP_ID, user_id: me.id, action: 'permission_denied', entity_type: 'command', reason: cmd.type }])
+      await conn.query('INSERT INTO audit_logs SET ?', [{ shop_id: me.shopId, user_id: me.id, action: 'permission_denied', entity_type: 'command', reason: cmd.type }])
       return { id, ok: false, error: 'आपको यह काम करने की अनुमति नहीं है' }
     }
     const parsed = h.schema.safeParse(cmd.payload)
@@ -356,8 +361,8 @@ export async function runCommand(registry: Record<string, Handler>, me: Me, cmd:
 
     await conn.beginTransaction()
     // One writer per shop: stock, balances and document numbers can never race.
-    await conn.query('SELECT id FROM shops WHERE id=? FOR UPDATE', [SHOP_ID])
-    const [seen] = await conn.query<Row[]>('SELECT request_hash, response_body FROM idempotency_records WHERE shop_id=? AND idem_key=?', [SHOP_ID, id])
+    await conn.query('SELECT id FROM shops WHERE id=? FOR UPDATE', [me.shopId])
+    const [seen] = await conn.query<Row[]>('SELECT request_hash, response_body FROM idempotency_records WHERE shop_id=? AND idem_key=?', [me.shopId, id])
     if (seen[0]) {
       await conn.rollback()
       if (seen[0].request_hash !== hash) return { id, ok: false, error: 'यह लेन-देन पहले ही दूसरी जानकारी के साथ लिखा जा चुका है' }
@@ -369,7 +374,7 @@ export async function runCommand(registry: Record<string, Handler>, me: Me, cmd:
     const sent = typeof cmd.at === 'number' && Number.isFinite(cmd.at) ? Math.min(cmd.at, now) : now
     if (now - sent > 60 * 86400000) throw new UserError('यह लेन-देन 60 दिन से पुराना है, मालिक से जाँच करवाएँ')
     const at = new Date(Math.floor(sent / 1000) * 1000)
-    const [set] = await conn.query<Row[]>('SELECT setting_key k, setting_value v FROM shop_settings WHERE shop_id=?', [SHOP_ID])
+    const [set] = await conn.query<Row[]>('SELECT setting_key k, setting_value v FROM shop_settings WHERE shop_id=?', [me.shopId])
     const ctx: Ctx = {
       conn, me, id, at, date: istDate(at), offline: now - sent > 60000, device: cmd.device,
       settings: Object.fromEntries(set.map((r) => [r.k, r.v ?? ''])), conflicts: [],
@@ -382,17 +387,17 @@ export async function runCommand(registry: Record<string, Handler>, me: Me, cmd:
     }
     if (cmd.device && UUID.test(cmd.device)) {
       await conn.query(`INSERT INTO devices (shop_id, user_id, device_uuid, last_seen_at, last_sync_at) VALUES (?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())
-         ON DUPLICATE KEY UPDATE user_id=VALUES(user_id), last_seen_at=UTC_TIMESTAMP(), last_sync_at=UTC_TIMESTAMP()`, [SHOP_ID, me.id, cmd.device])
+         ON DUPLICATE KEY UPDATE shop_id=VALUES(shop_id), user_id=VALUES(user_id), last_seen_at=UTC_TIMESTAMP(), last_sync_at=UTC_TIMESTAMP()`, [me.shopId, me.id, cmd.device])
       if (ctx.offline || ctx.conflicts.length) {
         await conn.query(`INSERT INTO offline_sync_records (shop_id, device_id, entity_type, entity_uuid, operation, payload, status, conflict_note, applied_at)
            SELECT ?, id, ?, ?, 'create', ?, ?, ?, UTC_TIMESTAMP() FROM devices WHERE device_uuid=?`,
-          [SHOP_ID, cmd.type, id, JSON.stringify(cmd.payload), ctx.conflicts.length ? 'conflict' : 'applied', ctx.conflicts.join('; ').slice(0, 500) || null, cmd.device])
+          [me.shopId, cmd.type, id, JSON.stringify(cmd.payload), ctx.conflicts.length ? 'conflict' : 'applied', ctx.conflicts.join('; ').slice(0, 500) || null, cmd.device])
       }
     }
     await conn.query('INSERT INTO idempotency_records SET ?', [{
-      idem_key: id, shop_id: SHOP_ID, user_id: me.id, request_hash: hash, response_code: 200, response_body: JSON.stringify(data), expires_at: new Date('2099-01-01'),
+      idem_key: id, shop_id: me.shopId, user_id: me.id, request_hash: hash, response_code: 200, response_body: JSON.stringify(data), expires_at: new Date('2099-01-01'),
     }])
-    await conn.query('UPDATE shops SET data_rev = data_rev + 1 WHERE id=?', [SHOP_ID])
+    await conn.query('UPDATE shops SET data_rev = data_rev + 1 WHERE id=?', [me.shopId])
     await conn.commit()
     return { id, ok: true, data }
   } catch (e) {

@@ -6,8 +6,8 @@ import { dbUrl } from '@/scripts/db-url.mjs'
  * (schema: database/apni_dukaan.sql). Configure with:
  *   DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_NAME
  */
-export const SHOP_ID = 1
-export const ORG_ID = 1
+/** The first shop belongs to whoever runs the server. A backup holds every shop, so only that shop may make or take one. */
+export const HOST_SHOP = 1
 
 const globalForPool = globalThis as unknown as { adPool?: mysql.Pool }
 
@@ -48,10 +48,10 @@ export function getPool() {
 
 export async function audit(
   conn: mysql.Pool | mysql.PoolConnection,
-  e: { userId: number | null; action: string; entityType: string; entityId?: number | null; reason?: string; ip?: string | null },
+  e: { shopId: number | null; userId: number | null; action: string; entityType: string; entityId?: number | null; reason?: string; ip?: string | null },
 ) {
   await conn.execute(
     'INSERT INTO audit_logs (shop_id, user_id, action, entity_type, entity_id, reason, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [SHOP_ID, e.userId, e.action, e.entityType, e.entityId ?? null, e.reason?.slice(0, 255) ?? null, e.ip?.slice(0, 45) ?? null],
+    [e.shopId, e.userId, e.action, e.entityType, e.entityId ?? null, e.reason?.slice(0, 255) ?? null, e.ip?.slice(0, 45) ?? null],
   )
 }

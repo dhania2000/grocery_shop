@@ -1,8 +1,10 @@
 'use server'
 
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise'
+import type { Me } from '@/lib/permissions'
 import { AuthError, clientIp, requirePermission } from '@/lib/server/auth'
-import { ORG_ID, SHOP_ID, audit, getPool } from '@/lib/server/mysql'
+import { audit, getPool } from '@/lib/server/mysql'
+import { mobileTaken } from '@/lib/server/new-shop'
 import { hashPassword, validatePassword } from '@/lib/server/password'
 
 export type StaffRow = {
@@ -31,9 +33,9 @@ export async function listStaff(): Promise<StaffRow[]> {
        FROM users u
        JOIN role_assignments ra ON ra.user_id = u.id AND ra.shop_id = ?
        JOIN roles r ON r.id = ra.role_id
-      WHERE u.organization_id = ? AND u.deleted_at IS NULL
+      WHERE u.deleted_at IS NULL
       ORDER BY r.id, u.name`,
-    [SHOP_ID, ORG_ID],
+    [me.shopId],
   )
   return rows.map((r) => ({
     id: Number(r.id),
@@ -48,15 +50,15 @@ export async function listStaff(): Promise<StaffRow[]> {
 }
 
 export async function listStaffRoles(): Promise<RoleOption[]> {
-  await requirePermission('user.manage')
+  const me = await requirePermission('user.manage')
   const [rows] = await getPool().execute<RowDataPacket[]>(
     `SELECT r.code, r.name_hi, p.name_hi AS perm
        FROM roles r
        LEFT JOIN role_permissions rp ON rp.role_id = r.id
        LEFT JOIN permissions p ON p.id = rp.permission_id
-      WHERE r.code <> 'owner' AND (r.shop_id IS NULL OR r.shop_id = ?)
+      WHERE r.code <> 'owner' AND (r.shop_id = ? OR (r.shop_id IS NULL AND r.code NOT IN (SELECT code FROM roles WHERE shop_id = ?)))
       ORDER BY r.id, p.id`,
-    [SHOP_ID],
+    [me.shopId, me.shopId],
   )
   const map = new Map<string, RoleOption>()
   for (const r of rows) {
@@ -81,8 +83,8 @@ export async function createStaff(input: { name: string; mobile: string; passwor
 
     const pool = getPool()
     const [roleRows] = await pool.execute<RowDataPacket[]>(
-      `SELECT id FROM roles WHERE code = ? AND code <> 'owner' AND (shop_id IS NULL OR shop_id = ?) LIMIT 1`,
-      [role, SHOP_ID],
+      `SELECT id FROM roles WHERE code = ? AND code <> 'owner' AND (shop_id IS NULL OR shop_id = ?) ORDER BY shop_id DESC LIMIT 1`,
+      [role, me.shopId],
     )
     if (!roleRows[0]) return { ok: false, error: 'काम (रोल) चुनें' }
 
@@ -90,25 +92,21 @@ export async function createStaff(input: { name: string; mobile: string; passwor
     const conn = await pool.getConnection()
     try {
       await conn.beginTransaction()
-      const [dup] = await conn.execute<RowDataPacket[]>(
-        'SELECT 1 FROM users WHERE organization_id = ? AND mobile = ? LIMIT 1',
-        [ORG_ID, mobile],
-      )
-      if (dup.length) {
+      if (await mobileTaken(conn, mobile)) {
         await conn.rollback()
         return { ok: false, error: 'इस मोबाइल नंबर से पहले ही खाता है' }
       }
       const [res] = await conn.execute<ResultSetHeader>(
-        'INSERT INTO users (organization_id, name, mobile, password_hash) VALUES (?, ?, ?, ?)',
-        [ORG_ID, name, mobile, hash],
+        'INSERT INTO users (organization_id, name, mobile, password_hash) SELECT organization_id, ?, ?, ? FROM shops WHERE id = ?',
+        [name, mobile, hash, me.shopId],
       )
       await conn.execute('INSERT INTO role_assignments (user_id, shop_id, role_id, assigned_by) VALUES (?, ?, ?, ?)', [
         res.insertId,
-        SHOP_ID,
+        me.shopId,
         roleRows[0].id,
         me.id,
       ])
-      await audit(conn, { userId: me.id, action: 'staff_create', entityType: 'user', entityId: res.insertId, reason: role, ip: await clientIp() })
+      await audit(conn, { shopId: me.shopId, userId: me.id, action: 'staff_create', entityType: 'user', entityId: res.insertId, reason: role, ip: await clientIp() })
       await conn.commit()
     } catch (e) {
       await conn.rollback()
@@ -122,15 +120,15 @@ export async function createStaff(input: { name: string; mobile: string; passwor
   }
 }
 
-async function loadManagedStaff(id: number, meId: number) {
+async function loadManagedStaff(id: number, me: Me) {
   if (!Number.isInteger(id) || id <= 0) throw new AuthError('कर्मचारी नहीं मिला')
-  if (id === meId) throw new AuthError('अपना खाता यहाँ से नहीं बदल सकते')
+  if (id === me.id) throw new AuthError('अपना खाता यहाँ से नहीं बदल सकते')
   const [rows] = await getPool().execute<RowDataPacket[]>(
     `SELECT u.id, r.code FROM users u
        JOIN role_assignments ra ON ra.user_id = u.id AND ra.shop_id = ?
        JOIN roles r ON r.id = ra.role_id
-      WHERE u.id = ? AND u.organization_id = ? AND u.deleted_at IS NULL LIMIT 1`,
-    [SHOP_ID, id, ORG_ID],
+      WHERE u.id = ? AND u.deleted_at IS NULL LIMIT 1`,
+    [me.shopId, id],
   )
   if (!rows[0]) throw new AuthError('कर्मचारी नहीं मिला')
   if (rows[0].code === 'owner') throw new AuthError('मालिक का खाता नहीं बदला जा सकता')
@@ -139,7 +137,7 @@ async function loadManagedStaff(id: number, meId: number) {
 export async function setStaffActive(id: number, active: boolean): Promise<ActionResult> {
   try {
     const me = await requirePermission('user.manage')
-    await loadManagedStaff(id, me.id)
+    await loadManagedStaff(id, me)
     const pool = getPool()
     await pool.execute(
       `UPDATE users SET status = ?, failed_login_count = 0, locked_until = NULL WHERE id = ?`,
@@ -148,7 +146,7 @@ export async function setStaffActive(id: number, active: boolean): Promise<Actio
     if (!active) {
       await pool.execute('UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP() WHERE user_id = ? AND revoked_at IS NULL', [id])
     }
-    await audit(pool, { userId: me.id, action: active ? 'staff_activate' : 'staff_deactivate', entityType: 'user', entityId: id, ip: await clientIp() })
+    await audit(pool, { shopId: me.shopId, userId: me.id, action: active ? 'staff_activate' : 'staff_deactivate', entityType: 'user', entityId: id, ip: await clientIp() })
     return { ok: true }
   } catch (e) {
     return fail(e)
@@ -158,7 +156,7 @@ export async function setStaffActive(id: number, active: boolean): Promise<Actio
 export async function resetStaffPassword(id: number, password: string): Promise<ActionResult> {
   try {
     const me = await requirePermission('user.manage')
-    await loadManagedStaff(id, me.id)
+    await loadManagedStaff(id, me)
     const pwErr = validatePassword(String(password ?? ''))
     if (pwErr) return { ok: false, error: pwErr }
     const pool = getPool()
@@ -167,7 +165,7 @@ export async function resetStaffPassword(id: number, password: string): Promise<
       id,
     ])
     await pool.execute('UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP() WHERE user_id = ? AND revoked_at IS NULL', [id])
-    await audit(pool, { userId: me.id, action: 'staff_password_reset', entityType: 'user', entityId: id, ip: await clientIp() })
+    await audit(pool, { shopId: me.shopId, userId: me.id, action: 'staff_password_reset', entityType: 'user', entityId: id, ip: await clientIp() })
     return { ok: true }
   } catch (e) {
     return fail(e)

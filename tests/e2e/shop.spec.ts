@@ -12,17 +12,25 @@ test('a day in the shop: set up, add an item, bill, lose the internet, bill agai
 
   await page.goto('/')
   await expect(page).toHaveURL(/login/)
-  await page.getByLabel('आपका नाम').fill('सुनीता')
-  await page.getByLabel('मोबाइल नंबर').fill('9876543210')
-  await page.getByLabel(/नया पासवर्ड/).fill('dukaanPass1')
+  await shot(page, '00-login')
+  await page.getByRole('link', { name: 'नया खाता बनाएँ' }).click()
+  await expect(page).toHaveURL(/signup/)
+  // The phone's own camera app and the gallery are two separate choices.
+  await expect(page.getByLabel('कैमरे से फोटो')).toHaveAttribute('capture', 'user')
+  const [gallery] = await Promise.all([page.waitForEvent('filechooser'), tap(page, 'गैलरी')])
+  await gallery.setFiles({ name: 'main.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') })
+  await expect(page.getByAltText('चुनी हुई फोटो')).toBeVisible()
+  for (const [k, v] of [['दुकान का नाम', 'सुनीता किराना'], ['आपका नाम', 'सुनीता'], ['मोबाइल नंबर', '9876543210'], [/नया पासवर्ड/, 'dukaanPass1'], ['पासवर्ड फिर से डालें', 'galatPass1']] as const) await page.getByLabel(k).fill(v)
+  await shot(page, '00-signup')
+  await tap(page, 'खाता बनाएँ')
+  await expect(page.getByText('दोनों पासवर्ड एक जैसे नहीं हैं')).toBeVisible()
+  await expect(page.getByLabel('दुकान का नाम')).toHaveValue('सुनीता किराना') // a mistake does not empty the form
   await page.getByLabel('पासवर्ड फिर से डालें').fill('dukaanPass1')
-  await page.getByLabel(/सेटअप कोड/).fill('galat-code')
-  await tap(page, 'मालिक का खाता बनाएँ')
-  await expect(page.getByText('सेटअप कोड गलत है')).toBeVisible()
-  for (const [k, v] of [['आपका नाम', 'सुनीता'], ['मोबाइल नंबर', '9876543210'], [/नया पासवर्ड/, 'dukaanPass1'], ['पासवर्ड फिर से डालें', 'dukaanPass1'], [/सेटअप कोड/, 'only-for-e2e']] as const) await page.getByLabel(k).fill(v)
-  await tap(page, 'मालिक का खाता बनाएँ')
+  await tap(page, 'खाता बनाएँ')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByText('आज की बिक्री')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'सुनीता किराना' })).toBeVisible()
+  await expect(page.locator('header img')).toHaveAttribute('src', /^\/api\/files\/\d+$/)
   await shot(page, '01-home')
 
   // A new item

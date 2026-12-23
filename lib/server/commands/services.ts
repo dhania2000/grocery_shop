@@ -2,9 +2,8 @@ import { z } from 'zod'
 import { BANK_NEXT, JOB_CLOSED, JOB_NEXT, JOB_STATUS, commissionFor, type BankStatus, type JobStatus } from '@/lib/core'
 import { UserError } from '../errors'
 import {
-  audit, byUuid, can, command, cr, dr, exec, insert, moveCustomer, moveMoney, need, nextNo, notify, one, post, reverse, rows, type Ctx, type Line, type Row,
+  audit, byUuid, can, command, cr, dr, exec, insert, moveCustomer, moveMoney, need, nextNo, notify, one, own, post, reverse, rows, type Ctx, type Line, type Row,
 } from '../engine'
-import { SHOP_ID } from '../mysql'
 import { date, id, mobile, money, moveTenders, optDate, optText, paise, sum, tender, text, uuid } from './shared'
 
 /** Operators work on their own jobs; the owner and manager see all of them. */
@@ -13,6 +12,10 @@ export async function jobFor(ctx: Ctx, jobUuid: string) {
   if (!can(ctx, 'service.view_all') && j.created_by !== ctx.me.id && j.assigned_to !== ctx.me.id) throw new UserError('यह काम आपका नहीं है')
   return j
 }
+/** Work can be given only to people of this shop. */
+async function colleague(ctx: Ctx, userId: number | null | undefined) {
+  if (userId && !(await one(ctx, 'SELECT 1 FROM role_assignments WHERE user_id=? AND shop_id=?', [userId, ctx.me.shopId]))) throw new UserError('कर्मचारी नहीं मिला')
+}
 const dueOf = (j: Row) => j.total_paise - j.paid_paise - j.khata_paise - j.refunded_paise
 
 async function history(ctx: Ctx, jobId: number, from: string | null, to: string, note?: string | null) {
@@ -20,7 +23,7 @@ async function history(ctx: Ctx, jobId: number, from: string | null, to: string,
 }
 
 export async function ratesOf(ctx: Ctx) {
-  return (await rows(ctx, 'SELECT * FROM commission_rates WHERE shop_id=?', [SHOP_ID])).map((r) => ({
+  return (await rows(ctx, 'SELECT * FROM commission_rates WHERE shop_id=?', [ctx.me.shopId])).map((r) => ({
     providerId: r.provider_id, txnType: r.txn_type, minPaise: r.min_paise, maxPaise: r.max_paise, fixedPaise: r.fixed_paise, rateBp: r.rate_bp, capPaise: r.cap_paise, validFrom: r.valid_from, validTo: r.valid_to,
   }))
 }
@@ -38,7 +41,7 @@ async function postBanking(ctx: Ctx, t: Row) {
   }
   await post(ctx, 'banking', t.id, `बैंक सेवा ${t.txn_no}`, lines)
   if (t.expected_commission_paise > 0)
-    await insert(ctx, 'commission_records', { uuid: ctx.id, shop_id: SHOP_ID, provider_id: t.provider_id, source_type: t.txn_type === 'recharge' ? 'recharge' : 'banking', source_id: t.id, expected_paise: t.expected_commission_paise })
+    await insert(ctx, 'commission_records', { uuid: ctx.id, shop_id: ctx.me.shopId, provider_id: t.provider_id, source_type: t.txn_type === 'recharge' ? 'recharge' : 'banking', source_id: t.id, expected_paise: t.expected_commission_paise })
 }
 
 export const serviceCommands = {
@@ -50,8 +53,9 @@ export const serviceCommands = {
       expectedDate: optDate, assignedTo: id.nullish(), urgent: z.boolean().default(false), applicationNo: optText(80), note: optText(500), expectedCommissionPaise: paise.default(0),
     }),
     async run(ctx, i) {
-      const s = await one(ctx, `SELECT sc.*, c.portal FROM service_catalog sc JOIN service_categories c ON c.id=sc.category_id WHERE sc.id=? AND sc.shop_id=? AND sc.is_active=1`, [i.serviceId, SHOP_ID])
+      const s = await one(ctx, `SELECT sc.*, c.portal, c.name_en group_en FROM service_catalog sc JOIN service_categories c ON c.id=sc.category_id WHERE sc.id=? AND sc.shop_id=? AND sc.is_active=1`, [i.serviceId, ctx.me.shopId])
       if (!s) throw new UserError('सेवा चुनें')
+      await colleague(ctx, i.assignedTo)
       const c = i.customerUuid ? await byUuid(ctx, 'customers', i.customerUuid, 'ग्राहक') : null
       const total = i.govtFeePaise + i.portalPaise + i.chargePaise + i.otherPaise
       const paid = sum(i.payments)
@@ -61,11 +65,11 @@ export const serviceCommands = {
         if (!c) throw new UserError('उधार के लिए ग्राहक चुनें')
         need(ctx, 'credit.create')
       }
-      const income = s.category_id === 5 ? '4130' : s.portal === 'csc' ? '4110' : s.portal === 'emitra' ? '4120' : '4100'
+      const income = s.group_en === 'Print & photocopy' ? '4130' : s.portal === 'csc' ? '4110' : s.portal === 'emitra' ? '4120' : '4100'
       const missing = i.documents.some((d) => !d.received)
       const jobNo = await nextNo(ctx, 'service', 'JB')
       const jobId = await insert(ctx, 'service_requests', {
-        uuid: ctx.id, shop_id: SHOP_ID, job_no: jobNo, service_id: s.id, customer_id: c?.id ?? null, applicant_name: i.applicant, applicant_mobile: i.mobile, application_no: i.applicationNo,
+        uuid: ctx.id, shop_id: ctx.me.shopId, job_no: jobNo, service_id: s.id, customer_id: c?.id ?? null, applicant_name: i.applicant, applicant_mobile: i.mobile, application_no: i.applicationNo,
         govt_fee_paise: i.govtFeePaise, portal_charge_paise: i.portalPaise, service_charge_paise: i.chargePaise, other_charge_paise: i.otherPaise, total_paise: total, paid_paise: paid, khata_paise: khata, income_account: income,
         status: missing ? 'documents_pending' : 'received', priority: i.urgent ? 'urgent' : 'normal', expected_date: i.expectedDate, assigned_to: i.assignedTo ?? ctx.me.id, note: i.note, created_by: ctx.me.id, created_at: ctx.at,
       })
@@ -76,7 +80,7 @@ export const serviceCommands = {
       if (khata > 0) lines.push(...(await moveCustomer(ctx, c!.id, { type: 'service_credit', paise: khata, ref, note: `${s.name_hi} ${jobNo}` })))
       // Government and portal fees only pass through the shop, so they are owed onward, not earned.
       await post(ctx, 'service', jobId, `${s.name_hi} ${jobNo}`, [...lines, dr('1105', total - paid - khata), cr('2020', i.govtFeePaise + i.portalPaise), cr(income, i.chargePaise + i.otherPaise)])
-      if (i.expectedCommissionPaise > 0) await insert(ctx, 'commission_records', { uuid: ctx.id, shop_id: SHOP_ID, source_type: 'service', source_id: jobId, expected_paise: i.expectedCommissionPaise })
+      if (i.expectedCommissionPaise > 0) await insert(ctx, 'commission_records', { uuid: ctx.id, shop_id: ctx.me.shopId, source_type: 'service', source_id: jobId, expected_paise: i.expectedCommissionPaise })
       return { jobNo }
     },
   }),
@@ -89,6 +93,7 @@ export const serviceCommands = {
     }),
     async run(ctx, i) {
       const j = await jobFor(ctx, i.jobUuid)
+      await colleague(ctx, i.assignedTo)
       await exec(ctx, 'UPDATE service_requests SET ?, version=version+1 WHERE id=?', [{
         application_no: i.applicationNo, expected_date: i.expectedDate, followup_date: i.followupDate, note: i.note, ...(i.assignedTo ? { assigned_to: i.assignedTo } : {}), ...(i.urgent !== undefined ? { priority: i.urgent ? 'urgent' : 'normal' } : {}),
       }, j.id])
@@ -164,7 +169,7 @@ export const serviceCommands = {
       const charge = Math.min(amount - fee, j.service_charge_paise + j.other_charge_paise - undone.charge)
       await post(ctx, 'service_refund', j.id, `${j.job_no}: रिफंड`, [...lines, dr('2020', fee), dr(j.income_account, charge), dr('5500', amount - fee - charge)])
       await exec(ctx, `UPDATE service_requests SET refunded_paise = refunded_paise + ?, status='refunded', version=version+1 WHERE id=?`, [amount, j.id])
-      if (amount > 0 && i.refund.method !== 'khata') await insert(ctx, 'refunds', { uuid: ctx.id, shop_id: SHOP_ID, service_request_id: j.id, amount_paise: amount, method: i.refund.method === 'wallet' ? 'bank' : i.refund.method, created_by: ctx.me.id })
+      if (amount > 0 && i.refund.method !== 'khata') await insert(ctx, 'refunds', { uuid: ctx.id, shop_id: ctx.me.shopId, service_request_id: j.id, amount_paise: amount, method: i.refund.method === 'wallet' ? 'bank' : i.refund.method, created_by: ctx.me.id })
       await history(ctx, j.id, 'refund_pending', 'refunded', i.reason)
       await audit(ctx, 'service_refund', 'service', j.id, { new: amount, reason: i.reason })
     },
@@ -177,9 +182,11 @@ export const serviceCommands = {
       govtFeePaise: paise, portalPaise: paise.default(0), chargePaise: paise, commissionPaise: paise.default(0), active: z.boolean().default(true),
     }),
     async run(ctx, i) {
+      await own(ctx, 'service_categories', i.categoryId, 'सेवा का प्रकार')
+      await own(ctx, 'service_catalog', i.id, 'सेवा')
       const data = { name_hi: i.nameHi, name_en: i.nameEn, category_id: i.categoryId, required_documents: i.documents, typical_days: i.days ?? null, refund_policy: i.refundPolicy, is_active: i.active, requires_followup: !!i.days }
-      const sid = i.id ?? (await insert(ctx, 'service_catalog', { ...data, shop_id: SHOP_ID }))
-      if (i.id) await exec(ctx, 'UPDATE service_catalog SET ? WHERE id=? AND shop_id=?', [data, i.id, SHOP_ID])
+      const sid = i.id ?? (await insert(ctx, 'service_catalog', { ...data, shop_id: ctx.me.shopId }))
+      if (i.id) await exec(ctx, 'UPDATE service_catalog SET ? WHERE id=? AND shop_id=?', [data, i.id, ctx.me.shopId])
       await exec(ctx, 'UPDATE service_pricing SET valid_to=? WHERE service_id=? AND valid_to IS NULL', [ctx.date, sid])
       await insert(ctx, 'service_pricing', { service_id: sid, govt_fee_paise: i.govtFeePaise, portal_charge_paise: i.portalPaise, service_charge_paise: i.chargePaise, expected_commission_paise: i.commissionPaise, valid_from: ctx.date })
       await audit(ctx, 'service_save', 'service_catalog', sid, { new: i })
@@ -197,20 +204,21 @@ export const serviceCommands = {
       rrn: z.string().trim().max(40).regex(/^[A-Za-z0-9-]*$/).nullish().transform((v) => v || null), status: z.enum(['success', 'pending', 'failed']), note: optText(255),
     }),
     async run(ctx, i) {
-      const p = await one(ctx, 'SELECT * FROM banking_providers WHERE id=? AND shop_id=? AND is_active=1', [i.providerId, SHOP_ID])
+      const p = await one(ctx, 'SELECT * FROM banking_providers WHERE id=? AND shop_id=? AND is_active=1', [i.providerId, ctx.me.shopId])
       if (!p) throw new UserError('कंपनी / पोर्टल चुनें')
+      await own(ctx, 'wallet_accounts', i.walletId, 'वॉलेट')
       if (i.type !== 'aeps_balance' && i.amountPaise <= 0) throw new UserError('रकम डालें')
       const amount = i.type === 'aeps_balance' ? 0 : i.amountPaise
       if (i.rrn && (await one(ctx, 'SELECT 1 FROM banking_transactions WHERE provider_id=? AND provider_ref_no=?', [p.id, i.rrn]))) throw new UserError('यह RRN पहले लिखा जा चुका है')
       const twin = await one(ctx, `SELECT txn_no FROM banking_transactions WHERE shop_id=? AND txn_type=? AND amount_paise=? AND aadhaar_last4 <=> ? AND status <> 'failed' AND provider_ref_no <=> ?
-          AND ABS(TIMESTAMPDIFF(SECOND, created_at, ?)) < 120 LIMIT 1`, [SHOP_ID, i.type, amount, i.last4 ?? null, i.rrn, ctx.at])
+          AND ABS(TIMESTAMPDIFF(SECOND, created_at, ?)) < 120 LIMIT 1`, [ctx.me.shopId, i.type, amount, i.last4 ?? null, i.rrn, ctx.at])
       if (twin && i.type !== 'aeps_balance') throw new UserError(`यह लेन-देन अभी ${twin.txn_no} में लिखा जा चुका है`)
-      const wallet = i.walletId ?? (await one(ctx, 'SELECT id FROM wallet_accounts WHERE provider_id=? AND shop_id=? AND is_active=1 ORDER BY id LIMIT 1', [p.id, SHOP_ID]))?.id ?? null
+      const wallet = i.walletId ?? (await one(ctx, 'SELECT id FROM wallet_accounts WHERE provider_id=? AND shop_id=? AND is_active=1 ORDER BY id LIMIT 1', [p.id, ctx.me.shopId]))?.id ?? null
       const c = i.customerUuid ? await byUuid(ctx, 'customers', i.customerUuid, 'ग्राहक') : null
       const no = await nextNo(ctx, 'banking', 'BK')
       const expected = i.commissionPaise ?? commissionFor(await ratesOf(ctx), p.id, i.type, amount, ctx.date) ?? 0
       const tid = await insert(ctx, 'banking_transactions', {
-        uuid: ctx.id, shop_id: SHOP_ID, txn_no: no, provider_id: p.id, wallet_account_id: wallet, txn_type: i.type, customer_id: c?.id ?? null, customer_name: i.customerName ?? c?.name ?? null, customer_mobile: i.customerMobile,
+        uuid: ctx.id, shop_id: ctx.me.shopId, txn_no: no, provider_id: p.id, wallet_account_id: wallet, txn_type: i.type, customer_id: c?.id ?? null, customer_name: i.customerName ?? c?.name ?? null, customer_mobile: i.customerMobile,
         aadhaar_last4: i.last4 ?? null, amount_paise: amount, customer_charge_paise: i.chargePaise, expected_commission_paise: expected, cash_paid_paise: ['aeps_withdrawal', 'micro_atm'].includes(i.type) && i.status === 'success' ? amount : 0,
         provider_ref_no: i.rrn, rrn: i.rrn, status: i.status, paid_via: i.paidVia, dispute_note: i.note, created_by: ctx.me.id, created_at: ctx.at,
       })
@@ -276,7 +284,7 @@ export const serviceCommands = {
       if (received < 0) throw new UserError('कटौती ज़्यादा है')
       const short = txns.some((x) => ['aeps_withdrawal', 'micro_atm'].includes(x.t.txn_type) && x.principal < x.t.amount_paise - x.t.settled_paise)
       const sid = await insert(ctx, 'provider_settlements', {
-        uuid: ctx.id, shop_id: SHOP_ID, provider_id: provider, bank_account_id: i.account.method === 'bank' ? i.account.accountId : null, settlement_date: i.date ?? ctx.date, amount_paise: received, charges_paise: i.chargesPaise,
+        uuid: ctx.id, shop_id: ctx.me.shopId, provider_id: provider, bank_account_id: i.account.method === 'bank' ? i.account.accountId : null, settlement_date: i.date ?? ctx.date, amount_paise: received, charges_paise: i.chargesPaise,
         tds_paise: i.tdsPaise, reference_no: i.referenceNo, status: short ? 'partial' : 'received', note: i.note, created_by: ctx.me.id,
       })
       const ref = { type: 'settlement', id: sid, no: i.referenceNo ?? undefined }
@@ -299,10 +307,11 @@ export const serviceCommands = {
     schema: z.object({ jobUuid: uuid.nullish(), providerId: id.nullish(), tender, tdsPaise: paise.default(0), note: optText(255) }),
     async run(ctx, i) {
       const j = i.jobUuid ? await byUuid(ctx, 'service_requests', i.jobUuid, 'काम') : null
+      await own(ctx, 'banking_providers', i.providerId, 'कंपनी')
       const gross = i.tender.paise + i.tdsPaise
       const rec = j ? await one(ctx, `SELECT id FROM commission_records WHERE source_type='service' AND source_id=?`, [j.id]) : undefined
       if (rec) await exec(ctx, `UPDATE commission_records SET received_paise=received_paise+?, tds_paise=tds_paise+?, status=IF(received_paise>=expected_paise,'received','short'), received_at=? WHERE id=?`, [gross, i.tdsPaise, ctx.at, rec.id])
-      const cid = rec?.id ?? (await insert(ctx, 'commission_records', { uuid: ctx.id, shop_id: SHOP_ID, provider_id: i.providerId ?? null, source_type: j ? 'service' : 'other', source_id: j?.id ?? null, received_paise: gross, tds_paise: i.tdsPaise, status: 'received', received_at: ctx.at }))
+      const cid = rec?.id ?? (await insert(ctx, 'commission_records', { uuid: ctx.id, shop_id: ctx.me.shopId, provider_id: i.providerId ?? null, source_type: j ? 'service' : 'other', source_id: j?.id ?? null, received_paise: gross, tds_paise: i.tdsPaise, status: 'received', received_at: ctx.at }))
       const line = await moveMoney(ctx, i.tender, i.tender.paise, 'commission_credit', { type: 'commission', id: cid, note: i.note ?? undefined })
       await post(ctx, 'commission', cid, i.note ?? 'कमीशन मिला', [line, dr('1320', i.tdsPaise), cr('4200', gross)])
     },
@@ -312,10 +321,10 @@ export const serviceCommands = {
     perm: ['settlement.manage'],
     schema: z.object({ id: id.nullish(), name: text(100).min(1, 'नाम डालें'), type: z.enum(['aeps', 'dmt', 'micro_atm', 'bill_pay', 'recharge', 'csc_wallet', 'emitra_wallet', 'other']), active: z.boolean().default(true) }),
     async run(ctx, i) {
-      if (i.id) await exec(ctx, 'UPDATE banking_providers SET name=?, provider_type=?, is_active=? WHERE id=? AND shop_id=?', [i.name, i.type, i.active, i.id, SHOP_ID])
+      if (i.id) await exec(ctx, 'UPDATE banking_providers SET name=?, provider_type=?, is_active=? WHERE id=? AND shop_id=?', [i.name, i.type, i.active, i.id, ctx.me.shopId])
       else {
-        const pid = await insert(ctx, 'banking_providers', { shop_id: SHOP_ID, name: i.name, provider_type: i.type })
-        await insert(ctx, 'wallet_accounts', { shop_id: SHOP_ID, provider_id: pid, name: `${i.name} वॉलेट` })
+        const pid = await insert(ctx, 'banking_providers', { shop_id: ctx.me.shopId, name: i.name, provider_type: i.type })
+        await insert(ctx, 'wallet_accounts', { shop_id: ctx.me.shopId, provider_id: pid, name: `${i.name} वॉलेट` })
       }
       await audit(ctx, 'provider_save', 'provider', i.id ?? null, { new: i })
     },
@@ -325,8 +334,9 @@ export const serviceCommands = {
     perm: ['settlement.manage'],
     schema: z.object({ providerId: id, txnType: text(30).min(1), minPaise: paise.default(0), maxPaise: paise.nullish(), fixedPaise: paise.default(0), rateBp: z.number().int().min(0).max(10000).default(0), capPaise: paise.nullish(), validFrom: date }),
     async run(ctx, i) {
-      await exec(ctx, 'UPDATE commission_rates SET valid_to=DATE_SUB(?, INTERVAL 1 DAY) WHERE provider_id=? AND txn_type=? AND min_paise=? AND valid_to IS NULL AND shop_id=?', [i.validFrom, i.providerId, i.txnType, i.minPaise, SHOP_ID])
-      await insert(ctx, 'commission_rates', { shop_id: SHOP_ID, provider_id: i.providerId, txn_type: i.txnType, min_paise: i.minPaise, max_paise: i.maxPaise ?? null, fixed_paise: i.fixedPaise, rate_bp: i.rateBp, cap_paise: i.capPaise ?? null, valid_from: i.validFrom })
+      await own(ctx, 'banking_providers', i.providerId, 'कंपनी')
+      await exec(ctx, 'UPDATE commission_rates SET valid_to=DATE_SUB(?, INTERVAL 1 DAY) WHERE provider_id=? AND txn_type=? AND min_paise=? AND valid_to IS NULL AND shop_id=?', [i.validFrom, i.providerId, i.txnType, i.minPaise, ctx.me.shopId])
+      await insert(ctx, 'commission_rates', { shop_id: ctx.me.shopId, provider_id: i.providerId, txn_type: i.txnType, min_paise: i.minPaise, max_paise: i.maxPaise ?? null, fixed_paise: i.fixedPaise, rate_bp: i.rateBp, cap_paise: i.capPaise ?? null, valid_from: i.validFrom })
       await audit(ctx, 'commission_rate', 'provider', i.providerId, { new: i })
     },
   }),

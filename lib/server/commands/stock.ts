@@ -2,9 +2,8 @@ import { z } from 'zod'
 import { unitsPer } from '@/lib/core'
 import { UserError } from '../errors'
 import {
-  audit, byUuid, can, childId, command, consumeBatches, cr, dr, exec, insert, modeOf, moveMoney, moveStock, moveSupplier, nextNo, one, post, rows, type Ctx, type Line, type Row,
+  audit, byUuid, can, childId, command, consumeBatches, cr, dr, exec, insert, modeOf, moveMoney, moveStock, moveSupplier, nextNo, one, own, post, rows, type Ctx, type Line, type Row,
 } from '../engine'
-import { SHOP_ID } from '../mysql'
 import { date, id, mobile, money, moveTenders, optDate, optText, paise, positive, qty, sum, tender, text, uuid } from './shared'
 
 const MODE = { weight: ['loose_weight', 'g', 'kg'], volume: ['loose_volume', 'ml', 'l'], packed: ['packed', 'pc', 'pc'] } as const
@@ -39,16 +38,17 @@ const product = z.object({
 })
 type ProductInput = z.output<typeof product>
 
-async function categoryId(ctx: Ctx, name: string, parent: number | null = null) {
-  const found = await one(ctx, 'SELECT id FROM product_categories WHERE shop_id=? AND name_hi=? AND parent_id <=> ? AND deleted_at IS NULL', [SHOP_ID, name, parent])
-  return found?.id ?? (await insert(ctx, 'product_categories', { shop_id: SHOP_ID, name_hi: name, parent_id: parent, sort_order: 100 }))
+export async function categoryId(ctx: Ctx, name: string, parent: number | null = null) {
+  const found = await one(ctx, 'SELECT id FROM product_categories WHERE shop_id=? AND name_hi=? AND parent_id <=> ? AND deleted_at IS NULL', [ctx.me.shopId, name, parent])
+  return found?.id ?? (await insert(ctx, 'product_categories', { shop_id: ctx.me.shopId, name_hi: name, parent_id: parent, sort_order: 100 }))
 }
 
 async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
   const [sellMode, base, unit] = MODE[i.mode]
   const cat = await categoryId(ctx, i.category || 'अन्य सामान')
-  const unitRow = await one(ctx, 'SELECT id FROM product_units WHERE code=? AND base_code=? AND (shop_id IS NULL OR shop_id=?)', [i.mode === 'packed' ? i.unit ?? unit : unit, base, SHOP_ID])
+  const unitRow = await one(ctx, 'SELECT id FROM product_units WHERE code=? AND base_code=? AND (shop_id IS NULL OR shop_id=?)', [i.mode === 'packed' ? i.unit ?? unit : unit, base, ctx.me.shopId])
     ?? (await one(ctx, 'SELECT id FROM product_units WHERE code=?', [unit]))
+  await own(ctx, 'tax_configurations', i.taxConfigId, 'टैक्स')
   const old = i.uuid ? await byUuid(ctx, 'products', i.uuid, 'सामान') : null
   const seesCost = can(ctx, 'product.view_cost')
   const data = {
@@ -75,10 +75,10 @@ async function saveProduct(ctx: Ctx, i: ProductInput, newUuid: string) {
         await insert(ctx, 'price_history', { product_id: productId, field, old_price_paise: before, new_price_paise: after, changed_by: ctx.me.id, changed_at: new Date() })
     await audit(ctx, 'product_update', 'product', productId, { old: { name: old.name_hi, price: old.selling_price_paise }, new: { name: i.nameHi, price: i.pricePaise } })
   } else {
-    const dup = await one(ctx, 'SELECT 1 FROM products WHERE shop_id=? AND name_hi=? AND deleted_at IS NULL', [SHOP_ID, i.nameHi])
+    const dup = await one(ctx, 'SELECT 1 FROM products WHERE shop_id=? AND name_hi=? AND deleted_at IS NULL', [ctx.me.shopId, i.nameHi])
     if (dup) throw new UserError(`"${i.nameHi}" पहले से है`)
-    productId = await insert(ctx, 'products', { ...data, uuid: newUuid, shop_id: SHOP_ID, opening_stock: i.openingStock, created_by: ctx.me.id, created_at: ctx.at })
-    await insert(ctx, 'inventory_balances', { product_id: productId, shop_id: SHOP_ID })
+    productId = await insert(ctx, 'products', { ...data, uuid: newUuid, shop_id: ctx.me.shopId, opening_stock: i.openingStock, created_by: ctx.me.id, created_at: ctx.at })
+    await insert(ctx, 'inventory_balances', { product_id: productId, shop_id: ctx.me.shopId })
     if (i.openingStock > 0) {
       const p = (await one(ctx, 'SELECT * FROM products WHERE id=?', [productId]))!
       const value = Math.round(((i.costPaise ?? 0) * i.openingStock) / unitsPer(i.mode))
@@ -107,7 +107,7 @@ async function adjust(ctx: Ctx, p: Row, change: number, reason: string, note: st
   if (change < 0) await consumeBatches(ctx, p.id, -change, true)
   const signed = change > 0 ? m.value : -m.value
   const adjId = await insert(ctx, 'stock_adjustments', {
-    uuid: childId(ctx.id, tag), shop_id: SHOP_ID, product_id: p.id, reason, qty_change: change, value_paise: signed, note, status: 'approved', requested_by: ctx.me.id, approved_by: ctx.me.id,
+    uuid: childId(ctx.id, tag), shop_id: ctx.me.shopId, product_id: p.id, reason, qty_change: change, value_paise: signed, note, status: 'approved', requested_by: ctx.me.id, approved_by: ctx.me.id,
   })
   await post(ctx, 'stock_adjustment', adjId, `${p.name_hi}: ${note ?? reason}`, [dr('1200', signed), cr(reason === 'own_use' ? '3010' : '5200', signed)])
   await audit(ctx, 'stock_adjust', 'product', p.id, { old: m.qtyAfter - change, new: m.qtyAfter, reason: `${reason} ${note ?? ''}`.trim() })
@@ -136,7 +136,7 @@ export const stockCommands = {
       let added = 0
       let updated = 0
       for (const [n, r] of i.rows.entries()) {
-        const same = await one(ctx, 'SELECT uuid FROM products WHERE shop_id=? AND name_hi=? AND deleted_at IS NULL', [SHOP_ID, r.nameHi])
+        const same = await one(ctx, 'SELECT uuid FROM products WHERE shop_id=? AND name_hi=? AND deleted_at IS NULL', [ctx.me.shopId, r.nameHi])
         try {
           await saveProduct(ctx, { ...r, uuid: same?.uuid ?? null }, childId(ctx.id, `p${n}`))
         } catch (e) {
@@ -153,7 +153,7 @@ export const stockCommands = {
     perm: ['product.manage'],
     schema: z.object({ uuids: z.array(uuid).min(1).max(2000), percent: z.number().min(-50).max(100).optional(), category: optText(100), active: z.boolean().optional(), favorite: z.boolean().optional() }),
     async run(ctx, i) {
-      const list = await rows(ctx, 'SELECT * FROM products WHERE shop_id=? AND uuid IN (?)', [SHOP_ID, i.uuids])
+      const list = await rows(ctx, 'SELECT * FROM products WHERE shop_id=? AND uuid IN (?)', [ctx.me.shopId, i.uuids])
       const cat = i.category ? await categoryId(ctx, i.category) : null
       for (const p of list) {
         const set: Record<string, unknown> = {}
@@ -200,7 +200,7 @@ export const stockCommands = {
     perm: ['stock.adjust'],
     schema: z.object({ items: z.array(z.object({ productUuid: uuid, counted: z.number().min(0).max(1e9) })).min(1).max(2000), note: optText(255) }),
     async run(ctx, i) {
-      const countId = await insert(ctx, 'stock_counts', { shop_id: SHOP_ID, status: 'approved', counted_by: ctx.me.id, approved_by: ctx.me.id, note: i.note, approved_at: new Date() })
+      const countId = await insert(ctx, 'stock_counts', { shop_id: ctx.me.shopId, status: 'approved', counted_by: ctx.me.id, approved_by: ctx.me.id, note: i.note, approved_at: new Date() })
       let changed = 0
       for (const [n, it] of i.items.entries()) {
         const p = await byUuid(ctx, 'products', it.productUuid, 'सामान')
@@ -231,7 +231,7 @@ export const stockCommands = {
         await exec(ctx, 'UPDATE suppliers SET ?, version=version+1 WHERE id=?', [data, s.id])
         return { uuid: i.uuid }
       }
-      const sid = await insert(ctx, 'suppliers', { ...data, uuid: ctx.id, shop_id: SHOP_ID, opening_balance_paise: i.openingPaise, created_at: ctx.at })
+      const sid = await insert(ctx, 'suppliers', { ...data, uuid: ctx.id, shop_id: ctx.me.shopId, opening_balance_paise: i.openingPaise, created_at: ctx.at })
       if (i.openingPaise) {
         const lines = await moveSupplier(ctx, sid, { type: 'opening', paise: i.openingPaise, ref: { type: 'opening', id: sid }, note: 'पुराना बाकी' })
         await post(ctx, 'supplier_opening', sid, `${i.name}: पुराना बाकी`, [...lines, dr('3900', i.openingPaise)])
@@ -246,7 +246,7 @@ export const stockCommands = {
     async run(ctx, i) {
       const s = await byUuid(ctx, 'suppliers', i.supplierUuid, 'सप्लायर')
       const pid = await insert(ctx, 'supplier_payments', {
-        uuid: ctx.id, shop_id: SHOP_ID, supplier_id: s.id, amount_paise: i.tender.paise, method: i.tender.method, bank_account_id: i.tender.method === 'bank' ? i.tender.accountId : null,
+        uuid: ctx.id, shop_id: ctx.me.shopId, supplier_id: s.id, amount_paise: i.tender.paise, method: i.tender.method, bank_account_id: i.tender.method === 'bank' ? i.tender.accountId : null,
         reference_no: i.referenceNo, paid_by: ctx.me.id, paid_at: ctx.at,
       })
       const ref = { type: 'supplier_payment', id: pid }
@@ -265,6 +265,7 @@ export const stockCommands = {
     }),
     async run(ctx, i) {
       const s = i.supplierUuid ? await byUuid(ctx, 'suppliers', i.supplierUuid, 'सप्लायर') : null
+      await own(ctx, 'attachments', i.attachmentId, 'बिल की फोटो')
       const subtotal = i.lines.reduce((t, l) => t + l.linePaise, 0)
       const tax = i.lines.reduce((t, l) => t + l.taxPaise, 0)
       const total = subtotal + tax - i.discountPaise + i.freightPaise + i.otherPaise
@@ -278,7 +279,7 @@ export const stockCommands = {
       const gst = ctx.settings.gst_enabled === '1'
       const no = await nextNo(ctx, 'purchase', 'PU')
       const pid = await insert(ctx, 'purchase_invoices', {
-        uuid: ctx.id, shop_id: SHOP_ID, supplier_id: s?.id ?? null, purchase_no: no, supplier_invoice_no: i.invoiceNo, invoice_date: ctx.date, due_date: i.dueDate, subtotal_paise: subtotal, discount_paise: i.discountPaise,
+        uuid: ctx.id, shop_id: ctx.me.shopId, supplier_id: s?.id ?? null, purchase_no: no, supplier_invoice_no: i.invoiceNo, invoice_date: ctx.date, due_date: i.dueDate, subtotal_paise: subtotal, discount_paise: i.discountPaise,
         tax_paise: tax, freight_paise: i.freightPaise, other_charges_paise: i.otherPaise, total_paise: total, paid_paise: paid, status: credit === 0 ? 'paid' : paid > 0 ? 'partially_paid' : 'posted',
         bill_attachment_id: i.attachmentId ?? null, note: i.note, created_by: ctx.me.id, created_at: ctx.at,
       })
@@ -310,14 +311,14 @@ export const stockCommands = {
         }
         if (gst && l.taxPaise) {
           const half = Math.floor(l.taxPaise / 2)
-          await insert(ctx, 'tax_transaction_details', { shop_id: SHOP_ID, source_type: 'purchase', source_id: pid, hsn_code: p.hsn_code, taxable_paise: l.linePaise, rate_bp: Math.round((l.taxPaise * 10000) / l.linePaise), cgst_paise: l.taxPaise - half, sgst_paise: half })
+          await insert(ctx, 'tax_transaction_details', { shop_id: ctx.me.shopId, source_type: 'purchase', source_id: pid, hsn_code: p.hsn_code, taxable_paise: l.linePaise, rate_bp: Math.round((l.taxPaise * 10000) / l.linePaise), cgst_paise: l.taxPaise - half, sgst_paise: half })
         }
       }
       const ref = { type: 'purchase', id: pid, no }
       const lines: Line[] = await moveTenders(ctx, i.payments, -1, ref)
       if (s && credit > 0) lines.push(...(await moveSupplier(ctx, s.id, { type: 'purchase', paise: credit, ref, note: `खरीद ${no}` })))
       await post(ctx, 'purchase', pid, `माल खरीदा ${no}`, [dr('1200', stock), dr('1310', gst ? tax : 0), ...lines])
-      await insert(ctx, 'purchase_receipts', { shop_id: SHOP_ID, purchase_invoice_id: pid, received_by: ctx.me.id, received_at: ctx.at })
+      await insert(ctx, 'purchase_receipts', { shop_id: ctx.me.shopId, purchase_invoice_id: pid, received_by: ctx.me.id, received_at: ctx.at })
       if (i.orderUuid) {
         const o = await byUuid(ctx, 'purchase_orders', i.orderUuid, 'ऑर्डर')
         await exec(ctx, `UPDATE purchase_orders SET status='received' WHERE id=?`, [o.id])
@@ -339,7 +340,7 @@ export const stockCommands = {
       if (i.qtyBase > bought - gone) throw new UserError('इस खरीद में इतना माल नहीं आया था')
       if (i.qtyBase > have) throw new UserError('इतना माल दुकान में नहीं है')
       if (i.refund.method === 'khata' && !pu.supplier_id) throw new UserError('सप्लायर नहीं है, पैसे वापस लें')
-      const rid = await insert(ctx, 'purchase_returns', { uuid: ctx.id, shop_id: SHOP_ID, supplier_id: pu.supplier_id, purchase_invoice_id: pu.id, product_id: p.id, base_qty: i.qtyBase, amount_paise: i.amountPaise, reason: i.reason, created_by: ctx.me.id })
+      const rid = await insert(ctx, 'purchase_returns', { uuid: ctx.id, shop_id: ctx.me.shopId, supplier_id: pu.supplier_id, purchase_invoice_id: pu.id, product_id: p.id, base_qty: i.qtyBase, amount_paise: i.amountPaise, reason: i.reason, created_by: ctx.me.id })
       const m = await moveStock(ctx, p, { type: 'purchase_return', qty: -i.qtyBase, refType: 'purchase_return', refId: rid })
       await consumeBatches(ctx, p.id, i.qtyBase, true)
       const ref = { type: 'purchase_return', id: rid }
@@ -357,7 +358,7 @@ export const stockCommands = {
     async run(ctx, i) {
       const s = await byUuid(ctx, 'suppliers', i.supplierUuid, 'सप्लायर')
       const no = await nextNo(ctx, 'po', 'PO')
-      const oid = await insert(ctx, 'purchase_orders', { uuid: ctx.id, shop_id: SHOP_ID, supplier_id: s.id, po_number: no, status: 'sent', expected_date: i.expectedDate, note: i.note, created_by: ctx.me.id, created_at: ctx.at })
+      const oid = await insert(ctx, 'purchase_orders', { uuid: ctx.id, shop_id: ctx.me.shopId, supplier_id: s.id, po_number: no, status: 'sent', expected_date: i.expectedDate, note: i.note, created_by: ctx.me.id, created_at: ctx.at })
       let total = 0
       for (const it of i.items) {
         const p = await byUuid(ctx, 'products', it.productUuid, 'सामान')

@@ -33,6 +33,6 @@
 | Install, offline work, sync | ✓ | ✓ | ✓ | ✓ | ✓ | D B | – | |
 | Encrypted backup and restore | ✓ | ✓ | ✓ | ✓ | ✓ | D | – | Second copy is taken by hand |
 | Old phone data import | ✓ | ✓ | ✓ | ✓ | ✓ | D | – | |
-| Many shops (SaaS) | ◐ | ✗ | ✗ | ✓ | ✗ | – | – | Tables are ready; the app serves one shop |
+| Many shops (SaaS) | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | Each sign-up is a separate shop (`tests/shops.test.ts`); no plans or billing |
 | Second language | ✗ | ✗ | – | – | – | – | – | Hindi only |
 | Docker, Hostinger | ◐ | – | ✓ | ✓ | – | ✗ | – | Written, not run |

@@ -14,7 +14,6 @@
 | `DB_HOST` | yes | `127.0.0.1`, or the host the panel shows |
 | `DB_PORT` | no | 3306 if left out |
 | `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` | yes | full names as the panel shows them. The password may hold any character. A single `DATABASE_URL` is read only when no `DB_` value is set |
-| `SETUP_KEY` | first run | 8+ letters, asked when the owner account is made. May be removed afterwards |
 | `BACKUP_KEY` | yes | 16+ letters. **Without it no backup can be made or opened.** Keep a copy on paper |
 | `CRON_SECRET` | yes | 16+ letters for the daily job |
 | `STORAGE_DIR`, `BACKUP_DIR` | yes | the two folders |
@@ -65,7 +64,7 @@ Nginx: `proxy_pass http://127.0.0.1:3000;` with `proxy_set_header Host $host; pr
 
 ## 3c. Docker
 
-Put `DB_PASSWORD`, `BACKUP_KEY`, `SETUP_KEY` and `CRON_SECRET` in `.env`, then `docker compose up -d`. It starts MySQL, the app (which updates its tables first) and the daily job. Put an HTTPS proxy in front of port 3000.
+Put `DB_PASSWORD`, `BACKUP_KEY` and `CRON_SECRET` in `.env`, then `docker compose up -d`. It starts MySQL, the app (which updates its tables first) and the daily job. Put an HTTPS proxy in front of port 3000.
 
 ## 4. Watch it
 

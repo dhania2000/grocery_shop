@@ -1,4 +1,4 @@
-# docker compose up -d   (needs a .env file with DB_PASSWORD, BACKUP_KEY, SETUP_KEY and CRON_SECRET)
+# docker compose up -d   (needs a .env file with DB_PASSWORD, BACKUP_KEY and CRON_SECRET)
 services:
   db:
     image: mysql:8.4
@@ -21,7 +21,6 @@ services:
     environment:
       DATABASE_URL: mysql://dukaan:${DB_PASSWORD}@db:3306/apni_dukaan?allowPublicKeyRetrieval=true
       BACKUP_KEY: ${BACKUP_KEY:?set BACKUP_KEY in .env}
-      SETUP_KEY: ${SETUP_KEY:?set SETUP_KEY in .env}
       CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
     # Put a reverse proxy with HTTPS in front; phones need HTTPS for the camera, voice and offline use.
     ports: ["127.0.0.1:3000:3000"]

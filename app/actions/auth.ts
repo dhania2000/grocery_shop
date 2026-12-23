@@ -1,11 +1,12 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise'
-import { createHash, timingSafeEqual } from 'node:crypto'
+import type { RowDataPacket } from 'mysql2/promise'
 import { limited } from '@/lib/server/api'
-import { clientIp, createSession, destroySession, getMe, setupKey } from '@/lib/server/auth'
-import { ORG_ID, SHOP_ID, audit, getPool, isDbConfigured } from '@/lib/server/mysql'
+import { clientIp, createSession, destroySession, getMe } from '@/lib/server/auth'
+import { saveFile } from '@/lib/server/files'
+import { audit, getPool, isDbConfigured } from '@/lib/server/mysql'
+import { mobileTaken, openShop } from '@/lib/server/new-shop'
 import { hashPassword, validatePassword, verifyPassword } from '@/lib/server/password'
 
 export type FormState = { error?: string }
@@ -17,59 +18,48 @@ const GENERIC = 'मोबाइल नंबर या पासवर्ड �
 const mobileOf = (v: FormDataEntryValue | null) => String(v ?? '').replace(/\D/g, '').slice(-10)
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? '').trim().slice(0, max)
 
-export async function setupOwner(_: FormState, form: FormData): Promise<FormState> {
+/** Makes a new, separate shop and signs its owner in. */
+export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (!isDbConfigured()) return { error: 'डेटाबेस जुड़ा नहीं है' }
+  const shopName = text(form.get('shop'), 150)
   const name = text(form.get('name'), 150)
   const mobile = mobileOf(form.get('mobile'))
   const password = String(form.get('password') ?? '')
+  if (!shopName) return { error: 'दुकान का नाम डालें' }
   if (!name) return { error: 'अपना नाम डालें' }
   if (!/^[6-9]\d{9}$/.test(mobile)) return { error: 'सही 10 अंक का मोबाइल नंबर डालें' }
-  const key = setupKey()
-  if (key === 'missing') return { error: 'सर्वर पर SETUP_KEY सेट नहीं है' }
-  if (key === 'needed') {
-    if (limited('owner-setup', 10, LOCK_MINUTES * 60_000)) return { error: `बहुत बार कोशिश हुई। ${LOCK_MINUTES} मिनट बाद करें।` }
-    const h = (v: string) => createHash('sha256').update(v).digest()
-    if (!timingSafeEqual(h(String(form.get('key') ?? '').trim()), h(process.env.SETUP_KEY!))) return { error: 'सेटअप कोड गलत है' }
-  }
   const pwErr = validatePassword(password)
   if (pwErr) return { error: pwErr }
   if (password !== String(form.get('confirm') ?? '')) return { error: 'दोनों पासवर्ड एक जैसे नहीं हैं' }
+  // Anyone may sign up, so one address (and everyone together) can only make so many shops an hour.
+  const ip = await clientIp()
+  if (limited(`signup:${ip}`, 10, 3600_000) || limited('signup', 100, 3600_000)) return { error: 'बहुत सारे खाते बन चुके हैं। एक घंटे बाद कोशिश करें।' }
 
   const hash = await hashPassword(password)
   const conn = await getPool().getConnection()
-  let userId: number
+  let made: { userId: number; shopId: number }
   try {
     await conn.beginTransaction()
-    // Row lock serialises concurrent first-run attempts so only one owner can ever be created here.
-    await conn.execute('SELECT id FROM organizations WHERE id = ? FOR UPDATE', [ORG_ID])
-    const [owners] = await conn.execute<RowDataPacket[]>(
-      `SELECT 1 FROM role_assignments ra JOIN roles r ON r.id = ra.role_id WHERE r.code = 'owner' AND ra.shop_id = ? LIMIT 1`,
-      [SHOP_ID],
-    )
-    if (owners.length > 0) {
+    if (await mobileTaken(conn, mobile)) {
       await conn.rollback()
-      return { error: 'मालिक का खाता पहले से बना है। लॉगिन करें।' }
+      return { error: 'इस मोबाइल नंबर से खाता पहले से है। लॉगिन करें।' }
     }
-    const [res] = await conn.execute<ResultSetHeader>(
-      'INSERT INTO users (organization_id, name, mobile, password_hash, last_login_at) VALUES (?, ?, ?, ?, UTC_TIMESTAMP())',
-      [ORG_ID, name, mobile, hash],
-    )
-    userId = res.insertId
-    await conn.execute(
-      `INSERT INTO role_assignments (user_id, shop_id, role_id) SELECT ?, ?, id FROM roles WHERE code = 'owner' AND shop_id IS NULL`,
-      [userId, SHOP_ID],
-    )
-    await conn.execute('UPDATE organizations SET owner_name = ?, mobile = ? WHERE id = ?', [name, mobile, ORG_ID])
-    await audit(conn, { userId, action: 'owner_setup', entityType: 'user', entityId: userId, ip: await clientIp() })
+    made = await openShop(conn, { shopName, name, mobile, hash })
+    await audit(conn, { ...made, action: 'signup', entityType: 'user', entityId: made.userId, ip })
     await conn.commit()
   } catch (e) {
     await conn.rollback()
-    console.error('[auth] owner setup failed', e)
+    console.error('[auth] signup failed', e)
     return { error: 'खाता नहीं बन पाया, फिर से कोशिश करें' }
   } finally {
     conn.release()
   }
-  await createSession(userId)
+  // The account is what matters: a photo that cannot be saved is added later from Settings.
+  const photo = form.get('photo')
+  if (photo instanceof File && photo.size > 0) {
+    await saveFile({ id: made.userId, shopId: made.shopId, name, mobile, role: 'owner', roleHi: '', permissions: [] }, 'person', photo).catch((e) => console.error('[auth] photo not saved', e))
+  }
+  await createSession(made.userId)
   redirect('/')
 }
 
@@ -88,15 +78,16 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   )
   if (ip && Number(tries[0].n) >= 20) return { error: `बहुत बार गलत पासवर्ड। ${LOCK_MINUTES} मिनट बाद कोशिश करें।` }
   const [rows] = await pool.execute<RowDataPacket[]>(
-    `SELECT id, password_hash, status, failed_login_count, locked_until > UTC_TIMESTAMP() AS locked
-       FROM users WHERE organization_id = ? AND mobile = ? AND deleted_at IS NULL LIMIT 1`,
-    [ORG_ID, mobile],
+    `SELECT id, password_hash, status, failed_login_count, locked_until > UTC_TIMESTAMP() AS locked,
+            (SELECT MIN(shop_id) FROM role_assignments WHERE user_id = users.id) AS shop_id
+       FROM users WHERE mobile = ? AND deleted_at IS NULL LIMIT 1`,
+    [mobile],
   )
   const u = rows[0]
   const ok = await verifyPassword(password, u?.password_hash ?? null)
 
   if (!u) {
-    await audit(pool, { userId: null, action: 'login_failed', entityType: 'user', ip })
+    await audit(pool, { shopId: null, userId: null, action: 'login_failed', entityType: 'user', ip })
     return { error: GENERIC }
   }
   if (Number(u.locked)) return { error: `बहुत बार गलत पासवर्ड। ${LOCK_MINUTES} मिनट बाद कोशिश करें।` }
@@ -110,7 +101,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     } else {
       await pool.execute('UPDATE users SET failed_login_count = ? WHERE id = ?', [fails, u.id])
     }
-    await audit(pool, { userId: Number(u.id), action: 'login_failed', entityType: 'user', entityId: Number(u.id), ip })
+    await audit(pool, { shopId: u.shop_id, userId: Number(u.id), action: 'login_failed', entityType: 'user', entityId: Number(u.id), ip })
     return { error: GENERIC }
   }
   if (u.status !== 'active') return { error: GENERIC }
@@ -119,7 +110,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     'UPDATE users SET failed_login_count = 0, locked_until = NULL, last_login_at = UTC_TIMESTAMP() WHERE id = ?',
     [u.id],
   )
-  await audit(pool, { userId: Number(u.id), action: 'login', entityType: 'user', entityId: Number(u.id), ip })
+  await audit(pool, { shopId: u.shop_id, userId: Number(u.id), action: 'login', entityType: 'user', entityId: Number(u.id), ip })
   await createSession(Number(u.id))
   redirect('/')
 }
@@ -127,6 +118,6 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 export async function logout() {
   const me = await getMe()
   await destroySession()
-  if (me) await audit(getPool(), { userId: me.id, action: 'logout', entityType: 'user', entityId: me.id, ip: await clientIp() })
+  if (me) await audit(getPool(), { shopId: me.shopId, userId: me.id, action: 'logout', entityType: 'user', entityId: me.id, ip: await clientIp() })
   redirect('/login')
 }

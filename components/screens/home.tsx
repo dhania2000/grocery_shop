@@ -8,7 +8,7 @@ import { usePrefs } from '@/lib/prefs'
 import { sync, useShop, useSync } from '@/lib/sync'
 import { useTodaySummary } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
-import { SearchBox } from '../kit'
+import { Pic, SearchBox } from '../kit'
 import { useMe } from '../me'
 import { useNav, type Route } from '../nav'
 import { ScreenHeader } from '../shared'
@@ -54,7 +54,8 @@ export function HomeScreen() {
   return (
     <div className="flex flex-col gap-4 px-4 pt-4">
       <header className="flex items-center justify-between gap-2">
-        <div>
+        <Pic src={me.photo} alt={me.name} className="size-14 shrink-0 rounded-full" />
+        <div className="min-w-0 flex-1">
           <h1 className="font-heading text-3xl font-extrabold text-primary">{shop?.shop.nameHi || 'अपनी दुकान'}</h1>
           <p suppressHydrationWarning className="text-base text-muted-foreground">{new Date().toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>

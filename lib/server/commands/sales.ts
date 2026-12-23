@@ -5,7 +5,6 @@ import {
   audit, byUuid, can, command, consumeBatches, cr, dr, exec, insert, modeOf, moveCustomer, moveMoney, moveStock, need, nextNo, one, post,
   rows, type Ctx, type Line, type Row,
 } from '../engine'
-import { SHOP_ID } from '../mysql'
 import { mobile, money, moveTenders, optDate, optText, paise, positive, qty, sum, tender, text, uuid } from './shared'
 
 /** Selling price the server expects, including this customer's own price. */
@@ -84,7 +83,7 @@ export const salesCommands = {
 
       // Tax is inside the selling price. The bill discount is shared out in proportion.
       const gst = ctx.settings.gst_enabled === '1'
-      const rates = new Map((await rows(ctx, 'SELECT id, gst_rate_bp FROM tax_configurations WHERE shop_id=?', [SHOP_ID])).map((r) => [r.id, r.gst_rate_bp as number]))
+      const rates = new Map((await rows(ctx, 'SELECT id, gst_rate_bp FROM tax_configurations WHERE shop_id=?', [ctx.me.shopId])).map((r) => [r.id, r.gst_rate_bp as number]))
       const lineTotals = calc.map(lineAmount)
       const taxes = items.map(({ p }, n) => {
         const bp = gst && p?.tax_config_id ? rates.get(p.tax_config_id) ?? 0 : 0
@@ -95,7 +94,7 @@ export const salesCommands = {
 
       const invoiceNo = await nextNo(ctx, 'sale', 'AD')
       const saleId = await insert(ctx, 'sales', {
-        uuid: ctx.id, shop_id: SHOP_ID, invoice_no: invoiceNo, customer_id: customer?.id ?? null, sale_type: gst ? 'gst_invoice' : items.every((x) => !x.p) ? 'misc' : 'retail',
+        uuid: ctx.id, shop_id: ctx.me.shopId, invoice_no: invoiceNo, customer_id: customer?.id ?? null, sale_type: gst ? 'gst_invoice' : items.every((x) => !x.p) ? 'misc' : 'retail',
         subtotal_paise: t.subtotal, item_discount_paise: i.lines.reduce((s, l) => s + l.discountPaise, 0), bill_discount_paise: t.subtotal - t.net, tax_paise: tax,
         round_off_paise: t.roundOff, total_paise: t.total, paid_paise: paid, credit_paise: credit, note: i.note, created_by: ctx.me.id, created_at: ctx.at,
         synced_at: ctx.offline ? new Date() : null, cash_received_paise: i.cashReceivedPaise ?? null,
@@ -127,7 +126,7 @@ export const salesCommands = {
         if (gst && taxes[n].net) {
           const half = Math.floor(taxes[n].tax / 2)
           await insert(ctx, 'tax_transaction_details', {
-            shop_id: SHOP_ID, source_type: 'sale', source_id: saleId, hsn_code: p?.hsn_code ?? null, taxable_paise: taxes[n].net - taxes[n].tax, rate_bp: taxes[n].bp,
+            shop_id: ctx.me.shopId, source_type: 'sale', source_id: saleId, hsn_code: p?.hsn_code ?? null, taxable_paise: taxes[n].net - taxes[n].tax, rate_bp: taxes[n].bp,
             cgst_paise: i.igst ? 0 : taxes[n].tax - half, sgst_paise: i.igst ? 0 : half, igst_paise: i.igst ? taxes[n].tax : 0,
           })
         }
@@ -184,7 +183,7 @@ export const salesCommands = {
 
       const returnNo = await nextNo(ctx, 'return', 'RT')
       const retId = await insert(ctx, 'sales_returns', {
-        uuid: ctx.id, shop_id: SHOP_ID, sale_id: sale.id, return_no: returnNo, total_paise: total, refund_method: i.refund.method === 'khata' ? 'adjust_khata' : i.refund.method === 'wallet' ? 'bank' : i.refund.method,
+        uuid: ctx.id, shop_id: ctx.me.shopId, sale_id: sale.id, return_no: returnNo, total_paise: total, refund_method: i.refund.method === 'khata' ? 'adjust_khata' : i.refund.method === 'wallet' ? 'bank' : i.refund.method,
         reason: i.reason, approved_by: ctx.me.id, created_by: ctx.me.id, created_at: ctx.at,
       })
       const lines: Line[] = []
@@ -202,7 +201,7 @@ export const salesCommands = {
         } else lines.push(dr('5200', w.cost), cr('5000', w.cost))
         if (w.tax) {
           const half = Math.floor(w.tax / 2)
-          await insert(ctx, 'tax_transaction_details', { shop_id: SHOP_ID, source_type: 'sales_return', source_id: retId, taxable_paise: w.amount - w.tax, rate_bp: w.it.tax_rate_bp, cgst_paise: w.tax - half, sgst_paise: half })
+          await insert(ctx, 'tax_transaction_details', { shop_id: ctx.me.shopId, source_type: 'sales_return', source_id: retId, taxable_paise: w.amount - w.tax, rate_bp: w.it.tax_rate_bp, cgst_paise: w.tax - half, sgst_paise: half })
         }
       }
       const ref = { type: 'sales_return', id: retId, no: returnNo }
@@ -211,7 +210,7 @@ export const salesCommands = {
         lines.push(...(await moveCustomer(ctx, sale.customer_id, { type: 'sale_return', paise: -total, ref, note: `वापसी ${returnNo}`, settle: debt.map((d) => d.id) })))
       } else if (total > 0) {
         lines.push(await moveMoney(ctx, i.refund, -total, 'refund', ref))
-        await insert(ctx, 'refunds', { uuid: ctx.id, shop_id: SHOP_ID, sales_return_id: retId, amount_paise: total, method: i.refund.method === 'wallet' ? 'bank' : i.refund.method, created_by: ctx.me.id })
+        await insert(ctx, 'refunds', { uuid: ctx.id, shop_id: ctx.me.shopId, sales_return_id: retId, amount_paise: total, method: i.refund.method === 'wallet' ? 'bank' : i.refund.method, created_by: ctx.me.id })
       }
       await exec(ctx, 'UPDATE sales SET status=? WHERE id=?', [everything ? 'returned' : 'partially_returned', sale.id])
       await post(ctx, 'sales_return', retId, `माल वापसी ${returnNo}`, [...lines, dr('4000', total - tax), dr('2030', tax)])
@@ -292,7 +291,7 @@ export const salesCommands = {
         await audit(ctx, 'customer_update', 'customer', old.id, { old: { name: old.name, limit: old.credit_limit_paise }, new: { name: i.name, limit } })
       } else {
         customerId = await insert(ctx, 'customers', {
-          ...data, uuid: ctx.id, shop_id: SHOP_ID, credit_limit_paise: limit ?? Number(ctx.settings.default_credit_limit_paise ?? 200000), opening_balance_paise: i.openingPaise, created_at: ctx.at,
+          ...data, uuid: ctx.id, shop_id: ctx.me.shopId, credit_limit_paise: limit ?? Number(ctx.settings.default_credit_limit_paise ?? 200000), opening_balance_paise: i.openingPaise, created_at: ctx.at,
         })
         if (i.openingPaise !== 0) {
           need(ctx, 'credit.create')
@@ -325,7 +324,7 @@ export const salesCommands = {
     async run(ctx, i) {
       const c = await byUuid(ctx, 'customers', i.customerUuid, 'ग्राहक')
       const payId = await insert(ctx, 'customer_payments', {
-        uuid: ctx.id, shop_id: SHOP_ID, customer_id: c.id, amount_paise: i.tender.paise, method: i.tender.method, bank_account_id: i.tender.method === 'bank' ? i.tender.accountId : null,
+        uuid: ctx.id, shop_id: ctx.me.shopId, customer_id: c.id, amount_paise: i.tender.paise, method: i.tender.method, bank_account_id: i.tender.method === 'bank' ? i.tender.accountId : null,
         note: i.note, received_by: ctx.me.id, received_at: ctx.at,
       })
       const settle = i.entryUuids.length ? await rows(ctx, 'SELECT id FROM customer_credit_transactions WHERE customer_id=? AND uuid IN (?)', [c.id, i.entryUuids]) : []
@@ -406,7 +405,7 @@ export const salesCommands = {
         FROM (SELECT amount_paise, txn_type, DATE(CONVERT_TZ(created_at,'+00:00','+05:30')) d FROM customer_credit_transactions WHERE customer_id=?) x WHERE d <= ?`,
         [i.from, i.from, i.from, c.id, i.to]))!
       const id = await insert(ctx, 'customer_statements', {
-        shop_id: SHOP_ID, customer_id: c.id, period_start: i.from, period_end: i.to, opening_paise: s.opening, purchases_paise: s.purchases, payments_paise: s.payments,
+        shop_id: ctx.me.shopId, customer_id: c.id, period_start: i.from, period_end: i.to, opening_paise: s.opening, purchases_paise: s.purchases, payments_paise: s.payments,
         adjustments_paise: s.closing - s.opening - s.purchases + s.payments, closing_paise: s.closing, status: 'final',
       })
       return { id, closingPaise: s.closing }
@@ -431,7 +430,7 @@ export const salesCommands = {
     async run(ctx, i) {
       const c = i.customerUuid ? await byUuid(ctx, 'customers', i.customerUuid, 'ग्राहक') : null
       // The person taps "send" in WhatsApp, so all we truly know is that it was handed over.
-      await insert(ctx, 'message_history', { shop_id: SHOP_ID, customer_id: c?.id ?? null, channel: 'whatsapp', template_code: i.template, to_mobile: i.mobile, body: i.body, status: 'queued', sent_by: ctx.me.id })
+      await insert(ctx, 'message_history', { shop_id: ctx.me.shopId, customer_id: c?.id ?? null, channel: 'whatsapp', template_code: i.template, to_mobile: i.mobile, body: i.body, status: 'queued', sent_by: ctx.me.id })
     },
   }),
 }

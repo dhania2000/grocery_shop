@@ -10,11 +10,13 @@ import { getPool } from './mysql'
 const root = () => path.resolve(/* turbopackIgnore: true */ process.env.STORAGE_DIR || 'storage')
 
 /** Kind of file → who may add it, who may open it, and whether it is a private document. */
-const KINDS: Record<string, { add: Permission[]; see: Permission[] | null; private: boolean }> = {
+const KINDS: Record<string, { add: Permission[] | null; see: Permission[] | null; private: boolean }> = {
   product: { add: ['product.manage'], see: null, private: false },
   customer: { add: ['customer.manage'], see: ['customer.manage', 'credit.create', 'credit.collect'], private: false },
   logo: { add: ['settings.manage'], see: null, private: false },
   bill: { add: ['purchase.manage', 'expense.create'], see: ['purchase.manage', 'report.view'], private: false },
+  /** A person's own photo: everyone may set their own. */
+  person: { add: null, see: null, private: false },
   document: { add: ['service.manage'], see: ['document.view'], private: true },
 }
 const TYPES: [string, string, (b: Buffer) => boolean][] = [
@@ -28,7 +30,7 @@ const has = (me: Me, list: Permission[]) => list.some((p) => me.permissions.incl
 export async function saveFile(me: Me, kind: string, file: File, job?: { uuid: string; name: string }) {
   const k = Object.hasOwn(KINDS, kind) ? KINDS[kind] : undefined
   if (!k) throw new UserError('गलत फ़ाइल')
-  if (!has(me, k.add)) throw new AuthError('फ़ाइल जोड़ने की अनुमति नहीं है')
+  if (k.add && !has(me, k.add)) throw new AuthError('फ़ाइल जोड़ने की अनुमति नहीं है')
   if (file.size > 5 * 1024 * 1024) throw new UserError('फ़ाइल 5 MB से छोटी होनी चाहिए')
   const buf = Buffer.from(await file.arrayBuffer())
   // The real content decides the type, never the name the phone sent.
@@ -38,7 +40,7 @@ export async function saveFile(me: Me, kind: string, file: File, job?: { uuid: s
   const db = getPool()
   let jobId: number | null = null
   if (kind === 'document') {
-    const [j] = (await db.query('SELECT id, created_by, assigned_to FROM service_requests WHERE uuid=?', [job?.uuid ?? ''])) as unknown as [{ id: number; created_by: number; assigned_to: number }[]]
+    const [j] = (await db.query('SELECT id, created_by, assigned_to FROM service_requests WHERE uuid=? AND shop_id=?', [job?.uuid ?? '', me.shopId])) as unknown as [{ id: number; created_by: number; assigned_to: number }[]]
     if (!j[0]) throw new UserError('काम नहीं मिला')
     if (!me.permissions.includes('service.view_all') && ![j[0].created_by, j[0].assigned_to].includes(me.id)) throw new AuthError('यह काम आपका नहीं है')
     jobId = j[0].id
@@ -47,22 +49,23 @@ export async function saveFile(me: Me, kind: string, file: File, job?: { uuid: s
   const full = path.join(root(), key)
   await mkdir(path.dirname(full), { recursive: true })
   await writeFile(full, buf)
-  const [set] = (await db.query(`SELECT setting_value v FROM shop_settings WHERE shop_id=1 AND setting_key='document_retention_days'`)) as unknown as [{ v: string }[]]
-  const [r] = (await db.query(`INSERT INTO attachments (shop_id, storage_key, original_name, mime_type, size_bytes, sha256, is_sensitive, retention_until, uploaded_by) VALUES (1,?,?,?,?,?,?,${k.private ? 'CURDATE() + INTERVAL ? DAY' : '?'},?)`,
-    [key, file.name.slice(0, 200), type[0], buf.length, sha256(buf), k.private ? 1 : 0, k.private ? Number(set[0]?.v ?? 180) : null, me.id])) as unknown as [{ insertId: number }]
+  const [set] = (await db.query(`SELECT setting_value v FROM shop_settings WHERE shop_id=? AND setting_key='document_retention_days'`, [me.shopId])) as unknown as [{ v: string }[]]
+  const [r] = (await db.query(`INSERT INTO attachments (shop_id, storage_key, original_name, mime_type, size_bytes, sha256, is_sensitive, retention_until, uploaded_by) VALUES (?,?,?,?,?,?,?,${k.private ? 'CURDATE() + INTERVAL ? DAY' : '?'},?)`,
+    [me.shopId, key, file.name.slice(0, 200), type[0], buf.length, sha256(buf), k.private ? 1 : 0, k.private ? Number(set[0]?.v ?? 180) : null, me.id])) as unknown as [{ insertId: number }]
   if (jobId) {
     const name = String(job?.name ?? 'दस्तावेज').slice(0, 80)
     const [u] = (await db.query(`UPDATE service_request_documents SET attachment_id=?, status='received' WHERE service_request_id=? AND document_type=? AND attachment_id IS NULL LIMIT 1`, [r.insertId, jobId, name])) as unknown as [{ affectedRows: number }]
     if (!u.affectedRows) await db.query(`INSERT INTO service_request_documents (service_request_id, attachment_id, document_type, status) VALUES (?,?,?,'received')`, [jobId, r.insertId, name])
-    await db.query('UPDATE shops SET data_rev=data_rev+1 WHERE id=1')
+    await db.query('UPDATE shops SET data_rev=data_rev+1 WHERE id=?', [me.shopId])
   }
-  await db.query('INSERT INTO audit_logs SET ?', [{ shop_id: 1, user_id: me.id, action: 'file_upload', entity_type: 'attachment', entity_id: r.insertId, reason: kind }])
+  if (kind === 'person') await db.query('UPDATE users SET photo_url=? WHERE id=?', [`/api/files/${r.insertId}`, me.id])
+  await db.query('INSERT INTO audit_logs SET ?', [{ shop_id: me.shopId, user_id: me.id, action: 'file_upload', entity_type: 'attachment', entity_id: r.insertId, reason: kind }])
   return { id: r.insertId, url: `/api/files/${r.insertId}` }
 }
 
 export async function openFile(me: Me, id: number) {
   const db = getPool()
-  const [rows] = (await db.query('SELECT * FROM attachments WHERE id=? AND shop_id=1 AND deleted_at IS NULL', [id])) as unknown as [Record<string, any>[]]
+  const [rows] = (await db.query('SELECT * FROM attachments WHERE id=? AND shop_id=? AND deleted_at IS NULL', [id, me.shopId])) as unknown as [Record<string, any>[]]
   const f = rows[0]
   if (!f) throw new UserError('फ़ाइल नहीं मिली')
   const k = KINDS[String(f.storage_key).split('/')[0]]
@@ -73,10 +76,10 @@ export async function openFile(me: Me, id: number) {
     allowed = own.length > 0
   }
   if (!allowed) {
-    await db.query('INSERT INTO audit_logs SET ?', [{ shop_id: 1, user_id: me.id, action: 'permission_denied', entity_type: 'attachment', entity_id: id }])
+    await db.query('INSERT INTO audit_logs SET ?', [{ shop_id: me.shopId, user_id: me.id, action: 'permission_denied', entity_type: 'attachment', entity_id: id }])
     throw new AuthError('यह फ़ाइल देखने की अनुमति नहीं है')
   }
-  if (k.private) await db.query('INSERT INTO audit_logs SET ?', [{ shop_id: 1, user_id: me.id, action: 'file_open', entity_type: 'attachment', entity_id: id }])
+  if (k.private) await db.query('INSERT INTO audit_logs SET ?', [{ shop_id: me.shopId, user_id: me.id, action: 'file_open', entity_type: 'attachment', entity_id: id }])
   return { type: String(f.mime_type), private: k.private, data: await readFile(path.join(root(), String(f.storage_key))) }
 }
 

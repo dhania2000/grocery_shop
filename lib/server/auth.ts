@@ -5,19 +5,10 @@ import type { RowDataPacket } from 'mysql2/promise'
 import type { Me, Permission } from '@/lib/permissions'
 import { AuthError } from './errors'
 import { sha256 } from './hash'
-import { SHOP_ID, getPool, isDbConfigured } from './mysql'
+import { HOST_SHOP, getPool, isDbConfigured } from './mysql'
 
 export const SESSION_COOKIE = 'ad_session'
 const SESSION_DAYS = 30
-
-/**
- * Whoever makes the owner account owns the shop, so on a live server that needs the key from the server's own settings.
- * 'missing' = a live server without a key: nobody can become the owner until it is set.
- */
-export function setupKey(): 'none' | 'missing' | 'needed' {
-  if ((process.env.SETUP_KEY?.length ?? 0) >= 8) return 'needed'
-  return process.env.NODE_ENV === 'production' ? 'missing' : 'none'
-}
 
 function cookieOptions(expires: Date) {
   return {
@@ -39,8 +30,8 @@ export async function createSession(userId: number) {
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000)
   const h = await headers()
   await getPool().execute(
-    'INSERT INTO user_sessions (user_id, shop_id, token_hash, ip_address, user_agent, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
-    [userId, SHOP_ID, sha256(token), await clientIp(), h.get('user-agent')?.slice(0, 300) ?? null, expires],
+    'INSERT INTO user_sessions (user_id, shop_id, token_hash, ip_address, user_agent, expires_at) SELECT ?, MIN(shop_id), ?, ?, ?, ? FROM role_assignments WHERE user_id = ?',
+    [userId, sha256(token), await clientIp(), h.get('user-agent')?.slice(0, 300) ?? null, expires, userId],
   )
   ;(await cookies()).set(SESSION_COOKIE, token, cookieOptions(expires))
 }
@@ -64,7 +55,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
 
   const pool = getPool()
   const [users] = await pool.execute<RowDataPacket[]>(
-    `SELECT u.id, u.name, u.mobile
+    `SELECT u.id, u.name, u.mobile, u.photo_url
        FROM user_sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > UTC_TIMESTAMP()
         AND u.status = 'active' AND u.deleted_at IS NULL
@@ -75,11 +66,12 @@ export const getMe = cache(async (): Promise<Me | null> => {
   if (!u) return null
 
   const [roles] = await pool.execute<RowDataPacket[]>(
-    `SELECT r.code, r.name_hi FROM role_assignments ra JOIN roles r ON r.id = ra.role_id
-      WHERE ra.user_id = ? AND ra.shop_id = ? ORDER BY r.id LIMIT 1`,
-    [u.id, SHOP_ID],
+    `SELECT r.code, r.name_hi, ra.shop_id FROM role_assignments ra JOIN roles r ON r.id = ra.role_id JOIN shops s ON s.id = ra.shop_id
+      WHERE ra.user_id = ? AND s.status = 'active' ORDER BY ra.id LIMIT 1`,
+    [u.id],
   )
   if (!roles[0]) return null
+  const shopId = Number(roles[0].shop_id)
 
   const [perms] = await pool.execute<RowDataPacket[]>(
     `SELECT p.code FROM role_assignments ra
@@ -90,16 +82,18 @@ export const getMe = cache(async (): Promise<Me | null> => {
      UNION
      SELECT p.code FROM user_permission_overrides o JOIN permissions p ON p.id = o.permission_id
       WHERE o.user_id = ? AND o.shop_id = ? AND o.effect = 'allow'`,
-    [u.id, SHOP_ID, u.id, SHOP_ID, u.id, SHOP_ID],
+    [u.id, shopId, u.id, shopId, u.id, shopId],
   )
 
   return {
     id: Number(u.id),
+    shopId,
     name: String(u.name),
     mobile: String(u.mobile),
+    photo: u.photo_url ?? undefined,
     role: String(roles[0].code),
     roleHi: String(roles[0].name_hi ?? roles[0].code),
-    permissions: perms.map((p) => String(p.code) as Permission),
+    permissions: perms.map((p) => String(p.code) as Permission).filter((p) => p !== 'backup.manage' || shopId === HOST_SHOP),
   }
 })
 
@@ -110,13 +104,4 @@ export async function requirePermission(permission: Permission) {
   if (!me) throw new AuthError('पहले लॉगिन करें')
   if (!me.permissions.includes(permission)) throw new AuthError('आपको यह काम करने की अनुमति नहीं है')
   return me
-}
-
-export async function ownerExists() {
-  const [rows] = await getPool().execute<RowDataPacket[]>(
-    `SELECT 1 FROM role_assignments ra JOIN roles r ON r.id = ra.role_id JOIN users u ON u.id = ra.user_id
-      WHERE r.code = 'owner' AND ra.shop_id = ? AND u.deleted_at IS NULL LIMIT 1`,
-    [SHOP_ID],
-  )
-  return rows.length > 0
 }

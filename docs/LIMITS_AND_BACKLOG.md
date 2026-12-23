@@ -2,7 +2,7 @@
 
 ## Limits
 
-- One shop per installation. Hindi only.
+- One person belongs to one shop. Hindi only.
 - Phones need HTTPS. Voice needs Chrome (or another browser with speech) and internet.
 - Closing the drawer, returns, settlements, imports, reports and staff changes need internet.
 - The phone downloads its whole allowed copy when something changes (about 3 MB before compression for a very big shop).
@@ -39,4 +39,4 @@ Nothing in the app pretends to be connected. Each has a hand-written record in i
 7. Fingerprint login.
 8. Bill reading from a photo.
 9. GST return files, checked with an accountant.
-10. More than one shop, more than one language.
+10. One owner with several shops, more than one language, OTP check of the mobile number.

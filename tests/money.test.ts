@@ -11,7 +11,7 @@ beforeAll(async () => {
   wallet = (await t.q(`SELECT w.id FROM wallet_accounts w JOIN banking_providers p ON p.id=w.provider_id WHERE p.provider_type='emitra_wallet'`))[0].id
 })
 afterAll(async () => t.pool.end())
-const net = async () => { const { profit } = await import('@/lib/server/reports'); const d = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); return (await profit(d, d)).netProfit }
+const net = async () => { const { profit } = await import('@/lib/server/reports'); const d = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); return (await profit(1, d, d)).netProfit }
 
 test('17 cash closing: 10000 + 8500 + 2000 + 1500 − 5000 − 3000 − 500 = 13500', async () => {
   await t.ok('cash.open', { openingPaise: 1_000_000 })

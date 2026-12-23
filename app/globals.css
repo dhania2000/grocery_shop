@@ -138,3 +138,8 @@
     display: none !important;
   }
 }
+
+/* Edge draws its own "show password" eye next to ours. */
+input::-ms-reveal {
+  display: none;
+}

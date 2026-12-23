@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { changePassword, endSession, logoutOthers } from '@/app/actions/account'
 import { fromPaise, rupees, timeHi, toPaise } from '@/lib/money'
@@ -25,7 +26,7 @@ export function SettingsScreen() {
     ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['install', 'फ़ोन में ऐप लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
   ]
   const t = list.find((x) => x[0] === tab)
-  if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page>{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
+  if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page>{me && <MyPhoto name={me.name} role={me.roleHi} photo={me.photo} />}{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
   const back = () => setTab(null)
   return (
     <div>
@@ -70,6 +71,7 @@ function ReceiptSet({ onDone }: { onDone: () => void }) {
 }
 function Rules({ onDone }: { onDone: () => void }) {
   const s = useShop()!.settings
+  const { can } = useMe()
   const [f, setF] = useState({ limit: fromPaise(Number(s.default_credit_limit_paise ?? 200000)), cash: fromPaise(Number(s.cash_approval_limit_paise ?? 0)), exp: s.expiry_warning_days ?? '30', doc: s.document_retention_days ?? '90', keep: s.backup_keep ?? '14', prec: s.weighing_precision_g || '5', round: s.round_bill_to_rupee !== '0', gst: s.gst_enabled === '1' })
   const [busy, save] = useSettings(onDone)
   const set = (k: keyof typeof f) => (v: any) => setF({ ...f, [k]: v })
@@ -80,7 +82,7 @@ function Rules({ onDone }: { onDone: () => void }) {
       <Rs label="गल्ले में इतने तक का फर्क अपने-आप मान लें" value={f.cash} onChange={set('cash')} />
       <Text label="तारीख निकलने से कितने दिन पहले बताएँ" inputMode="numeric" value={f.exp} onChange={n('exp')} />
       <Text label="ग्राहक के दस्तावेज कितने दिन रखें" inputMode="numeric" value={f.doc} onChange={n('doc')} />
-      <Text label="कितने पुराने बैकअप रखें" inputMode="numeric" value={f.keep} onChange={n('keep')} />
+      {can('backup.manage') && <Text label="कितने पुराने बैकअप रखें" inputMode="numeric" value={f.keep} onChange={n('keep')} />}
       <p className="-mb-2 font-semibold">तराज़ू कितने ग्राम तक</p><Chips label="तराज़ू" options={[['1', '1 ग्राम'], ['5', '5 ग्राम'], ['10', '10 ग्राम'], ['50', '50 ग्राम']]} value={f.prec} onChange={set('prec')} />
       <Check label="बिल पूरे रुपये में करें" checked={f.round} onChange={set('round')} />
       <Check label="GST वाला बिल बनाएँ" checked={f.gst} onChange={set('gst')} />
@@ -109,6 +111,11 @@ function Safety() {
       <Card title="कहाँ-कहाँ लॉगिन है">{devices?.map((d) => <Row key={d.id} title={name(d.agent)} sub={timeHi(+new Date(d.at))} />)}<BigButton variant="outline" disabled={busy || (devices?.length ?? 0) < 2} onClick={() => void run(async () => { const r = await logoutOthers(); if (!r.ok) throw new Error(r.error); load() }, 'बाकी सब फ़ोन से निकल गए')}>बाकी सब से निकलें</BigButton></Card>
     </>
   )
+}
+function MyPhoto({ name, role, photo }: { name: string; role: string; photo?: string }) {
+  const [src, setSrc] = useState(photo)
+  const { refresh } = useRouter()
+  return <Card><div className="flex items-center gap-4"><Pic src={src} alt={name} className="size-20 rounded-full" /><p className="flex-1"><span className="block font-heading text-2xl font-bold">{name}</span><span className="text-lg">{role}</span></p><PhotoButton kind="person" label={src ? 'फोटो बदलें' : 'फोटो लगाएँ'} onDone={(f) => { setSrc(f.url); refresh() }} /></div></Card>
 }
 function Backup() {
   const [list, setList] = useState<{ id: number; type: string; size: number; encrypted: number; status: string; at: string }[] | null>(null)

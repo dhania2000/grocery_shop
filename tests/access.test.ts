@@ -112,11 +112,10 @@ test('21 uploads: real type is checked and customer papers are for allowed peopl
 })
 
 test('login: wrong passwords lock the account, the right one opens it, logout ends it', async () => {
-  const { login, logout, setupOwner } = await import('@/app/actions/auth')
+  const { login, logout } = await import('@/app/actions/auth')
   const { getMe } = await import('@/lib/server/auth')
   const { createStaff, resetStaffPassword, setStaffActive } = await import('@/app/actions/staff')
   const form = (o: Record<string, string>) => { const f = new FormData(); for (const k in o) f.set(k, o[k]); return f }
-  expect((await setupOwner({}, form({ name: 'चोर', mobile: '9999999999', password: 'lambaPass12', confirm: 'lambaPass12' }))).error).toMatch(/पहले से/)
   expect(await createStaff({ name: 'क', mobile: '9812345678', password: 'lambaPass12', role: 'salesman' })).toMatchObject({ ok: false })
   await as(t.owner)
   expect(await createStaff({ name: 'मोहन', mobile: '9812345678', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
@@ -188,7 +187,7 @@ test('24 a backup restores into an empty database with the same books, and refus
   await restore({ uri, secret: process.env.BACKUP_KEY!, file, storage: path.join(dir, 'files2') })
   const copy = mysql.createPool({ uri, timezone: 'Z', decimalNumbers: true, dateStrings: ['DATE'] })
   const { checkIntegrity } = await import('@/lib/server/integrity')
-  expect((await checkIntegrity(copy)).filter((c) => !c.ok)).toEqual([])
+  expect((await checkIntegrity(copy, 1)).filter((c) => !c.ok)).toEqual([])
   const sums = 'SELECT (SELECT SUM(total_paise) FROM sales) s, (SELECT SUM(balance_paise) FROM customers) c, (SELECT SUM(value_paise) FROM inventory_balances) i, (SELECT COUNT(*) FROM journal_lines) j, (SELECT COUNT(*) FROM audit_logs) a'
   const [old, now] = [(await t.q(sums))[0], ((await copy.query(sums)) as unknown as [Record<string, unknown>[]])[0][0]]
   expect({ ...now, a: 0 }).toEqual({ ...old, a: 0 })

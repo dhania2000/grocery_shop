@@ -1,9 +1,11 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
+import Link from 'next/link'
 import { Eye, EyeOff } from 'lucide-react'
-import { login, setupOwner, type FormState } from '@/app/actions/auth'
+import { login, signup, type FormState } from '@/app/actions/auth'
 import { BigButton, Field, inputClass } from '@/components/shared'
+import { PhotoPicker } from './photo-picker'
 
 function ErrorText({ state }: { state: FormState }) {
   if (!state.error) return null
@@ -67,30 +69,49 @@ export function LoginForm() {
         {pending ? 'जाँच हो रही है…' : 'लॉगिन करें'}
       </BigButton>
       <p className="text-center text-muted-foreground">पासवर्ड भूल गए? दुकान मालिक से नया पासवर्ड लें।</p>
+      <SwitchLink text="नई दुकान है?" to="/signup" label="नया खाता बनाएँ" />
     </form>
   )
 }
 
-export function SetupOwnerForm({ needKey }: { needKey: boolean }) {
-  const [state, action, pending] = useActionState(setupOwner, {})
+export function SignupForm() {
+  const [state, action, pending] = useActionState(signup, {})
+  const [photo, setPhoto] = useState<Blob | null>(null)
+  // Sent by hand so that a mistake in one box does not empty the others.
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    if (photo) form.set('photo', photo, 'photo.jpg')
+    startTransition(() => action(form))
+  }
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <PhotoPicker value={photo} onChange={setPhoto} />
+      <Field label="दुकान का नाम">
+        <input name="shop" required maxLength={150} autoComplete="organization" className={inputClass} />
+      </Field>
       <Field label="आपका नाम">
         <input name="name" required maxLength={150} autoComplete="name" className={inputClass} />
       </Field>
       <MobileInput />
       <PasswordInput name="password" label="नया पासवर्ड (कम से कम 8 अक्षर)" autoComplete="new-password" />
       <PasswordInput name="confirm" label="पासवर्ड फिर से डालें" autoComplete="new-password" />
-      {needKey && (
-        <Field label="सेटअप कोड (सर्वर की SETUP_KEY)">
-          <input name="key" required autoComplete="off" className={inputClass} />
-        </Field>
-      )}
       <ErrorText state={state} />
       <BigButton type="submit" disabled={pending}>
-        {pending ? 'खाता बन रहा है…' : 'मालिक का खाता बनाएँ'}
+        {pending ? 'खाता बन रहा है…' : 'खाता बनाएँ'}
       </BigButton>
-      <p className="text-center text-muted-foreground">यह खाता सिर्फ एक बार बनता है। बाकी कर्मचारी आप ऐप के अंदर से जोड़ेंगे।</p>
+      <SwitchLink text="पहले से खाता है?" to="/login" label="लॉगिन करें" />
     </form>
+  )
+}
+
+function SwitchLink({ text, to, label }: { text: string; to: string; label: string }) {
+  return (
+    <p className="border-t pt-4 text-center text-lg">
+      {text}{' '}
+      <Link href={to} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-4">
+        {label}
+      </Link>
+    </p>
   )
 }

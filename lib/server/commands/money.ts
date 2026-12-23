@@ -3,9 +3,9 @@ import { z } from 'zod'
 import { unitsPer } from '@/lib/core'
 import { UserError } from '../errors'
 import {
-  audit, byUuid, childId, command, cr, dr, exec, glBalance, insert, modeOf, moveCustomer, moveMoney, moveStock, moveSupplier, notify, one, post, reverse, rows, type Ctx,
+  audit, byUuid, childId, command, cr, dr, exec, glBalance, insert, modeOf, moveCustomer, moveMoney, moveStock, moveSupplier, notify, one, own, post, reverse, rows, type Ctx,
 } from '../engine'
-import { SHOP_ID } from '../mysql'
+import { categoryId } from './stock'
 import { date, id, mobile, money, optDate, optText, paise, positive, tender, text, uuid } from './shared'
 
 const denominations = z.record(z.string().regex(/^\d+$/), z.number().int().min(0).max(100000)).optional()
@@ -24,7 +24,7 @@ export const moneyCommands = {
     perm: ['cash.open_close'],
     schema: z.object({ openingPaise: paise, denominations, reason: optText(255) }),
     async run(ctx, i) {
-      const reg = (await one(ctx, 'SELECT id FROM cash_registers WHERE shop_id=? AND is_active=1 ORDER BY id LIMIT 1', [SHOP_ID]))!
+      const reg = (await one(ctx, 'SELECT id FROM cash_registers WHERE shop_id=? AND is_active=1 ORDER BY id LIMIT 1', [ctx.me.shopId]))!
       const last = await one(ctx, 'SELECT id, business_date, status FROM cash_sessions WHERE cash_register_id=? ORDER BY business_date DESC LIMIT 1', [reg.id])
       if (last?.business_date === ctx.date) throw new UserError('आज का गल्ला पहले ही खुल चुका है')
       if (last?.status === 'open') throw new UserError(`पहले ${last.business_date} का गल्ला बंद करें`)
@@ -45,7 +45,7 @@ export const moneyCommands = {
     perm: ['cash.open_close'],
     schema: z.object({ countedPaise: paise, denominations, reason: optText(255) }),
     async run(ctx, i) {
-      const s = await one(ctx, `SELECT cs.* FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=? AND cs.status='open' ORDER BY cs.id DESC LIMIT 1`, [SHOP_ID])
+      const s = await one(ctx, `SELECT cs.* FROM cash_sessions cs JOIN cash_registers r ON r.id=cs.cash_register_id WHERE r.shop_id=? AND cs.status='open' ORDER BY cs.id DESC LIMIT 1`, [ctx.me.shopId])
       if (!s) throw new UserError('गल्ला खुला नहीं है')
       const expected = await glBalance(ctx, '1000')
       const diff = i.countedPaise - expected
@@ -62,7 +62,7 @@ export const moneyCommands = {
     perm: ['cash.approve'],
     schema: z.object({ id, note: optText(255) }),
     async run(ctx, i) {
-      const r = await one(ctx, `SELECT * FROM cash_reconciliation WHERE id=? AND resolution='investigating'`, [i.id])
+      const r = await one(ctx, `SELECT x.* FROM cash_reconciliation x JOIN cash_sessions s ON s.id=x.cash_session_id JOIN cash_registers g ON g.id=s.cash_register_id WHERE x.id=? AND g.shop_id=? AND x.resolution='investigating'`, [i.id, ctx.me.shopId])
       if (!r) throw new UserError('फर्क नहीं मिला')
       const d = r.difference_paise as number
       await post(ctx, 'cash_difference_ok', r.cash_session_id, i.note ?? r.note ?? 'गल्ले का फर्क मंज़ूर', [dr('1190', d), d < 0 ? dr('5300', -d) : cr('4900', d)])
@@ -76,8 +76,8 @@ export const moneyCommands = {
     perm: ['cash.approve'],
     schema: z.object({ sessionUuid: uuid, reason: text(255).min(3, 'कारण लिखें') }),
     async run(ctx, i) {
-      const s = await one(ctx, 'SELECT * FROM cash_sessions WHERE uuid=?', [i.sessionUuid])
-      const last = await one(ctx, 'SELECT id FROM cash_sessions ORDER BY business_date DESC LIMIT 1')
+      const s = await one(ctx, 'SELECT s.* FROM cash_sessions s JOIN cash_registers g ON g.id=s.cash_register_id WHERE s.uuid=? AND g.shop_id=?', [i.sessionUuid, ctx.me.shopId])
+      const last = await one(ctx, 'SELECT s.id FROM cash_sessions s JOIN cash_registers g ON g.id=s.cash_register_id WHERE g.shop_id=? ORDER BY s.business_date DESC LIMIT 1', [ctx.me.shopId])
       if (!s || s.status === 'open') throw new UserError('गल्ला पहले से खुला है')
       if (last!.id !== s.id) throw new UserError('सिर्फ आखिरी गल्ला फिर से खुल सकता है')
       const r = await one(ctx, `SELECT * FROM cash_reconciliation WHERE cash_session_id=? AND phase='closing' ORDER BY id DESC LIMIT 1`, [s.id])
@@ -141,13 +141,14 @@ export const moneyCommands = {
     async run(ctx, i) {
       const bank = i.kind === 'bank'
       const table = bank ? 'bank_accounts' : 'wallet_accounts'
+      await own(ctx, 'banking_providers', i.providerId, 'कंपनी')
       const data = bank
         ? { account_label: i.name, bank_name: i.bankName ?? i.name, account_last4: i.last4 ?? null, ifsc: i.ifsc, upi_id: i.upiId, is_active: i.active }
         : { name: i.name, provider_id: i.providerId ?? null, low_balance_alert_paise: i.lowAlertPaise, is_active: i.active }
-      const old = i.id ? await one(ctx, `SELECT * FROM ${table} WHERE id=? AND shop_id=?`, [i.id, SHOP_ID]) : null
+      const old = i.id ? await one(ctx, `SELECT * FROM ${table} WHERE id=? AND shop_id=?`, [i.id, ctx.me.shopId]) : null
       if (i.id && !old) throw new UserError('खाता नहीं मिला')
       if (old && !i.active && old.balance_paise !== 0) throw new UserError('खाते में पैसे हैं, पहले दूसरी जगह भेजें')
-      const accId = old?.id ?? (await insert(ctx, table, { ...data, shop_id: SHOP_ID }))
+      const accId = old?.id ?? (await insert(ctx, table, { ...data, shop_id: ctx.me.shopId }))
       if (old) await exec(ctx, `UPDATE ${table} SET ? WHERE id=?`, [data, accId])
       // An opening balance counts only while the account has no movements of its own.
       const used = await one(ctx, `SELECT 1 FROM ${bank ? 'bank_transactions WHERE bank_account_id' : 'wallet_transactions WHERE wallet_account_id'}=? LIMIT 1`, [accId])
@@ -166,8 +167,9 @@ export const moneyCommands = {
     schema: z.object({ kind: z.enum(['bank', 'wallet']), accountId: id, lines: z.array(z.object({ date, paise: z.number().int(), ref: text(100).default(''), description: optText(255) })).min(1).max(3000) }),
     async run(ctx, i) {
       const bank = i.kind === 'bank'
+      await own(ctx, bank ? 'bank_accounts' : 'wallet_accounts', i.accountId, 'खाता')
       const book = bank ? 'bank_transactions' : 'wallet_transactions'
-      const own = bank ? 'bank_account_id' : 'wallet_account_id'
+      const link = bank ? 'bank_account_id' : 'wallet_account_id'
       const seen = new Map<string, number>()
       let matched = 0
       let duplicate = 0
@@ -178,12 +180,12 @@ export const moneyCommands = {
         const n = (seen.get(key) ?? 0) + 1
         seen.set(key, n)
         const hash = createHash('sha256').update(`${key}|${n}`).digest('hex')
-        const res = await exec(ctx, 'INSERT IGNORE INTO statement_lines SET ?', [{ shop_id: SHOP_ID, account_kind: i.kind, account_id: i.accountId, line_date: l.date, amount_paise: l.paise, reference_no: l.ref, description: l.description, line_hash: hash, created_by: ctx.me.id }])
+        const res = await exec(ctx, 'INSERT IGNORE INTO statement_lines SET ?', [{ shop_id: ctx.me.shopId, account_kind: i.kind, account_id: i.accountId, line_date: l.date, amount_paise: l.paise, reference_no: l.ref, description: l.description, line_hash: hash, created_by: ctx.me.id }])
         if (!res.affectedRows) {
           duplicate++
           continue
         }
-        const hit = await one(ctx, `SELECT id FROM ${book} WHERE ${own}=? AND is_reconciled=0 AND amount_paise=? AND ABS(DATEDIFF(DATE(CONVERT_TZ(created_at,'+00:00','+05:30')), ?)) <= 3
+        const hit = await one(ctx, `SELECT id FROM ${book} WHERE ${link}=? AND is_reconciled=0 AND amount_paise=? AND ABS(DATEDIFF(DATE(CONVERT_TZ(created_at,'+00:00','+05:30')), ?)) <= 3
             ORDER BY ${bank ? '(reference_no = ?) DESC,' : ''} ABS(DATEDIFF(created_at, ?)), id LIMIT 1`, bank ? [i.accountId, l.paise, l.date, l.ref, l.date] : [i.accountId, l.paise, l.date, l.date])
         if (hit) {
           matched++
@@ -205,13 +207,14 @@ export const moneyCommands = {
       attachmentId: id.nullish(),
     }),
     async run(ctx, i) {
-      const cat = (await one(ctx, 'SELECT * FROM expense_categories WHERE shop_id=? AND name_hi=? AND is_active=1', [SHOP_ID, i.category])) ?? (await one(ctx, `SELECT * FROM expense_categories WHERE shop_id=? AND name_en='Other'`, [SHOP_ID]))!
+      const cat = (await one(ctx, 'SELECT * FROM expense_categories WHERE shop_id=? AND name_hi=? AND is_active=1', [ctx.me.shopId, i.category])) ?? (await one(ctx, `SELECT * FROM expense_categories WHERE shop_id=? AND name_en='Other'`, [ctx.me.shopId]))!
       const kind = cat.is_personal ? 'personal' : i.kind
+      await own(ctx, 'attachments', i.attachmentId, 'रसीद की फोटो')
       const next = new Date(ctx.at)
       if (i.recurrence === 'monthly') next.setUTCMonth(next.getUTCMonth() + 1)
       if (i.recurrence === 'yearly') next.setUTCFullYear(next.getUTCFullYear() + 1)
       const eid = await insert(ctx, 'expenses', {
-        uuid: ctx.id, shop_id: SHOP_ID, category_id: cat.id, amount_paise: i.tender.paise, method: i.tender.method, bank_account_id: i.tender.method === 'bank' ? i.tender.accountId : null, expense_date: ctx.date, kind, vendor: i.vendor,
+        uuid: ctx.id, shop_id: ctx.me.shopId, category_id: cat.id, amount_paise: i.tender.paise, method: i.tender.method, bank_account_id: i.tender.method === 'bank' ? i.tender.accountId : null, expense_date: ctx.date, kind, vendor: i.vendor,
         is_recurring: i.recurrence !== 'none', recurrence: i.recurrence, next_due_date: i.recurrence === 'none' ? null : next.toISOString().slice(0, 10), receipt_attachment_id: i.attachmentId ?? null, note: i.note, created_by: ctx.me.id, created_at: ctx.at,
       })
       const line = await moveMoney(ctx, i.tender, -i.tender.paise, 'other', { type: 'expense', id: eid, note: cat.name_hi })
@@ -257,7 +260,7 @@ export const moneyCommands = {
       if (i.status === 'closed' && end >= ctx.date) throw new UserError('महीना पूरा होने के बाद ही बंद करें')
       if (i.status === 'open' && (i.reason ?? '').length < 3) throw new UserError('फिर से खोलने का कारण लिखें')
       await exec(ctx, `INSERT INTO accounting_periods (shop_id, period_start, period_end, status, closed_by, closed_at) VALUES (?,?,?,?,?,UTC_TIMESTAMP())
-          ON DUPLICATE KEY UPDATE status=VALUES(status), closed_by=VALUES(closed_by), closed_at=VALUES(closed_at)`, [SHOP_ID, start, end, i.status, ctx.me.id])
+          ON DUPLICATE KEY UPDATE status=VALUES(status), closed_by=VALUES(closed_by), closed_at=VALUES(closed_at)`, [ctx.me.shopId, start, end, i.status, ctx.me.id])
       await audit(ctx, i.status === 'closed' ? 'period_close' : 'period_reopen', 'period', null, { new: i.month, reason: i.reason ?? undefined })
     },
   }),
@@ -273,15 +276,15 @@ export const moneyCommands = {
     }),
     async run(ctx, i) {
       if (i.settings?.upi_id && !/^[\w.-]{2,}@[A-Za-z]{2,}$/.test(i.settings.upi_id)) throw new UserError('UPI ID गलत है')
-      if (i.settings?.gst_enabled === '1' && !(i.shop?.gstin ?? (await one(ctx, 'SELECT gstin FROM shops WHERE id=?', [SHOP_ID]))?.gstin)) throw new UserError('GST चालू करने के लिए GST नंबर डालें')
+      if (i.settings?.gst_enabled === '1' && !(i.shop?.gstin ?? (await one(ctx, 'SELECT gstin FROM shops WHERE id=?', [ctx.me.shopId]))?.gstin)) throw new UserError('GST चालू करने के लिए GST नंबर डालें')
       if (i.shop) {
         const s = i.shop
         if (s.gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s.gstin)) throw new UserError('GST नंबर गलत है')
-        await exec(ctx, 'UPDATE shops SET ? WHERE id=?', [{ name: s.name, name_hi: s.nameHi ?? s.name, address: s.address, village: s.village, district: s.district, pincode: s.pincode, mobile: s.mobile, gstin: s.gstin, csc_id: s.cscId, emitra_kiosk_code: s.emitraCode }, SHOP_ID])
+        await exec(ctx, 'UPDATE shops SET ? WHERE id=?', [{ name: s.name, name_hi: s.nameHi ?? s.name, address: s.address, village: s.village, district: s.district, pincode: s.pincode, mobile: s.mobile, gstin: s.gstin, csc_id: s.cscId, emitra_kiosk_code: s.emitraCode }, ctx.me.shopId])
       }
       for (const [k, v] of Object.entries(i.settings ?? {}))
-        await exec(ctx, 'INSERT INTO shop_settings (shop_id, setting_key, setting_value, updated_by) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_by=VALUES(updated_by)', [SHOP_ID, k, v, ctx.me.id])
-      await audit(ctx, 'settings_change', 'shop', SHOP_ID, { old: Object.fromEntries(Object.keys(i.settings ?? {}).map((k) => [k, ctx.settings[k]])), new: i.settings ?? {} })
+        await exec(ctx, 'INSERT INTO shop_settings (shop_id, setting_key, setting_value, updated_by) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_by=VALUES(updated_by)', [ctx.me.shopId, k, v, ctx.me.id])
+      await audit(ctx, 'settings_change', 'shop', ctx.me.shopId, { old: Object.fromEntries(Object.keys(i.settings ?? {}).map((k) => [k, ctx.settings[k]])), new: i.settings ?? {} })
     },
   }),
 
@@ -290,10 +293,12 @@ export const moneyCommands = {
     schema: z.object({ code: z.string().regex(/^[a-z0-9_]{0,40}$/).nullish(), nameHi: text(80).min(1, 'काम का नाम डालें'), permissions: z.array(text(80)).max(60) }),
     async run(ctx, i) {
       if (i.code === 'owner') throw new UserError('मालिक के अधिकार नहीं बदल सकते')
-      const sys = i.code ? await one(ctx, 'SELECT * FROM roles WHERE code=? AND (shop_id IS NULL OR shop_id=?) ORDER BY shop_id DESC LIMIT 1', [i.code, SHOP_ID]) : null
-      const roleId = sys?.id ?? (await insert(ctx, 'roles', { shop_id: SHOP_ID, code: `c_${ctx.id.slice(0, 8)}`, name: i.nameHi, name_hi: i.nameHi }))
+      const sys = i.code ? await one(ctx, 'SELECT * FROM roles WHERE code=? AND (shop_id IS NULL OR shop_id=?) ORDER BY shop_id DESC LIMIT 1', [i.code, ctx.me.shopId]) : null
+      const old = sys ? await rows(ctx, 'SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id WHERE rp.role_id=?', [sys.id]) : []
+      // The built-in roles serve every shop: changing one makes this shop's own copy and moves its people to it.
+      const roleId = sys?.shop_id ? sys.id : await insert(ctx, 'roles', { shop_id: ctx.me.shopId, code: sys?.code ?? `c_${ctx.id.slice(0, 8)}`, name: sys?.name ?? i.nameHi, name_hi: i.nameHi, is_system: sys?.is_system ?? 0 })
+      if (sys && !sys.shop_id) await exec(ctx, 'UPDATE role_assignments SET role_id=? WHERE role_id=? AND shop_id=?', [roleId, sys.id, ctx.me.shopId])
       const allowed = i.permissions.filter((p) => !['user.manage', 'settings.manage', 'backup.manage'].includes(p))
-      const old = await rows(ctx, 'SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id WHERE rp.role_id=?', [roleId])
       await exec(ctx, 'DELETE FROM role_permissions WHERE role_id=?', [roleId])
       if (allowed.length) await exec(ctx, 'INSERT INTO role_permissions (role_id, permission_id) SELECT ?, id FROM permissions WHERE code IN (?)', [roleId, allowed])
       if (sys) await exec(ctx, 'UPDATE roles SET name_hi=? WHERE id=?', [i.nameHi, roleId])
@@ -305,7 +310,7 @@ export const moneyCommands = {
     perm: ['sale.create', 'service.manage', 'report.view', 'product.manage', 'customer.manage'],
     schema: z.object({ ids: z.array(id).min(1).max(200) }),
     async run(ctx, i) {
-      await exec(ctx, 'UPDATE notifications SET is_read=1 WHERE shop_id=? AND id IN (?)', [SHOP_ID, i.ids])
+      await exec(ctx, 'UPDATE notifications SET is_read=1 WHERE shop_id=? AND id IN (?)', [ctx.me.shopId, i.ids])
     },
   }),
 
@@ -313,7 +318,7 @@ export const moneyCommands = {
     perm: ['settings.manage'],
     schema: z.object({ attachmentId: id, until: optDate }),
     async run(ctx, i) {
-      await exec(ctx, 'UPDATE attachments SET retention_until=? WHERE id=? AND shop_id=?', [i.until, i.attachmentId, SHOP_ID])
+      await exec(ctx, 'UPDATE attachments SET retention_until=? WHERE id=? AND shop_id=?', [i.until, i.attachmentId, ctx.me.shopId])
     },
   }),
 
@@ -326,13 +331,13 @@ export const moneyCommands = {
       suppliers: z.array(z.object({ name: text(150).min(1), mobile: optText(15), village: optText(120), balancePaise: z.number().int() })).max(2000),
     }),
     async run(ctx, i) {
-      if (await one(ctx, `SELECT 1 FROM audit_logs WHERE shop_id=? AND action='legacy_import' LIMIT 1`, [SHOP_ID])) throw new UserError('पुराना हिसाब पहले ही चढ़ चुका है')
+      if (await one(ctx, `SELECT 1 FROM audit_logs WHERE shop_id=? AND action='legacy_import' LIMIT 1`, [ctx.me.shopId])) throw new UserError('पुराना हिसाब पहले ही चढ़ चुका है')
       for (const [n, p] of i.products.entries()) {
-        let row = await one(ctx, 'SELECT * FROM products WHERE shop_id=? AND name_hi=?', [SHOP_ID, p.nameHi])
+        let row = await one(ctx, 'SELECT * FROM products WHERE shop_id=? AND name_hi=?', [ctx.me.shopId, p.nameHi])
         if (!row) {
           const [mode, base, unit] = p.mode === 'weight' ? ['loose_weight', 'g', 2] : p.mode === 'volume' ? ['loose_volume', 'ml', 4] : ['packed', 'pc', 5]
-          const cat = await one(ctx, 'SELECT id FROM product_categories WHERE shop_id=? AND name_hi=?', [SHOP_ID, p.category])
-          const pid = await insert(ctx, 'products', { uuid: childId(ctx.id, `p${n}`), shop_id: SHOP_ID, category_id: cat?.id ?? 21, name_hi: p.nameHi, name_en: p.nameEn, sale_unit_id: unit, base_unit_code: base, sell_mode: mode, selling_price_paise: p.pricePaise, purchase_price_paise: p.costPaise, min_stock: p.minStock, created_by: ctx.me.id })
+          const cat = await one(ctx, 'SELECT id FROM product_categories WHERE shop_id=? AND name_hi=?', [ctx.me.shopId, p.category])
+          const pid = await insert(ctx, 'products', { uuid: childId(ctx.id, `p${n}`), shop_id: ctx.me.shopId, category_id: cat?.id ?? (await categoryId(ctx, 'अन्य सामान')), name_hi: p.nameHi, name_en: p.nameEn, sale_unit_id: unit, base_unit_code: base, sell_mode: mode, selling_price_paise: p.pricePaise, purchase_price_paise: p.costPaise, min_stock: p.minStock, created_by: ctx.me.id })
           row = (await one(ctx, 'SELECT * FROM products WHERE id=?', [pid]))!
         } else await exec(ctx, 'UPDATE products SET selling_price_paise=?, purchase_price_paise=?, min_stock=? WHERE id=?', [p.pricePaise, p.costPaise, p.minStock, row.id])
         if (p.stock > 0) {
@@ -343,15 +348,15 @@ export const moneyCommands = {
       }
       for (const [n, c] of i.customers.entries()) {
         const sub = { ...ctx, id: childId(ctx.id, `c${n}`) }
-        const cid = await insert(ctx, 'customers', { uuid: sub.id, shop_id: SHOP_ID, account_type_id: c.type === 'monthly' ? 3 : 2, name: c.name, mobile: c.mobile, village: c.village, credit_limit_paise: Number(ctx.settings.default_credit_limit_paise ?? 200000), opening_balance_paise: c.balancePaise })
+        const cid = await insert(ctx, 'customers', { uuid: sub.id, shop_id: ctx.me.shopId, account_type_id: c.type === 'monthly' ? 3 : 2, name: c.name, mobile: c.mobile, village: c.village, credit_limit_paise: Number(ctx.settings.default_credit_limit_paise ?? 200000), opening_balance_paise: c.balancePaise })
         if (c.balancePaise) await post(ctx, 'customer_opening', cid, `${c.name}: पुराना बाकी`, [...(await moveCustomer(sub, cid, { type: 'opening', paise: c.balancePaise, ref: { type: 'opening', id: cid }, note: 'पुराने फ़ोन से' })), cr('3900', c.balancePaise)])
       }
       for (const [n, s] of i.suppliers.entries()) {
         const sub = { ...ctx, id: childId(ctx.id, `s${n}`) }
-        const sid = await insert(ctx, 'suppliers', { uuid: sub.id, shop_id: SHOP_ID, name: s.name, mobile: s.mobile, address: s.village, opening_balance_paise: s.balancePaise })
+        const sid = await insert(ctx, 'suppliers', { uuid: sub.id, shop_id: ctx.me.shopId, name: s.name, mobile: s.mobile, address: s.village, opening_balance_paise: s.balancePaise })
         if (s.balancePaise) await post(ctx, 'supplier_opening', sid, `${s.name}: पुराना बाकी`, [...(await moveSupplier(sub, sid, { type: 'opening', paise: s.balancePaise, ref: { type: 'opening', id: sid }, note: 'पुराने फ़ोन से' })), dr('3900', s.balancePaise)])
       }
-      await audit(ctx, 'legacy_import', 'shop', SHOP_ID, { new: { products: i.products.length, customers: i.customers.length, suppliers: i.suppliers.length } })
+      await audit(ctx, 'legacy_import', 'shop', ctx.me.shopId, { new: { products: i.products.length, customers: i.customers.length, suppliers: i.suppliers.length } })
       return { products: i.products.length, customers: i.customers.length, suppliers: i.suppliers.length }
     },
   }),

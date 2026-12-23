@@ -27,7 +27,7 @@ export async function setup(name: string) {
     const [u] = (await pool.query(`INSERT INTO users (organization_id, name, mobile) VALUES (1, ?, ?)`, [role, `9${Math.floor(Math.random() * 1e9)}`.padEnd(10, '0')])) as unknown as [{ insertId: number }]
     await pool.query('INSERT INTO role_assignments (user_id, shop_id, role_id) SELECT ?, 1, id FROM roles WHERE code=?', [u.insertId, role])
     const perms = await q('SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id JOIN roles r ON r.id=rp.role_id WHERE r.code=?', [role])
-    return { id: u.insertId, name: role, mobile: '', role, roleHi: role, permissions: perms.map((p) => p.code as Permission) }
+    return { id: u.insertId, shopId: 1, name: role, mobile: '', role, roleHi: role, permissions: perms.map((p) => p.code as Permission) }
   }
   const owner = await user('owner')
   const run = (type: string, payload: unknown, me = owner, id = randomUUID(), at = Date.now()) => execute(me, { id, type, payload, at })
@@ -41,7 +41,7 @@ export async function setup(name: string) {
     (await ok('product.save', { nameHi, mode, pricePaise, costPaise, openingStock })).id
   const customer = async (name: string, type = 'udhar') => (await ok('customer.save', { name, type })).id
   const line = (productUuid: string, qtyBase: number, unitPricePaise: number, extra = {}) => ({ productUuid, name: '', qtyBase, qtyLabel: `${qtyBase}`, unitPricePaise, ...extra })
-  const sound = async () => (await checkIntegrity(pool)).filter((c) => !c.ok)
+  const sound = async () => (await checkIntegrity(pool, 1)).filter((c) => !c.ok)
   return { pool, uri, q, gl, user, owner, run, ok, product, customer, line, sound, cash: (paise: number) => ({ method: 'cash', paise }), upi: (paise: number) => ({ method: 'upi', paise }) }
 }
 export type T = Awaited<ReturnType<typeof setup>>

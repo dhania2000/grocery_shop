@@ -36,7 +36,10 @@ export type Permission =
 
 export type Me = {
   id: number
+  /** Every read and write of this person stays inside this shop. */
+  shopId: number
   name: string
+  photo?: string
   mobile: string
   role: string
   roleHi: string

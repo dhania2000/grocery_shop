@@ -21,7 +21,7 @@ export const GET = route(async (me, req) => {
   const customer = q.get('uuid')
   if (customer) {
     const table = key === 'supplier_statement' ? 'suppliers' : 'customers'
-    const [r] = (await getPool().query(`SELECT id FROM ${table} WHERE uuid=?`, [customer])) as unknown as [{ id: number }[]]
+    const [r] = (await getPool().query(`SELECT id FROM ${table} WHERE uuid=? AND shop_id=?`, [customer, me.shopId])) as unknown as [{ id: number }[]]
     args.id = r[0]?.id
   }
   const r = await runReport(me, key, args)
@@ -29,7 +29,7 @@ export const GET = route(async (me, req) => {
   if (!format) return json(r)
 
   if (!me.permissions.includes('data.export')) throw new AuthError('डेटा डाउनलोड करने की अनुमति नहीं है')
-  await getPool().query('INSERT INTO audit_logs SET ?', [{ shop_id: 1, user_id: me.id, action: 'export', entity_type: 'report', reason: `${key} ${args.from}..${args.to} ${format}` }])
+  await getPool().query('INSERT INTO audit_logs SET ?', [{ shop_id: me.shopId, user_id: me.id, action: 'export', entity_type: 'report', reason: `${key} ${args.from}..${args.to} ${format}` }])
   const head = (type: string, ext: string) => ({ headers: { 'Content-Type': type, 'Content-Disposition': `attachment; filename="${key}_${args.from}_${args.to}.${ext}"`, 'Cache-Control': 'private, no-store' } })
   if (format === 'xlsx') {
     const wb = new ExcelJS.Workbook()

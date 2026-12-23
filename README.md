@@ -21,8 +21,8 @@ pnpm db:migrate                   # needs the same DB_ values in the environment
 pnpm dev
 ```
 
-Open http://localhost:3000. The first visit makes the owner account. There is no default password.
-On a live server (`pnpm build`, `pnpm start`) that first visit also asks for `SETUP_KEY`.
+Open http://localhost:3000. Sign up to make a shop; every sign-up gets its own shop with separate books. There is no default password.
+On a live server sign up yourself first: the first account gets shop 1, which also controls the backups of the whole server.
 
 ## Tests
 

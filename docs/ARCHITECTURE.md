@@ -71,7 +71,7 @@ For each command the server: checks the login and permission, validates with zod
 | Asked | Built | Why |
 |---|---|---|
 | Prisma + PostgreSQL | MySQL 8 with `mysql2` and numbered SQL migrations | The app already ran on MySQL, which ordinary Hostinger plans offer. Row locks, constraints and transactions are used in the same way. |
-| Separate API server / Redis queue | Same Next.js server; daily work through `/api/cron` | One shop, one server. Fewer things to run and pay for. |
+| Separate API server / Redis queue | Same Next.js server; daily work through `/api/cron` | One server, small shops. Fewer things to run and pay for. |
 | Signed file links | Login and permission checked on every file request | A copied link is useless to someone else, and access ends at once when a role changes. |
 | Language files | Hindi text sits in the screens | Hindi is the only language. A second language needs the text moved out first. |
 | Virtualised lists | Lists show 40–60 rows, then "और दिखाएँ" | Simpler, and enough on cheap phones. |

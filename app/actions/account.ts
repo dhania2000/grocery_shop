@@ -30,7 +30,7 @@ export async function changePassword(current: string, next: string) {
     if (bad) return { ok: false, error: bad }
     await pool.execute('UPDATE users SET password_hash=?, must_change_password=0 WHERE id=?', [await hashPassword(next), me.id])
     await pool.execute('UPDATE user_sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND revoked_at IS NULL AND token_hash<>?', [me.id, await thisSession()])
-    await audit(pool, { userId: me.id, action: 'password_change', entityType: 'user', entityId: me.id, ip: await clientIp() })
+    await audit(pool, { shopId: me.shopId, userId: me.id, action: 'password_change', entityType: 'user', entityId: me.id, ip: await clientIp() })
     return { ok: true }
   })
 }
@@ -39,7 +39,7 @@ export async function changePassword(current: string, next: string) {
 export async function logoutOthers() {
   return guarded(async (me) => {
     await getPool().execute('UPDATE user_sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND revoked_at IS NULL AND token_hash<>?', [me.id, await thisSession()])
-    await audit(getPool(), { userId: me.id, action: 'logout_others', entityType: 'user', entityId: me.id, ip: await clientIp() })
+    await audit(getPool(), { shopId: me.shopId, userId: me.id, action: 'logout_others', entityType: 'user', entityId: me.id, ip: await clientIp() })
     return { ok: true }
   })
 }
@@ -48,7 +48,7 @@ export async function logoutOthers() {
 export async function endSession() {
   return guarded(async (me) => {
     await destroySession()
-    await audit(getPool(), { userId: me.id, action: 'logout', entityType: 'user', entityId: me.id, ip: await clientIp() })
+    await audit(getPool(), { shopId: me.shopId, userId: me.id, action: 'logout', entityType: 'user', entityId: me.id, ip: await clientIp() })
     return { ok: true }
   }).then((r) => (r.ok || r.error === 'पहले लॉगिन करें' ? { ok: true as const } : r))
 }

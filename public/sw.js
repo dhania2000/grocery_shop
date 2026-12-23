@@ -2,7 +2,7 @@
 // phone's database, which logging out clears. /api and documents always go straight to the server.
 const PAGE = 'ad-page'
 const FILES = 'ad-files'
-const keep = (p) => p.startsWith('/_next/static/') || p.startsWith('/products/') || /^\/(icon|apple-icon)[\w-]*\.(png|svg)$/.test(p)
+const keep = (p) => p.startsWith('/_next/static/') || p.startsWith('/products/') || p.startsWith('/illus/') || /^\/(icon|apple-icon)[\w-]*\.(png|svg)$/.test(p)
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil((async () => {

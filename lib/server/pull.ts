@@ -2,13 +2,12 @@ import type { Me } from '@/lib/permissions'
 import { istDate, type CommissionRate } from '@/lib/core'
 import { sha256 } from './hash'
 import { getPool } from './mysql'
-import { profit } from './reports'
+import { profit, scoped } from './reports'
 
 type R = Record<string, any>
 export type Account = { id: number; name: string; active: boolean; balancePaise: number | null; bankName?: string; last4?: string; providerId?: number; lowPaise?: number }
 export type Provider = { id: number; name: string; type: string; active: boolean }
 export type Notice = { id: number; kind: string; title: string; body: string | null; isRead: boolean; at: number }
-const all = async (sql: string, args: unknown[] = []) => (await getPool().query(sql, args))[0] as R[]
 const ms = (d: Date | null) => (d ? +new Date(d) : null)
 const MODE: Record<string, string> = { loose_weight: 'weight', loose_volume: 'volume', packed: 'packed' }
 const group = <T extends R>(list: T[], key: string) => {
@@ -19,7 +18,8 @@ const group = <T extends R>(list: T[], key: string) => {
 
 /** Everything this user's phone may keep. Fields the user may not see are never sent. */
 export async function pull(me: Me, known?: string) {
-  const [shop] = await all('SELECT * FROM shops WHERE id=1')
+  const all = async (sql: string, args: unknown[] = []) => (await getPool().query(scoped(me.shopId, sql), args))[0] as R[]
+  const [shop] = await all('SELECT * FROM shops WHERE id={shop}')
   const today = istDate(Date.now())
   const rev = `${shop.data_rev}.${sha256(JSON.stringify([me.id, me.role, [...me.permissions].sort(), today])).slice(0, 12)}`
   if (known === rev) return { rev, unchanged: true as const }
@@ -36,68 +36,68 @@ export async function pull(me: Me, known?: string) {
 
   const [products, aliases, images, expired, offers, sold] = await Promise.all([
     all(`SELECT p.*, c.name_hi category, sc.name_hi subcategory, b.qty_on_hand, b.avg_cost_paise_per_sale_unit avg, s.uuid supplier FROM products p LEFT JOIN product_categories c ON c.id=p.category_id
-      LEFT JOIN product_categories sc ON sc.id=p.subcategory_id LEFT JOIN inventory_balances b ON b.product_id=p.id LEFT JOIN suppliers s ON s.id=p.default_supplier_id WHERE p.shop_id=1 AND p.deleted_at IS NULL`),
-    all('SELECT product_id, alias FROM product_aliases'),
-    all('SELECT product_id, url FROM product_images WHERE is_primary=1'),
-    all(`SELECT product_id, SUM(IF(expiry_date < ?, qty_remaining, 0)) gone, MIN(IF(expiry_date >= ?, expiry_date, NULL)) next FROM product_batches WHERE qty_remaining>0 AND expiry_date IS NOT NULL GROUP BY product_id`, [today, today]),
-    all(`SELECT product_id, price_paise, valid_to FROM product_prices WHERE price_type='offer' AND (valid_from IS NULL OR valid_from<=UTC_TIMESTAMP()) AND valid_to>UTC_TIMESTAMP() ORDER BY id`),
-    all(`SELECT i.product_id, COUNT(*) n FROM sale_items i JOIN sales s ON s.id=i.sale_id WHERE i.product_id IS NOT NULL AND s.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY GROUP BY i.product_id`),
+      LEFT JOIN product_categories sc ON sc.id=p.subcategory_id LEFT JOIN inventory_balances b ON b.product_id=p.id LEFT JOIN suppliers s ON s.id=p.default_supplier_id WHERE p.shop_id={shop} AND p.deleted_at IS NULL`),
+    all('SELECT a.product_id, a.alias FROM product_aliases a JOIN products p ON p.id=a.product_id WHERE p.shop_id={shop}'),
+    all('SELECT i.product_id, i.url FROM product_images i JOIN products p ON p.id=i.product_id WHERE p.shop_id={shop} AND i.is_primary=1'),
+    all(`SELECT product_id, SUM(IF(expiry_date < ?, qty_remaining, 0)) gone, MIN(IF(expiry_date >= ?, expiry_date, NULL)) next FROM product_batches JOIN products p ON p.id=product_id WHERE p.shop_id={shop} AND qty_remaining>0 AND expiry_date IS NOT NULL GROUP BY product_id`, [today, today]),
+    all(`SELECT o.product_id, o.price_paise, o.valid_to FROM product_prices o JOIN products p ON p.id=o.product_id WHERE p.shop_id={shop} AND price_type='offer' AND (valid_from IS NULL OR valid_from<=UTC_TIMESTAMP()) AND valid_to>UTC_TIMESTAMP() ORDER BY o.id`),
+    all(`SELECT i.product_id, COUNT(*) n FROM sale_items i JOIN sales s ON s.id=i.sale_id WHERE s.shop_id={shop} AND i.product_id IS NOT NULL AND s.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY GROUP BY i.product_id`),
   ])
   const by = (l: R[]) => new Map(l.map((r) => [r.product_id, r]))
   const [img, exp, off, cnt] = [by(images), by(expired), by(offers), by(sold)]
   const ali = group(aliases, 'product_id')
 
-  const customers = seesCustomers ? await all(`SELECT c.*, (SELECT consented FROM communication_consent x WHERE x.customer_id=c.id AND x.channel='whatsapp' ORDER BY x.id DESC LIMIT 1) consent FROM customers c WHERE c.shop_id=1 AND c.deleted_at IS NULL AND c.merged_into_id IS NULL`) : none
-  const special = group(can('sale.create') ? await all(`SELECT pp.customer_id, pp.price_paise, p.uuid FROM product_prices pp JOIN products p ON p.id=pp.product_id WHERE pp.price_type='customer' AND (pp.valid_to IS NULL OR pp.valid_to>UTC_TIMESTAMP()) ORDER BY pp.id`) : none, 'customer_id')
+  const customers = seesCustomers ? await all(`SELECT c.*, (SELECT consented FROM communication_consent x WHERE x.customer_id=c.id AND x.channel='whatsapp' ORDER BY x.id DESC LIMIT 1) consent FROM customers c WHERE c.shop_id={shop} AND c.deleted_at IS NULL AND c.merged_into_id IS NULL`) : none
+  const special = group(can('sale.create') ? await all(`SELECT pp.customer_id, pp.price_paise, p.uuid FROM product_prices pp JOIN products p ON p.id=pp.product_id WHERE p.shop_id={shop} AND pp.price_type='customer' AND (pp.valid_to IS NULL OR pp.valid_to>UTC_TIMESTAMP()) ORDER BY pp.id`) : none, 'customer_id')
   const ledger = seesBalances ? await all(`SELECT t.*, c.uuid cu, s.uuid su, u.name who FROM customer_credit_transactions t JOIN customers c ON c.id=t.customer_id LEFT JOIN sales s ON t.ref_type='sale' AND s.id=t.ref_id LEFT JOIN users u ON u.id=t.created_by
-      WHERE t.shop_id=1 AND c.merged_into_id IS NULL AND (t.created_at>UTC_TIMESTAMP()-INTERVAL 180 DAY OR (t.amount_paise>0 AND t.amount_paise>t.settled_paise)) ORDER BY t.id DESC LIMIT 6000`) : none
+      WHERE t.shop_id={shop} AND c.merged_into_id IS NULL AND (t.created_at>UTC_TIMESTAMP()-INTERVAL 180 DAY OR (t.amount_paise>0 AND t.amount_paise>t.settled_paise)) ORDER BY t.id DESC LIMIT 6000`) : none
 
-  const sales = can('sale.create', 'report.view') ? await all(`SELECT s.*, c.uuid cu, u.name who FROM sales s LEFT JOIN customers c ON c.id=s.customer_id LEFT JOIN users u ON u.id=s.created_by WHERE s.shop_id=1 AND s.created_at>UTC_TIMESTAMP()-INTERVAL 45 DAY ${seesAllSales ? '' : 'AND s.created_by=?'} ORDER BY s.id DESC LIMIT 1500`, seesAllSales ? [] : [me.id]) : none
+  const sales = can('sale.create', 'report.view') ? await all(`SELECT s.*, c.uuid cu, u.name who FROM sales s LEFT JOIN customers c ON c.id=s.customer_id LEFT JOIN users u ON u.id=s.created_by WHERE s.shop_id={shop} AND s.created_at>UTC_TIMESTAMP()-INTERVAL 45 DAY ${seesAllSales ? '' : 'AND s.created_by=?'} ORDER BY s.id DESC LIMIT 1500`, seesAllSales ? [] : [me.id]) : none
   const ids = sales.length ? sales.map((s) => s.id) : [0]
-  const items = group(await all('SELECT i.*, p.uuid pu FROM sale_items i LEFT JOIN products p ON p.id=i.product_id WHERE i.sale_id IN (?) ORDER BY i.id', [ids]), 'sale_id')
-  const pays = group(await all('SELECT sale_id, method, amount_paise FROM sale_payments WHERE sale_id IN (?)', [ids]), 'sale_id')
+  const items = group(await all('SELECT i.*, p.uuid pu FROM sale_items i JOIN sales s ON s.id=i.sale_id LEFT JOIN products p ON p.id=i.product_id WHERE s.shop_id={shop} AND i.sale_id IN (?) ORDER BY i.id', [ids]), 'sale_id')
+  const pays = group(await all('SELECT y.sale_id, y.method, y.amount_paise FROM sale_payments y JOIN sales s ON s.id=y.sale_id WHERE s.shop_id={shop} AND y.sale_id IN (?)', [ids]), 'sale_id')
 
   const jobs = can('service.manage') ? await all(`SELECT j.*, c.name_hi service, cu.uuid cu, u.name who FROM service_requests j JOIN service_catalog c ON c.id=j.service_id LEFT JOIN customers cu ON cu.id=j.customer_id LEFT JOIN users u ON u.id=j.assigned_to
-      WHERE j.shop_id=1 AND (j.status NOT IN ('delivered','cancelled','refunded') OR j.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY) ${seesAllJobs ? '' : 'AND (j.created_by=? OR j.assigned_to=?)'} ORDER BY j.id DESC LIMIT 2000`, seesAllJobs ? [] : [me.id, me.id]) : none
-  const docs = group(jobs.length ? await all('SELECT service_request_id, document_type, status, attachment_id FROM service_request_documents WHERE service_request_id IN (?) ORDER BY id', [jobs.map((j) => j.id)]) : none, 'service_request_id')
+      WHERE j.shop_id={shop} AND (j.status NOT IN ('delivered','cancelled','refunded') OR j.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY) ${seesAllJobs ? '' : 'AND (j.created_by=? OR j.assigned_to=?)'} ORDER BY j.id DESC LIMIT 2000`, seesAllJobs ? [] : [me.id, me.id]) : none
+  const docs = group(jobs.length ? await all('SELECT d.service_request_id, d.document_type, d.status, d.attachment_id FROM service_request_documents d JOIN service_requests j ON j.id=d.service_request_id WHERE j.shop_id={shop} AND j.id IN (?) ORDER BY d.id', [jobs.map((j) => j.id)]) : none, 'service_request_id')
 
   const bank = can('banking.manage', 'settlement.manage') ? await all(`SELECT b.*, p.name provider, c.uuid cu FROM banking_transactions b JOIN banking_providers p ON p.id=b.provider_id LEFT JOIN customers c ON c.id=b.customer_id
-      WHERE b.shop_id=1 AND (b.created_at>UTC_TIMESTAMP()-INTERVAL 45 DAY OR b.status IN ('pending','disputed','refund_pending') OR (b.status='success' AND b.settled_paise<b.amount_paise AND b.txn_type IN ('aeps_withdrawal','micro_atm'))) ${can('settlement.manage') ? '' : 'AND b.created_by=?'} ORDER BY b.id DESC LIMIT 2000`, can('settlement.manage') ? [] : [me.id]) : none
+      WHERE b.shop_id={shop} AND (b.created_at>UTC_TIMESTAMP()-INTERVAL 45 DAY OR b.status IN ('pending','disputed','refund_pending') OR (b.status='success' AND b.settled_paise<b.amount_paise AND b.txn_type IN ('aeps_withdrawal','micro_atm'))) ${can('settlement.manage') ? '' : 'AND b.created_by=?'} ORDER BY b.id DESC LIMIT 2000`, can('settlement.manage') ? [] : [me.id]) : none
 
-  const suppliers = seesSuppliers || can('product.manage') ? await all('SELECT * FROM suppliers WHERE shop_id=1 AND deleted_at IS NULL') : none
-  const sLedger = seesSuppliers ? await all('SELECT l.*, s.uuid su FROM supplier_ledger l JOIN suppliers s ON s.id=l.supplier_id WHERE l.shop_id=1 AND l.created_at>UTC_TIMESTAMP()-INTERVAL 180 DAY ORDER BY l.id DESC LIMIT 3000') : none
-  const purchases = can('purchase.manage') ? await all('SELECT p.*, s.uuid su FROM purchase_invoices p LEFT JOIN suppliers s ON s.id=p.supplier_id WHERE p.shop_id=1 AND p.created_at>UTC_TIMESTAMP()-INTERVAL 180 DAY ORDER BY p.id DESC LIMIT 600') : none
-  const pItems = group(purchases.length ? await all('SELECT i.*, p.uuid pu, p.name_hi FROM purchase_invoice_items i JOIN products p ON p.id=i.product_id WHERE i.purchase_invoice_id IN (?)', [purchases.map((p) => p.id)]) : none, 'purchase_invoice_id')
-  const orders = can('purchase.manage') ? await all(`SELECT o.*, s.uuid su, s.name supplier FROM purchase_orders o JOIN suppliers s ON s.id=o.supplier_id WHERE o.shop_id=1 ORDER BY o.id DESC LIMIT 100`) : none
-  const oItems = group(orders.length ? await all('SELECT i.*, p.uuid pu, p.name_hi, p.sell_mode FROM purchase_order_items i JOIN products p ON p.id=i.product_id WHERE i.purchase_order_id IN (?)', [orders.map((o) => o.id)]) : none, 'purchase_order_id')
+  const suppliers = seesSuppliers || can('product.manage') ? await all('SELECT * FROM suppliers WHERE shop_id={shop} AND deleted_at IS NULL') : none
+  const sLedger = seesSuppliers ? await all('SELECT l.*, s.uuid su FROM supplier_ledger l JOIN suppliers s ON s.id=l.supplier_id WHERE l.shop_id={shop} AND l.created_at>UTC_TIMESTAMP()-INTERVAL 180 DAY ORDER BY l.id DESC LIMIT 3000') : none
+  const purchases = can('purchase.manage') ? await all('SELECT p.*, s.uuid su FROM purchase_invoices p LEFT JOIN suppliers s ON s.id=p.supplier_id WHERE p.shop_id={shop} AND p.created_at>UTC_TIMESTAMP()-INTERVAL 180 DAY ORDER BY p.id DESC LIMIT 600') : none
+  const pItems = group(purchases.length ? await all('SELECT i.*, p.uuid pu, p.name_hi FROM purchase_invoice_items i JOIN products p ON p.id=i.product_id WHERE p.shop_id={shop} AND i.purchase_invoice_id IN (?)', [purchases.map((p) => p.id)]) : none, 'purchase_invoice_id')
+  const orders = can('purchase.manage') ? await all(`SELECT o.*, s.uuid su, s.name supplier FROM purchase_orders o JOIN suppliers s ON s.id=o.supplier_id WHERE o.shop_id={shop} ORDER BY o.id DESC LIMIT 100`) : none
+  const oItems = group(orders.length ? await all('SELECT i.*, p.uuid pu, p.name_hi, p.sell_mode FROM purchase_order_items i JOIN products p ON p.id=i.product_id WHERE p.shop_id={shop} AND i.purchase_order_id IN (?)', [orders.map((o) => o.id)]) : none, 'purchase_order_id')
 
-  const expenses = can('expense.create') ? await all(`SELECT e.*, c.name_hi category FROM expenses e JOIN expense_categories c ON c.id=e.category_id WHERE e.shop_id=1 AND e.status='posted' AND e.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY ${can('report.view') ? '' : 'AND e.created_by=?'} ORDER BY e.id DESC LIMIT 1000`, can('report.view') ? [] : [me.id]) : none
-  const sessions = can('cash.open_close', 'cash.approve') ? await all('SELECT * FROM cash_sessions ORDER BY id DESC LIMIT 30') : none
-  const reviews = can('cash.approve') ? await all(`SELECT r.id, r.difference_paise, r.phase, r.note, s.business_date FROM cash_reconciliation r JOIN cash_sessions s ON s.id=r.cash_session_id WHERE r.resolution='investigating'`) : none
+  const expenses = can('expense.create') ? await all(`SELECT e.*, c.name_hi category FROM expenses e JOIN expense_categories c ON c.id=e.category_id WHERE e.shop_id={shop} AND e.status='posted' AND e.created_at>UTC_TIMESTAMP()-INTERVAL 60 DAY ${can('report.view') ? '' : 'AND e.created_by=?'} ORDER BY e.id DESC LIMIT 1000`, can('report.view') ? [] : [me.id]) : none
+  const sessions = can('cash.open_close', 'cash.approve') ? await all('SELECT s.* FROM cash_sessions s JOIN cash_registers g ON g.id=s.cash_register_id WHERE g.shop_id={shop} ORDER BY s.id DESC LIMIT 30') : none
+  const reviews = can('cash.approve') ? await all(`SELECT r.id, r.difference_paise, r.phase, r.note, s.business_date FROM cash_reconciliation r JOIN cash_sessions s ON s.id=r.cash_session_id JOIN cash_registers g ON g.id=s.cash_register_id WHERE g.shop_id={shop} AND r.resolution='investigating'`) : none
 
   const [settings, categories, expenseCats, services, serviceCats, providers, wallets, banks, rates, taxes, staff, notes, denied] = await Promise.all([
-    all('SELECT setting_key k, setting_value v FROM shop_settings WHERE shop_id=1'),
-    all('SELECT name_hi FROM product_categories WHERE shop_id=1 AND parent_id IS NULL AND is_active=1 AND deleted_at IS NULL GROUP BY name_hi ORDER BY MIN(sort_order), MIN(id)'),
-    all('SELECT name_hi name, is_personal personal FROM expense_categories WHERE shop_id=1 AND is_active=1 ORDER BY id'),
+    all('SELECT setting_key k, setting_value v FROM shop_settings WHERE shop_id={shop}'),
+    all('SELECT name_hi FROM product_categories WHERE shop_id={shop} AND parent_id IS NULL AND is_active=1 AND deleted_at IS NULL GROUP BY name_hi ORDER BY MIN(sort_order), MIN(id)'),
+    all('SELECT name_hi name, is_personal personal FROM expense_categories WHERE shop_id={shop} AND is_active=1 ORDER BY id'),
     all(`SELECT c.*, sc.name_hi category, sc.portal, p.govt_fee_paise, p.portal_charge_paise, p.service_charge_paise, p.expected_commission_paise FROM service_catalog c JOIN service_categories sc ON sc.id=c.category_id
-      LEFT JOIN service_pricing p ON p.id=(SELECT MAX(x.id) FROM service_pricing x WHERE x.service_id=c.id AND x.valid_to IS NULL) WHERE c.shop_id=1 ORDER BY sc.sort_order, c.id`),
-    all('SELECT id, name_hi name, portal FROM service_categories WHERE shop_id=1 AND is_active=1 ORDER BY sort_order'),
-    all('SELECT id, name, provider_type type, is_active active FROM banking_providers WHERE shop_id=1'),
-    all('SELECT id, provider_id providerId, name, balance_paise balancePaise, low_balance_alert_paise lowPaise, is_active active FROM wallet_accounts WHERE shop_id=1'),
-    all('SELECT id, account_label name, bank_name bankName, account_last4 last4, balance_paise balancePaise, is_active active FROM bank_accounts WHERE shop_id=1'),
-    can('banking.manage', 'settlement.manage') ? all('SELECT id, provider_id providerId, txn_type txnType, min_paise minPaise, max_paise maxPaise, fixed_paise fixedPaise, rate_bp rateBp, cap_paise capPaise, valid_from validFrom, valid_to validTo FROM commission_rates WHERE shop_id=1') : none,
-    all('SELECT id, name, gst_rate_bp rateBp FROM tax_configurations WHERE shop_id=1 AND is_active=1'),
-    all(`SELECT u.id, u.name FROM users u JOIN role_assignments r ON r.user_id=u.id WHERE u.status='active' AND u.deleted_at IS NULL`),
-    all('SELECT id, kind, title_hi title, body_hi body, is_read isRead, created_at at FROM notifications WHERE shop_id=1 AND (user_id IS NULL OR user_id=?) ORDER BY id DESC LIMIT 60', [me.id]),
-    can('audit.view') ? all(`SELECT COUNT(*) n FROM audit_logs WHERE action='permission_denied' AND created_at>UTC_TIMESTAMP()-INTERVAL 1 DAY`) : none,
+      LEFT JOIN service_pricing p ON p.id=(SELECT MAX(x.id) FROM service_pricing x WHERE x.service_id=c.id AND x.valid_to IS NULL) WHERE c.shop_id={shop} ORDER BY sc.sort_order, c.id`),
+    all('SELECT id, name_hi name, portal FROM service_categories WHERE shop_id={shop} AND is_active=1 ORDER BY sort_order'),
+    all('SELECT id, name, provider_type type, is_active active FROM banking_providers WHERE shop_id={shop}'),
+    all('SELECT id, provider_id providerId, name, balance_paise balancePaise, low_balance_alert_paise lowPaise, is_active active FROM wallet_accounts WHERE shop_id={shop}'),
+    all('SELECT id, account_label name, bank_name bankName, account_last4 last4, balance_paise balancePaise, is_active active FROM bank_accounts WHERE shop_id={shop}'),
+    can('banking.manage', 'settlement.manage') ? all('SELECT id, provider_id providerId, txn_type txnType, min_paise minPaise, max_paise maxPaise, fixed_paise fixedPaise, rate_bp rateBp, cap_paise capPaise, valid_from validFrom, valid_to validTo FROM commission_rates WHERE shop_id={shop}') : none,
+    all('SELECT id, name, gst_rate_bp rateBp FROM tax_configurations WHERE shop_id={shop} AND is_active=1'),
+    all(`SELECT u.id, u.name FROM users u JOIN role_assignments r ON r.user_id=u.id WHERE r.shop_id={shop} AND u.status='active' AND u.deleted_at IS NULL`),
+    all('SELECT id, kind, title_hi title, body_hi body, is_read isRead, created_at at FROM notifications WHERE shop_id={shop} AND (user_id IS NULL OR user_id=?) ORDER BY id DESC LIMIT 60', [me.id]),
+    can('audit.view') ? all(`SELECT COUNT(*) n FROM audit_logs WHERE shop_id={shop} AND action='permission_denied' AND created_at>UTC_TIMESTAMP()-INTERVAL 1 DAY`) : none,
   ])
   const money = (l: R[]) => l.map((a) => ({ ...a, active: !!a.active, balancePaise: seesAccounts ? a.balancePaise : null })) as Account[]
 
   // Each kind of notice goes only to people whose work it is.
   const NOTICE: Record<string, Me['permissions'][number]> = { low_stock: 'product.manage', expiry: 'product.manage', credit_due: 'credit.collect', supplier_due: 'supplier.pay', service_followup: 'service.manage', settlement_pending: 'settlement.manage', wallet_low: 'settlement.manage', cash_difference: 'cash.approve', backup: 'backup.manage', system: 'stock.adjust' }
 
-  const cashNow = can('cash.open_close', 'cash.approve') ? Number((await all(`SELECT COALESCE(SUM(l.debit_paise-l.credit_paise),0) b FROM journal_lines l JOIN financial_accounts f ON f.id=l.account_id WHERE f.shop_id=1 AND f.code='1000'`))[0].b) : null
-  const p = can('report.profit') ? await profit(today, today) : null
+  const cashNow = can('cash.open_close', 'cash.approve') ? Number((await all(`SELECT COALESCE(SUM(l.debit_paise-l.credit_paise),0) b FROM journal_lines l JOIN financial_accounts f ON f.id=l.account_id WHERE f.shop_id={shop} AND f.code='1000'`))[0].b) : null
+  const p = can('report.profit') ? await profit(me.shopId, today, today) : null
 
   return {
     rev,
