@@ -1,18 +1,27 @@
 import type { Metadata, Viewport } from 'next'
-import { Baloo_2, Mukta } from 'next/font/google'
+import { Anek_Devanagari, Manrope } from 'next/font/google'
+import localFont from 'next/font/local'
 import { Toaster } from '@/components/ui/sonner'
 import { ServiceWorkerRegister } from '@/components/sw-register'
 import './globals.css'
 
-const mukta = Mukta({
+const anek = Anek_Devanagari({
   subsets: ['devanagari', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-mukta',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-anek',
 })
-const baloo = Baloo_2({
-  subsets: ['devanagari', 'latin'],
+const manrope = Manrope({
+  subsets: ['latin'],
   weight: ['600', '700', '800'],
-  variable: '--font-baloo',
+  variable: '--font-manrope',
+})
+const satoshi = localFont({
+  src: [
+    { path: './fonts/satoshi-500.woff2', weight: '500' },
+    { path: './fonts/satoshi-700.woff2', weight: '700' },
+    { path: './fonts/satoshi-900.woff2', weight: '900' },
+  ],
+  variable: '--font-satoshi',
 })
 
 export const metadata: Metadata = {
@@ -26,7 +35,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#14705a',
+  themeColor: '#232a6b',
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'light',
@@ -38,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="hi" className={`${mukta.variable} ${baloo.variable} bg-background`}>
+    <html lang="hi" className={`${anek.variable} ${manrope.variable} ${satoshi.variable} bg-background`}>
       <body className="antialiased">
         {children}
         <Toaster position="top-center" richColors />

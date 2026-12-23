@@ -11,8 +11,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-mukta), 'Mukta', system-ui, sans-serif;
-  --font-heading: var(--font-baloo), 'Baloo 2', system-ui, sans-serif;
+  --font-sans: var(--font-anek), 'Anek Devanagari', system-ui, sans-serif;
+  --font-heading: var(--font-satoshi), var(--font-anek), system-ui, sans-serif;
+  --font-mono: var(--font-manrope), var(--font-anek), system-ui, sans-serif;
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -42,29 +43,29 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-/* Bahi-khata palette: ledger green, marigold, udhar red, paper neutrals */
+/* Midnight Indigo: indigo brand, saffron accent, cool porcelain neutrals, udhar red */
 :root {
   color-scheme: light;
-  --background: oklch(0.972 0.006 120);
-  --foreground: oklch(0.22 0.02 160);
+  --background: oklch(0.968 0.008 275);
+  --foreground: oklch(0.21 0.04 275);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 160);
+  --card-foreground: oklch(0.21 0.04 275);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 160);
-  --primary: oklch(0.45 0.1 162);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.93 0.025 155);
-  --secondary-foreground: oklch(0.3 0.07 162);
-  --muted: oklch(0.945 0.008 120);
-  --muted-foreground: oklch(0.47 0.02 160);
-  --accent: oklch(0.8 0.15 80);
-  --accent-foreground: oklch(0.25 0.04 70);
-  --destructive: oklch(0.52 0.19 27);
+  --popover-foreground: oklch(0.21 0.04 275);
+  --primary: oklch(0.32 0.11 275);
+  --primary-foreground: oklch(0.99 0.004 275);
+  --secondary: oklch(0.94 0.018 275);
+  --secondary-foreground: oklch(0.3 0.1 275);
+  --muted: oklch(0.95 0.01 275);
+  --muted-foreground: oklch(0.47 0.03 275);
+  --accent: oklch(0.83 0.14 78);
+  --accent-foreground: oklch(0.26 0.05 65);
+  --destructive: oklch(0.53 0.19 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.45 0.1 162);
-  --border: oklch(0.9 0.01 140);
-  --input: oklch(0.88 0.012 140);
-  --ring: oklch(0.45 0.1 162);
+  --success: oklch(0.5 0.12 155);
+  --border: oklch(0.9 0.015 275);
+  --input: oklch(0.87 0.02 275);
+  --ring: oklch(0.45 0.16 275);
   --radius: 0.9rem;
 }
 
@@ -85,7 +86,9 @@
 }
 
 .tabular {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 /* High contrast and "no movement", chosen in Settings or by the phone itself. */
@@ -95,7 +98,7 @@
   --muted-foreground: oklch(0.25 0 0);
   --border: oklch(0.35 0 0);
   --input: oklch(0.3 0 0);
-  --primary: oklch(0.33 0.09 162);
+  --primary: oklch(0.25 0.1 275);
   --destructive: oklch(0.42 0.19 27);
 }
 .still *,
