@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Anek_Devanagari, Manrope } from 'next/font/google'
 import localFont from 'next/font/local'
 import { Toaster } from '@/components/ui/sonner'
+import { HindiKeyboard } from '@/components/hindi-keyboard'
 import { ServiceWorkerRegister } from '@/components/sw-register'
 import './globals.css'
 
@@ -50,6 +51,7 @@ export default function RootLayout({
     <html lang="hi" className={`${anek.variable} ${manrope.variable} ${satoshi.variable} bg-background`}>
       <body className="antialiased">
         {children}
+        <HindiKeyboard />
         <Toaster position="top-center" richColors />
         <ServiceWorkerRegister />
       </body>

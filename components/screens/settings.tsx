@@ -54,10 +54,10 @@ function Shop({ onDone }: { onDone: () => void }) {
   const { upi, ...data } = f
   return (
     <>
-      <Text label="दुकान का नाम" value={f.nameHi} onChange={set('nameHi')} mic /><Text label="अंग्रेज़ी में नाम" value={f.name} onChange={set('name')} />
-      <Mobile value={f.mobile} onChange={set('mobile')} /><Text label="UPI ID (बाकी की याद में जाएगी)" value={f.upi} onChange={(v) => set('upi')(v.trim())} placeholder="dukaan@upi" />
+      <Text label="दुकान का नाम" value={f.nameHi} onChange={set('nameHi')} mic /><Text lang="en" label="अंग्रेज़ी में नाम" value={f.name} onChange={set('name')} />
+      <Mobile value={f.mobile} onChange={set('mobile')} /><Text lang="en" label="UPI ID (बाकी की याद में जाएगी)" value={f.upi} onChange={(v) => set('upi')(v.trim())} placeholder="dukaan@upi" />
       <Text label="पता" value={f.address} onChange={set('address')} mic />
-      <div className="grid grid-cols-2 gap-3"><Text label="गाँव / शहर" value={f.village} onChange={set('village')} /><Text label="ज़िला" value={f.district} onChange={set('district')} /><Text label="पिनकोड" inputMode="numeric" value={f.pincode} onChange={(v) => set('pincode')(v.replace(/\D/g, '').slice(0, 6))} /><Text label="GSTIN" value={f.gstin} onChange={(v) => set('gstin')(v.toUpperCase().slice(0, 15))} /><Text label="CSC ID" value={f.cscId} onChange={set('cscId')} /><Text label="ई-मित्र कियोस्क कोड" value={f.emitraCode} onChange={set('emitraCode')} /></div>
+      <div className="grid grid-cols-2 gap-3"><Text label="गाँव / शहर" value={f.village} onChange={set('village')} /><Text label="ज़िला" value={f.district} onChange={set('district')} /><Text label="पिनकोड" inputMode="numeric" value={f.pincode} onChange={(v) => set('pincode')(v.replace(/\D/g, '').slice(0, 6))} /><Text lang="en" label="GSTIN" value={f.gstin} onChange={(v) => set('gstin')(v.toUpperCase().slice(0, 15))} /><Text lang="en" label="CSC ID" value={f.cscId} onChange={set('cscId')} /><Text lang="en" label="ई-मित्र कियोस्क कोड" value={f.emitraCode} onChange={set('emitraCode')} /></div>
       <BigButton disabled={busy || !(f.name || f.nameHi)} onClick={async () => { if (await run(() => post('settings.save', { shop: { ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v || null])), name: f.name || f.nameHi }, settings: { upi_id: upi, setup_done: '1' } }), 'सेव हो गया')) onDone() }}>सेव करें</BigButton>
     </>
   )

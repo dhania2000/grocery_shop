@@ -88,7 +88,7 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
   )
 }
 
-export function Text({ label, value, onChange, type = 'text', mic, area, ...rest }: { label: string; value: string; onChange: (v: string) => void; type?: string; mic?: boolean; area?: boolean; placeholder?: string; maxLength?: number; inputMode?: 'numeric' | 'tel' | 'text' | 'decimal'; autoComplete?: string }) {
+export function Text({ label, value, onChange, type = 'text', mic, area, ...rest }: { label: string; value: string; onChange: (v: string) => void; type?: string; mic?: boolean; area?: boolean; placeholder?: string; maxLength?: number; inputMode?: 'numeric' | 'tel' | 'text' | 'decimal'; autoComplete?: string; /** "en": a code or name in English letters, so the Hindi keyboard stays away. */ lang?: 'en' }) {
   const box = area ? <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={2} className={cn(inputClass, 'py-3')} {...rest} /> : <input type={type} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} {...rest} />
   return mic ? (
     <div className="flex items-end gap-2">

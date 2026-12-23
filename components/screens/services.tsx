@@ -161,7 +161,7 @@ export function JobScreen({ id }: { id: string }) {
         {!to ? <div className="flex flex-col gap-2">{next.map((s) => <BigButton key={s} variant="outline" onClick={() => change(s)}>{JOB_STATUS[s]}</BigButton>)}</div> : (
           <div className="flex flex-col gap-4">
             {to === 'delivered' && due > 0 && <Note bad>{rupees(due)} बाकी हैं</Note>}
-            {['submitted', 'in_progress', 'approved'].includes(to) && <Text label="आवेदन / रसीद नंबर" value={appNo} onChange={setAppNo} />}
+            {['submitted', 'in_progress', 'approved'].includes(to) && <Text lang="en" label="आवेदन / रसीद नंबर" value={appNo} onChange={setAppNo} />}
             <Text label="नोट (ज़रूरी नहीं)" value={note} onChange={setNote} mic />
             <BigButton disabled={busy} onClick={async () => { if (await run(() => setJobStatus(j, to, note, appNo), 'स्थिति बदल गई')) setView(null) }}>ठीक है</BigButton>
           </div>
@@ -182,7 +182,7 @@ export function Take({ label, max, yes, only, start = 'cash', run: act, onDone, 
   const [ref, setRef] = useState('')
   const [busy, run] = useRun()
   const p = toPaise(amount)
-  return <div className="flex flex-col gap-4"><Rs label={label} value={amount} onChange={setAmount} /><MethodPicker value={m} onChange={setM} only={only} />{askRef && <Text label="रसीद नंबर" value={ref} onChange={setRef} />}<BigButton disabled={busy || p <= 0 || (max !== undefined && p > max)} onClick={async () => { if (await run(() => act({ ...m, paise: p }, ref), 'सेव हो गया')) onDone() }}>{rupees(p)} {yes}</BigButton></div>
+  return <div className="flex flex-col gap-4"><Rs label={label} value={amount} onChange={setAmount} /><MethodPicker value={m} onChange={setM} only={only} />{askRef && <Text lang="en" label="रसीद नंबर" value={ref} onChange={setRef} />}<BigButton disabled={busy || p <= 0 || (max !== undefined && p > max)} onClick={async () => { if (await run(() => act({ ...m, paise: p }, ref), 'सेव हो गया')) onDone() }}>{rupees(p)} {yes}</BigButton></div>
 }
 function Refund({ j, onDone }: { j: ServiceJob; onDone: () => void }) {
   const max = j.paidPaise + j.khataPaise - j.refundedPaise
@@ -208,7 +208,7 @@ function Edit({ j, onDone }: { j: ServiceJob; onDone: () => void }) {
   const [busy, run] = useRun()
   return (
     <div className="flex flex-col gap-4">
-      <Text label="आवेदन नंबर" value={f.app} onChange={(app) => setF({ ...f, app })} />
+      <Text lang="en" label="आवेदन नंबर" value={f.app} onChange={(app) => setF({ ...f, app })} />
       <Field label="कब तक होगा"><input type="date" value={f.exp} onChange={(e) => setF({ ...f, exp: e.target.value })} className={inputClass} /></Field>
       <Field label="कब फिर देखना है"><input type="date" value={f.follow} onChange={(e) => setF({ ...f, follow: e.target.value })} className={inputClass} /></Field>
       <Select label="कौन करेगा" value={f.who} onChange={(who) => setF({ ...f, who })}>{shop?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>

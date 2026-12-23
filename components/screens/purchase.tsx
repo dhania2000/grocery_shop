@@ -5,10 +5,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Trash2 } from 'lucide-react'
 import { unitsPer } from '@/lib/core'
 import { db, type Product, type Purchase } from '@/lib/db'
-import { recordPurchase, type Method, type PurchaseInput, type Tender } from '@/lib/actions'
+import { fillProducts, recordPurchase, type Method, type PurchaseInput, type Tender } from '@/lib/actions'
 import { dateHi, priceUnit, qtyLabel, rupees, timeHi, toPaise } from '@/lib/money'
 import { post, useShop } from '@/lib/sync'
-import { Card, Chips, Confirm, Empty, METHOD, MethodPicker, More, Note, Page, PhotoButton, ProductPicker, Row, Rs, Select, TenderEditor, Text, useProducts, useRun } from '../kit'
+import { Card, Chips, Confirm, Empty, METHOD, MethodPicker, More, Note, Page, PhotoButton, Row, Rs, Select, TenderEditor, Text, useProducts, useRun } from '../kit'
+import { AnyProductPicker } from '../library/picker'
+import { useMe } from '../me'
 import { useNav } from '../nav'
 import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 import { SupplierForm } from './suppliers'
@@ -62,13 +64,13 @@ function New({ order, onDone }: { order?: Order; onDone: () => void }) {
           <p className="flex justify-between font-heading text-3xl font-bold"><span>कुल</span><span className="tabular">{rupees(total)}</span></p>
           <Card title="अभी कितने दिए"><TenderEditor value={pay} onChange={setPay} total={total} />{left > 0 && <p className="font-semibold text-destructive">{rupees(left)} बाकी रहेगा</p>}</Card>
           {left > 0 && supplier && <Field label="बाकी कब तक देना है"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>}
-          <Text label="सप्लायर का बिल नंबर" value={invoice} onChange={setInvoice} />
+          <Text lang="en" label="सप्लायर का बिल नंबर" value={invoice} onChange={setInvoice} />
           <div className="flex items-center gap-3"><PhotoButton kind="bill" pdf onDone={setBill} label={bill ? 'बिल जुड़ गया' : 'बिल की फोटो'} /></div>
           <BigButton disabled={busy || left < 0 || (left > 0 && !supplier)} onClick={async () => { if (await run(() => recordPurchase({ supplierUuid: supplier || undefined, lines, discountPaise: toPaise(discount), freightPaise: toPaise(freight), payments: pay, invoiceNo: invoice, dueDate: due, attachmentId: bill?.id, orderUuid: order?.uuid }), 'माल चढ़ गया')) onDone() }}>माल चढ़ाएँ</BigButton>
           {left > 0 && !supplier && <Note bad>बाकी रखना है तो सप्लायर चुनें</Note>}
         </>
       )}
-      <Sheet open={open === 'pick'} onClose={() => setOpen(null)} title="कौन सा सामान आया"><ProductPicker onPick={(p) => { setItem(p); setOpen(null) }} /><BigButton className="mt-3 w-full" variant="outline" onClick={() => go({ name: 'product' })}>सूची में नहीं है? नया जोड़ें</BigButton></Sheet>
+      <Sheet open={open === 'pick'} onClose={() => setOpen(null)} title="कौन सा सामान आया"><AnyProductPicker onPick={(p) => { setItem(p); setOpen(null) }} /><BigButton className="mt-3 w-full" variant="outline" onClick={() => go({ name: 'product' })}>सूची में नहीं है? नया जोड़ें</BigButton></Sheet>
       <Sheet open={open === 'supplier'} onClose={() => setOpen(null)} title="नया सप्लायर">{open === 'supplier' && <SupplierForm onDone={(id) => { setSupplier(id); setOpen(null) }} />}</Sheet>
       <Sheet open={!!item} onClose={() => setItem(null)} title={item?.nameHi ?? ''}>{item && <Line p={item} want={order?.items.find((i) => i.productUuid === item.uuid)?.qtyBase} onAdd={(l) => { setLines([...lines, l]); setItem(null) }} />}</Sheet>
     </>
@@ -83,6 +85,9 @@ function Line({ p, want, onAdd }: { p: Product; want?: number; onAdd: (l: Purcha
   const [how, setHow] = useState<'total' | 'rate'>('total')
   const [money, setMoney] = useState('')
   const [free, setFree] = useState('')
+  const [sell, setSell] = useState('')
+  const { can } = useMe()
+  const [busy, run] = useRun()
   const [batch, setBatch] = useState('')
   const [expiry, setExpiry] = useState('')
   const size = by === 'pack' ? p.packQty! : per
@@ -98,11 +103,12 @@ function Line({ p, want, onAdd }: { p: Product; want?: number; onAdd: (l: Purcha
       <div className="grid grid-cols-2 gap-3"><Text label={`कितना आया (${unit})`} inputMode="decimal" value={qty} onChange={num(setQty)} /><Text label={`मुफ्त मिला (${unit})`} inputMode="decimal" value={free} onChange={num(setFree)} /></div>
       <Chips label="रकम" options={[['total', 'कुल रकम'], ['rate', `एक ${unit} का भाव`]]} value={how} onChange={setHow} />
       <Rs label={how === 'total' ? 'कुल कितने का' : `एक ${unit} का भाव`} value={money} onChange={setMoney} />
-      {(p.trackExpiry || expiry) && <div className="grid grid-cols-2 gap-3"><Field label="आखिरी तारीख"><input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className={inputClass} /></Field><Text label="बैच नंबर" value={batch} onChange={setBatch} /></div>}
+      {(p.trackExpiry || expiry) && <div className="grid grid-cols-2 gap-3"><Field label="आखिरी तारीख"><input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className={inputClass} /></Field><Text lang="en" label="बैच नंबर" value={batch} onChange={setBatch} /></div>}
       {!p.trackExpiry && !expiry && <button type="button" onClick={() => setExpiry(new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10))} className="min-h-12 text-left font-semibold text-primary underline">आखिरी तारीख लिखें</button>}
-      {each > 0 && <p className="text-lg">एक {priceUnit(p)} पड़ा: <strong>{rupees(each)}</strong>, बेचने का भाव {rupees(p.pricePaise)}</p>}
-      {each >= p.pricePaise && each > 0 && <Note bad>खरीद बेचने के भाव के बराबर या ज़्यादा है, भाव बदलना पड़ेगा</Note>}
-      <BigButton disabled={q <= 0 || line <= 0} onClick={() => onAdd({ productUuid: p.uuid, name: p.nameHi, qtyBase: q, qtyLabel: by === 'pack' ? `${qty} ${p.packLabel}` : qtyLabel(p, q), linePaise: line, freeQtyBase: f, batchNo: batch, expiryDate: expiry })}>जोड़ें · {rupees(line)}</BigButton>
+      {each > 0 && <p className="text-lg">एक {priceUnit(p)} पड़ा: <strong>{rupees(each)}</strong>{p.pricePaise > 0 && `, बेचने का भाव ${rupees(p.pricePaise)}`}</p>}
+      {p.pricePaise <= 0 && can('product.manage') && <Rs label={`बेचने का भाव (1 ${priceUnit(p)}), बाद में भी लिख सकते हैं`} value={sell} onChange={setSell} />}
+      {each >= (p.pricePaise || toPaise(sell)) && each > 0 && (p.pricePaise > 0 || toPaise(sell) > 0) && <Note bad>खरीद बेचने के भाव के बराबर या ज़्यादा है, भाव बदलना पड़ेगा</Note>}
+      <BigButton disabled={busy || q <= 0 || line <= 0} onClick={async () => { if (p.pricePaise <= 0 && toPaise(sell) > 0 && !(await run(() => fillProducts([{ uuid: p.uuid, pricePaise: toPaise(sell), stock: 0 }])))) return; onAdd({ productUuid: p.uuid, name: p.nameHi, qtyBase: q, qtyLabel: by === 'pack' ? `${qty} ${p.packLabel}` : qtyLabel(p, q), linePaise: line, freeQtyBase: f, batchNo: batch, expiryDate: expiry }) }}>जोड़ें · {rupees(line)}</BigButton>
     </div>
   )
 }
@@ -175,7 +181,7 @@ function Orders({ onReceive }: { onReceive: (o: Order) => void }) {
       <BigButton variant="accent" onClick={() => setPicking(true)}>+ सामान</BigButton>
       <BigButton disabled={busy || !supplier || !list.some((l) => Number(l.v) > 0)} onClick={async () => { if (await run(() => post('order.create', { supplierUuid: supplier, items: list.filter((l) => Number(l.v) > 0).map(({ p, v }) => ({ productUuid: p.uuid, qtyBase: Math.round(Number(v) * unitsPer(p.mode)) })) }), 'ऑर्डर बन गया')) { setMaking(false); setItems({}) } }}>ऑर्डर बनाएँ</BigButton>
       <BigButton variant="outline" onClick={() => setMaking(false)}>रहने दें</BigButton>
-      <Sheet open={picking} onClose={() => setPicking(false)} title="सामान चुनें"><ProductPicker onPick={(p) => { setItems({ ...items, [p.uuid]: items[p.uuid] ?? '1' }); setPicking(false) }} /></Sheet>
+      <Sheet open={picking} onClose={() => setPicking(false)} title="सामान चुनें"><AnyProductPicker onPick={(p) => { setItems({ ...items, [p.uuid]: items[p.uuid] ?? '1' }); setPicking(false) }} /></Sheet>
     </>
   )
   const live = open && !['received', 'cancelled'].includes(open.status)

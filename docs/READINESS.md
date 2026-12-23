@@ -12,7 +12,7 @@
 
 - [ ] HTTPS address works; port 3000 is not open to the internet
 - [ ] All settings filled; `BACKUP_KEY` also written on paper
-- [ ] `STORAGE_DIR` and `BACKUP_DIR` are outside the app folder
+- [ ] `BACKUP_DIR` is outside the app folder
 - [ ] `pnpm db:migrate` ran; `/api/health` says `ok`
 - [ ] Owner account made straight away
 - [ ] Daily job added; a backup appears the next day

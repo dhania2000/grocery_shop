@@ -76,7 +76,7 @@ function New({ onDone }: { onDone: () => void }) {
       <Chips label="क्या काम" options={(Object.keys(BANK_TYPES) as BankTxnType[]).map((t) => [t, BANK_TYPES[t].label] as const)} value={type} onChange={(t) => { setType(t); setProv('') }} />
       {type !== 'aeps_balance' && <Numpad label="रकम" value={amount} onChange={setAmount} />}
       <Chips label="हुआ या नहीं" options={[['success', 'हो गया'], ['pending', 'रुका हुआ'], ['failed', 'फेल']]} value={status} onChange={setStatus} />
-      <Text label="RRN / रसीद नंबर" value={rrn} onChange={(v) => setRrn(v.replace(/[^A-Za-z0-9-]/g, '').slice(0, 40))} />
+      <Text lang="en" label="RRN / रसीद नंबर" value={rrn} onChange={(v) => setRrn(v.replace(/[^A-Za-z0-9-]/g, '').slice(0, 40))} />
       <Text label="आधार / खाते के आखिरी 4 अंक" inputMode="numeric" value={last4} onChange={(v) => setLast4(v.replace(/\D/g, '').slice(0, 4))} />
       <Rs label="ग्राहक से फीस ली" value={charge} onChange={setCharge} />
       <details className="rounded-2xl border-2 p-3"><summary className="min-h-10 cursor-pointer text-lg font-semibold">और जानकारी</summary><div className="mt-3 flex flex-col gap-4">
@@ -138,7 +138,7 @@ function Settle({ list, onDone }: { list: BankTxn[]; onDone: () => void }) {
       {mine.map((t) => <div key={t.uuid} className="rounded-2xl border-2 p-3"><Check label={`${t.txnNo} · ${dateHi(t.createdAt)} · ${rupees(t.principalPaise - t.settledPaise)}`} checked={!off[t.uuid]} onChange={(v) => setOff({ ...off, [t.uuid]: !v })} />{!off[t.uuid] && <Rs label="इसमें से आया" value={paid[t.uuid] ?? fromPaise(t.principalPaise - t.settledPaise)} onChange={(v) => setPaid({ ...paid, [t.uuid]: v })} />}</div>)}
       <div className="grid grid-cols-2 gap-3"><Rs label="कमीशन मिला" value={com ?? fromPaise(expected)} onChange={setCom} /><Rs label="TDS कटा" value={tds} onChange={setTds} /><Rs label="दूसरा कटा" value={cut} onChange={setCut} /></div>
       <MethodPicker label="कहाँ आया" value={m} onChange={setM} only={['upi', 'bank', 'wallet']} />
-      <Text label="UTR / रेफरेंस" value={ref} onChange={setRef} />
+      <Text lang="en" label="UTR / रेफरेंस" value={ref} onChange={setRef} />
       <p className="flex justify-between font-heading text-2xl font-bold"><span>खाते में आया</span><span className="tabular">{rupees(total)}</span></p>
       <BigButton disabled={busy || !chosen.length || total < 0} onClick={async () => { if (await run(() => post('banking.settle', { items: items(), account: m as Method & { method: 'upi' | 'bank' | 'wallet' }, chargesPaise: toPaise(cut), tdsPaise: toPaise(tds), referenceNo: ref || null }), 'हिसाब हो गया')) onDone() }}>हाँ, इतना आ गया</BigButton>
     </div>

@@ -94,6 +94,7 @@ export function AppShell({ me }: { me: Me }) {
     history.replaceState(entry({ name: 'home' }), '', '/')
     if (to) go(to)
     const back = (e: PopStateEvent) => {
+      if (document.documentElement.dataset.keys) { window.dispatchEvent(new Event('ad-keys-close')); return history.pushState(entry(now.current), '') }
       if (document.querySelector('[role=dialog]')) {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
         return history.pushState(entry(now.current), '')
@@ -124,7 +125,7 @@ export function AppShell({ me }: { me: Me }) {
                 })}
               </ul>
             </nav>
-            <main className="min-w-0 flex-1 pb-28 md:pb-10">{canRoute(me, at.r) ? <Screen key={at.n} r={at.r} /> : <NotAllowed />}</main>
+            <main className="min-w-0 flex-1 pb-[calc(7rem+var(--keys,0px))] md:pb-[calc(2.5rem+var(--keys,0px))]">{canRoute(me, at.r) ? <Screen key={at.n} r={at.r} /> : <NotAllowed />}</main>
             {MIC.includes(at.r.name) && <button type="button" onClick={() => setTalk(true)} aria-label="बोलकर काम करें" className="fixed bottom-20 right-4 z-20 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background md:hidden"><Mic className="size-8" aria-hidden="true" /></button>}
             <Assistant open={talk} onClose={() => setTalk(false)} />
           </div>

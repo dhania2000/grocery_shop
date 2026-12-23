@@ -91,7 +91,7 @@ function Form({ old }: { old?: Product }) {
         <details className="rounded-2xl border-2 bg-card p-3">
           <summary className="min-h-10 cursor-pointer text-lg font-semibold">और जानकारी</summary>
           <div className="mt-3 flex flex-col gap-4">
-            <Text label="अंग्रेज़ी नाम" value={f.nameEn} onChange={set('nameEn')} />
+            <Text lang="en" label="अंग्रेज़ी नाम" value={f.nameEn} onChange={set('nameEn')} />
             <Text label="दूसरे नाम (कॉमा लगाकर)" value={f.aliases} onChange={set('aliases')} mic placeholder="शक्कर, cheeni" />
             <Text label="कंपनी / ब्रांड" value={f.brand} onChange={set('brand')} mic />
             {ATTRS.map(([k, l, hint]) => <Text key={k} label={l} placeholder={hint} value={f.attrs[k] ?? ''} onChange={(v) => setF((x) => ({ ...x, attrs: { ...x.attrs, [k]: v.slice(0, 60) } }))} mic />)}
@@ -104,7 +104,7 @@ function Form({ old }: { old?: Product }) {
             </div>
             <Select label="सप्लायर" value={f.supplierUuid} onChange={set('supplierUuid')}><option value="">कोई नहीं</option>{suppliers?.map((s) => <option key={s.uuid} value={s.uuid}>{s.name}</option>)}</Select>
             <Check label="आखिरी तारीख (expiry) देखनी है" checked={f.trackExpiry} onChange={set('trackExpiry')} />
-            {shop?.settings.gst_enabled === '1' && <><Select label="GST" value={f.taxConfigId} onChange={set('taxConfigId')}><option value="">नहीं</option>{shop.taxes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select><Text label="HSN कोड" value={f.hsn} onChange={set('hsn')} maxLength={10} /></>}
+            {shop?.settings.gst_enabled === '1' && <><Select label="GST" value={f.taxConfigId} onChange={set('taxConfigId')}><option value="">नहीं</option>{shop.taxes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select><Text lang="en" label="HSN कोड" value={f.hsn} onChange={set('hsn')} maxLength={10} /></>}
             {old && <Check label="यह सामान बेचते हैं" checked={f.active} onChange={set('active')} />}
           </div>
         </details>

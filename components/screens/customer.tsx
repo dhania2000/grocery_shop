@@ -11,6 +11,7 @@ import { dateHi, fromPaise, priceUnit, rupees, timeHi, toPaise } from '@/lib/mon
 import { post, serverUuid, useShop } from '@/lib/sync'
 import { Card, Check, Chips, Confirm, CustomerPicker, Empty, METHOD, MethodPicker, Mobile, More, Note, Page, PhotoButton, Pic, ProductPicker, Row, Rs, Text, useRun } from '../kit'
 import { useMe } from '../me'
+import { dueMessage } from '@/lib/due-message'
 import { useNav } from '../nav'
 import { RemoveButton } from '../remove'
 import { openWhatsApp } from '../pos/receipt'
@@ -35,7 +36,7 @@ export function CustomerScreen({ id, intent }: { id: string; intent?: 'credit' |
   const remind = () => {
     if (!c.mobile) return toast.error('इस ग्राहक का मोबाइल नंबर नहीं है')
     if (!c.consent) return toast.error('पहले "बदलें" में जाकर WhatsApp की अनुमति चालू करें')
-    openWhatsApp(`नमस्ते ${c.name} जी,\n${shop?.shop.nameHi || shop?.shop.name || 'दुकान'} पर आपका ${rupees(c.balancePaise)} बाकी है। समय मिलने पर दे दीजिए।${shop?.settings.upi_id ? `\nUPI: ${shop.settings.upi_id}` : ''}\nधन्यवाद!`, c.mobile, { customerUuid: c.uuid, template: 'due_reminder' })
+    openWhatsApp(dueMessage({ name: c.name, shop: shop?.shop.nameHi || shop?.shop.name || 'अपनी दुकान', due: c.balancePaise, upi: shop?.settings.upi_id }), c.mobile, { customerUuid: c.uuid, template: 'due_reminder' })
   }
   return (
     <div>
