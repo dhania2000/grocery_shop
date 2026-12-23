@@ -1,170 +1,77 @@
 'use client'
 
 import { useState } from 'react'
-import { toast } from 'sonner'
-import { closeCashSession, openCashSession } from '@/lib/finance'
-import { rupees, timeHi, toPaise } from '@/lib/money'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { istDate } from '@/lib/core'
+import { db } from '@/lib/db'
+import { dateHi, rupees, toPaise } from '@/lib/money'
 import { useTodaySummary } from '@/lib/use-today'
-import { cn } from '@/lib/utils'
-import { BigButton, Field, Numpad, ScreenHeader, inputClass } from '../shared'
+import { post, sync, useShop } from '@/lib/sync'
+import { Card, Confirm, Empty, Note, Page, Row, Rs, Text, useRun } from '../kit'
+import { useMe } from '../me'
+import { useNav } from '../nav'
+import { BigButton, ScreenHeader } from '../shared'
 
-const NOTES = [500, 200, 100, 50, 20, 10] as const
-
+const NOTES = [500, 200, 100, 50, 20, 10, 5, 2, 1]
 export function GallaScreen() {
   const s = useTodaySummary()
-  const [opening, setOpening] = useState('')
-  const [counts, setCounts] = useState<Record<number, string>>({})
-  const [coins, setCoins] = useState('')
-  const [note, setNote] = useState('')
-
-  if (!s) return <ScreenHeader title="गल्ले का हिसाब" back={{ name: 'home' }} />
-  const session = s.session
-
-  if (!session) {
-    return (
-      <div className="flex flex-col">
-        <ScreenHeader title="गल्ला खोलें" back={{ name: 'home' }} />
-        <div className="flex flex-col gap-4 px-4 pt-4">
-          <p className="text-lg leading-relaxed">सुबह दुकान खोलते समय गल्ले में कितने रुपये हैं? गिनकर डालें।</p>
-          <Numpad label="गल्ले में अभी" value={opening} onChange={setOpening} />
-          <BigButton
-            onClick={async () => {
-              try {
-                await openCashSession(toPaise(opening))
-                toast.success('आज का गल्ला खुल गया')
-              } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'सेव नहीं हुआ')
-              }
-            }}
-          >
-            {`${rupees(toPaise(opening))} से गल्ला खोलें`}
-          </BigButton>
-        </div>
-      </div>
-    )
-  }
-
-  const expected = s.expectedCashPaise ?? 0
-  const counted =
-    NOTES.reduce((sum, n) => sum + n * 100 * (Number.parseInt(counts[n] || '0', 10) || 0), 0) + toPaise(coins)
+  const shop = useShop()
+  const { can } = useMe()
+  const { go } = useNav()
+  const all = useLiveQuery(() => db.cashSessions.orderBy('day').reverse().toArray(), [])
+  const today = istDate(Date.now())
+  const session = all?.find((x) => !x.closedAt) ?? all?.find((x) => x.day === today)
+  const [count, setCount] = useState<Record<number, string>>({})
+  const [typed, setTyped] = useState('')
+  const [reason, setReason] = useState('')
+  const [review, setReview] = useState<number | null>(null)
+  const [reopen, setReopen] = useState<string | null>(null)
+  const [busy, run] = useRun()
+  const counted = NOTES.reduce((n, d) => n + d * 100 * (Number(count[d]) || 0), 0) || toPaise(typed)
+  const expected = s?.cashNowPaise ?? 0
   const diff = counted - expected
-
-  const flows: { label: string; value: number; sign: 1 | -1 }[] = [
-    { label: 'सुबह गल्ले में', value: session.openingPaise, sign: 1 },
-    { label: 'नकद बिक्री', value: s.cashIn.sales, sign: 1 },
-    { label: 'उधार वापस (नकद)', value: s.cashIn.collections, sign: 1 },
-    { label: 'ऑनलाइन काम (नकद)', value: s.cashIn.services, sign: 1 },
-    { label: 'बैंक सेवा में मिले', value: s.cashIn.bank, sign: 1 },
-    { label: 'AEPS में दिए', value: s.cashOut.bank, sign: -1 },
-    { label: 'माल खरीद (नकद)', value: s.cashOut.purchases, sign: -1 },
-    { label: 'सप्लायर को दिए', value: s.cashOut.suppliers, sign: -1 },
-    { label: 'खर्च (नकद)', value: s.cashOut.expenses, sign: -1 },
-  ]
-
-  return (
-    <div className="flex flex-col">
-      <ScreenHeader title="गल्ले का हिसाब" back={{ name: 'home' }} />
-      <div className="flex flex-col gap-4 px-4 pt-4">
-        <section className="rounded-3xl bg-primary p-5 text-primary-foreground">
-          <p>गल्ले में अभी होने चाहिए</p>
-          <p className="font-heading text-5xl font-extrabold tabular">{rupees(expected)}</p>
-          <p className="mt-1 text-sm opacity-90">खुला: {timeHi(session.openedAt)}</p>
-        </section>
-
-        <dl className="flex flex-col divide-y rounded-2xl bg-card">
-          {flows
-            .filter((f, i) => i === 0 || f.value !== 0)
-            .map((f) => (
-              <div key={f.label} className="flex items-center justify-between p-4">
-                <dt className="text-lg">{f.label}</dt>
-                <dd
-                  className={cn('font-heading text-xl font-bold tabular', f.sign < 0 ? 'text-destructive' : 'text-primary')}
-                >
-                  {f.sign < 0 ? '−' : '+'}
-                  {rupees(f.value)}
-                </dd>
-              </div>
-            ))}
-        </dl>
-
-        {session.closedAt ? (
-          <section className="flex flex-col gap-2 rounded-3xl border-2 p-5">
-            <p className="font-heading text-2xl font-bold">आज का गल्ला बंद हो गया</p>
-            <p className="text-lg">गिने: {rupees(session.countedPaise ?? 0)}</p>
-            <p className="text-lg">होने चाहिए थे: {rupees(session.expectedPaise ?? 0)}</p>
-            <ClosedDiff diff={(session.countedPaise ?? 0) - (session.expectedPaise ?? 0)} />
-            {session.note && <p className="text-muted-foreground">कारण: {session.note}</p>}
-            <p className="text-sm text-muted-foreground">बंद: {timeHi(session.closedAt)}</p>
-          </section>
-        ) : (
-          <section aria-labelledby="count" className="flex flex-col gap-3">
-            <h2 id="count" className="font-heading text-2xl font-bold">
-              शाम को नोट गिनें
-            </h2>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {NOTES.map((n) => (
-                <label key={n} className="flex items-center gap-2 rounded-2xl bg-card p-3 shadow-sm">
-                  <span className="w-16 font-heading text-xl font-bold">₹{n}</span>
-                  <span aria-hidden="true">×</span>
-                  <input
-                    aria-label={`₹${n} के कितने नोट`}
-                    className="min-h-12 w-full rounded-xl border-2 px-3 text-lg outline-none focus:border-primary"
-                    inputMode="numeric"
-                    value={counts[n] ?? ''}
-                    onChange={(e) => setCounts((c) => ({ ...c, [n]: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
-                  />
-                </label>
-              ))}
-            </div>
-            <Field label="सिक्के और बाकी (₹)">
-              <input
-                className={inputClass}
-                inputMode="decimal"
-                value={coins}
-                onChange={(e) => setCoins(e.target.value.replace(/[^\d.]/g, ''))}
-              />
-            </Field>
-            <div className="rounded-2xl bg-muted p-4">
-              <p className="text-muted-foreground">गिने हुए</p>
-              <p className="font-heading text-4xl font-extrabold tabular">{rupees(counted)}</p>
-              <ClosedDiff diff={diff} />
-            </div>
-            {diff !== 0 && (
-              <Field label="फर्क क्यों है? (ज़रूरी)">
-                <textarea
-                  className={cn(inputClass, 'min-h-24 py-3')}
-                  value={note}
-                  maxLength={300}
-                  onChange={(e) => setNote(e.target.value)}
-                />
-              </Field>
-            )}
-            <BigButton
-              variant={diff === 0 ? 'primary' : 'danger'}
-              disabled={diff !== 0 && note.trim().length < 3}
-              onClick={async () => {
-                try {
-                  await closeCashSession(session.id!, expected, counted, note)
-                  toast.success('आज का गल्ला बंद हो गया')
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : 'सेव नहीं हुआ')
-                }
-              }}
-            >
-              गल्ला बंद करें
-            </BigButton>
-          </section>
-        )}
-      </div>
-    </div>
+  const denominations = Object.fromEntries(Object.entries(count).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)]))
+  const first = all && all.length === 0
+  const clear = () => { setCount({}); setTyped(''); setReason('') }
+  const counter = (
+    <>
+      <div className="grid grid-cols-3 gap-2">{NOTES.map((d) => <label key={d} className="flex flex-col gap-1 rounded-2xl border-2 p-2 text-center"><span className="font-bold">₹{d}</span><input inputMode="numeric" aria-label={`${d} के कितने`} placeholder="0" value={count[d] ?? ''} onChange={(e) => setCount({ ...count, [d]: e.target.value.replace(/\D/g, '').slice(0, 4) })} className="min-h-12 w-full rounded-xl bg-muted text-center text-xl font-bold" /></label>)}</div>
+      {!Object.keys(denominations).length && <Rs label="या सीधे कुल रकम" value={typed} onChange={setTyped} />}
+      <p className="flex justify-between font-heading text-2xl font-bold"><span>गिने</span><span className="tabular">{rupees(counted)}</span></p>
+    </>
   )
-}
-
-function ClosedDiff({ diff }: { diff: number }) {
-  if (diff === 0) return <p className="text-lg font-bold text-primary">हिसाब बराबर है</p>
+  if (!s || !all) return <ScreenHeader title="गल्ले का हिसाब" back={{ name: 'home' }} />
   return (
-    <p className="text-lg font-bold text-destructive">
-      {diff < 0 ? `${rupees(-diff)} कम हैं` : `${rupees(diff)} ज़्यादा हैं`}
-    </p>
+    <div>
+      <ScreenHeader title="गल्ले का हिसाब" back={{ name: 'home' }} />
+      <Page>
+        <section className="rounded-3xl bg-primary p-5 text-primary-foreground"><p className="opacity-90">गल्ले में अभी होने चाहिए</p><p className="font-heading text-5xl font-extrabold tabular">{rupees(expected)}</p></section>
+        {s.unsent > 0 && <Note>{s.unsent} काम भेजना बाकी है। गल्ला बंद करने से पहले इंटरनेट चालू करें। <button type="button" className="underline" onClick={() => void sync()}>अभी भेजें</button></Note>}
+        {!session && can('cash.open_close') && (
+          <Card title="आज का गल्ला खोलें">
+            <p className="text-lg">{first ? 'पहली बार: गल्ले में अभी जितने पैसे हैं, गिनकर लिखें।' : 'सुबह के पैसे गिनें।'}</p>
+            {counter}
+            {!first && counted > 0 && diff !== 0 && <><Note bad>हिसाब से {rupees(Math.abs(diff))} {diff < 0 ? 'कम' : 'ज़्यादा'}</Note><Text label="कारण (ज़रूरी)" value={reason} onChange={setReason} mic /></>}
+            <BigButton disabled={busy || (!first && diff !== 0 && reason.trim().length < 3)} onClick={async () => { if (await run(() => post('cash.open', { openingPaise: counted, denominations, reason: reason || null }), 'गल्ला खुल गया')) clear() }}>गल्ला खोलें</BigButton>
+          </Card>
+        )}
+        {session && !session.closedAt && can('cash.open_close') && (
+          <Card title={session.day === today ? 'शाम को गल्ला बंद करें' : `${dateHi(session.day)} का गल्ला बंद नहीं हुआ`}>
+            <p className="text-lg">सुबह {rupees(session.openingPaise)} से शुरू हुआ।</p>
+            {counter}
+            {counted > 0 && (diff === 0 ? <p className="text-center font-heading text-2xl font-bold text-primary">हिसाब बराबर है</p> : <><Note bad>{rupees(Math.abs(diff))} {diff < 0 ? 'कम हैं' : 'ज़्यादा हैं'}</Note><Text label="फर्क क्यों है (ज़रूरी)" value={reason} onChange={setReason} mic /></>)}
+            <BigButton disabled={busy || s.unsent > 0 || (diff !== 0 && reason.trim().length < 3)} onClick={async () => { if (await run(() => post('cash.close', { countedPaise: counted, denominations, reason: reason || null }), 'गल्ला बंद हो गया')) clear() }}>गल्ला बंद करें</BigButton>
+          </Card>
+        )}
+        {session?.closedAt && <Note>आज का गल्ला बंद हो चुका है।</Note>}
+        {can('cash.approve') && shop && shop.reviews.length > 0 && <Card title="फर्क, जिसे मालिक को देखना है">{shop.reviews.map((r) => <Row key={r.id} title={`${rupees(Math.abs(r.paise))} ${r.paise < 0 ? 'कम' : 'ज़्यादा'}`} sub={`${dateHi(r.day)} · ${r.note ?? ''}`} right={<span className="text-base">देखें</span>} tone="bad" onClick={() => setReview(r.id)} />)}</Card>}
+        {can('account.manage') && <BigButton variant="outline" onClick={() => go({ name: 'accounts' })}>बैंक, वॉलेट, पैसे इधर-उधर</BigButton>}
+        <h2 className="font-heading text-xl font-bold">पिछले दिन</h2>
+        {all.filter((x) => x.closedAt).map((x) => <Row key={x.uuid} title={dateHi(x.day)} sub={x.note} right={rupees(x.countedPaise ?? 0)} rightSub={x.differencePaise ? `${rupees(Math.abs(x.differencePaise))} ${x.differencePaise < 0 ? 'कम' : 'ज़्यादा'}` : 'बराबर'} tone={x.differencePaise ? 'bad' : undefined} onClick={can('cash.approve') && x === all.find((y) => y.closedAt) ? () => setReopen(x.uuid) : undefined} />)}
+        {!all.some((x) => x.closedAt) && <Empty>अभी कोई दिन बंद नहीं हुआ</Empty>}
+      </Page>
+      <Confirm open={review !== null} onClose={() => setReview(null)} title="फर्क मान लें?" yes="हाँ, हिसाब में डालें" onYes={() => post('cash.approve', { id: review! })}><p className="text-lg">कम पैसे दुकान का नुकसान और ज़्यादा पैसे दूसरी आमदनी में लिखे जाएँगे।</p></Confirm>
+      <Confirm open={!!reopen} onClose={() => setReopen(null)} title="गल्ला दोबारा खोलें?" reason yes="हाँ, खोलें" onYes={(reason) => post('cash.reopen', { sessionUuid: reopen!, reason })}><p className="text-lg">गिनती गलत हो गई हो तो ही खोलें। यह लिखा रहेगा कि किसने खोला।</p></Confirm>
+    </div>
   )
 }

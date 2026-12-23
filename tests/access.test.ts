@@ -1,0 +1,198 @@
+import { randomUUID } from 'node:crypto'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import mysql from 'mysql2/promise'
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import type { Me } from '@/lib/permissions'
+import { setup, type T } from './helpers'
+
+const jar = new Map<string, string>()
+const head = new Map<string, string>()
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: (k: string) => (jar.has(k) ? { value: jar.get(k) } : undefined), set: (k: string, v: string) => jar.set(k, v), delete: (k: string) => jar.delete(k) }),
+  headers: async () => ({ get: (k: string) => head.get(k.toLowerCase()) ?? null }),
+}))
+vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw Object.assign(new Error(to), { digest: `NEXT_REDIRECT;${to}` }) } }))
+vi.mock('next/server', async (real) => ({ ...(await real<object>()), after: (f: () => unknown) => void f }))
+
+let t: T
+let dir: string
+let salesman: Me
+const HOST = 'https://shop.test'
+const get = (url: string) => new Request(`${HOST}${url}`, { headers: { host: 'shop.test' } })
+const send = (url: string, body: unknown, origin = HOST) => new Request(`${HOST}${url}`, { method: 'POST', body: JSON.stringify(body), headers: { host: 'shop.test', origin } })
+const as = async (me: Me | null) => { jar.clear(); if (me) await (await import('@/lib/server/auth')).createSession(me.id) }
+
+beforeAll(async () => {
+  dir = await mkdtemp(path.join(os.tmpdir(), 'ad-'))
+  Object.assign(process.env, { STORAGE_DIR: path.join(dir, 'files'), BACKUP_DIR: path.join(dir, 'backups'), BACKUP_KEY: 'only-for-this-test-0123', CRON_SECRET: 'only-for-this-test-4567' })
+  t = await setup('access')
+  salesman = await t.user('salesman')
+})
+beforeEach(() => as(null))
+afterAll(async () => { await t.pool.end(); await rm(dir, { recursive: true, force: true }) })
+
+test('16 a salesman cannot do or see what the role does not allow, whatever the phone sends', async () => {
+  const p = await t.product('गुप्त दाल', 12000, 9000, 50000)
+  await t.ok('sale.create', { lines: [t.line(p, 1000, 12000)], payments: [t.cash(12000)] })
+  for (const [type, payload] of [
+    ['product.save', { nameHi: 'x', mode: 'packed', pricePaise: 100 }], ['stock.adjust', { productUuid: p, change: -1, reason: 'damage' }], ['settings.save', { settings: { upi_id: 'a.b@upi' } }], ['role.save', { code: 'salesman', nameHi: 'x', permissions: ['report.profit'] }],
+    ['money.owner', { direction: 'out', tender: t.cash(100) }], ['journal.adjust', { debit: '5160', credit: '3000', paise: 100, reason: 'कोशिश' }], ['cash.approve', { id: 1 }],
+  ] as const) {
+    const r = await t.run(type, payload, salesman)
+    expect(r.ok, type).toBe(false)
+    expect((r as { error: string }).error).toMatch(/अनुमति/)
+  }
+  expect(Number((await t.q(`SELECT COUNT(*) n FROM audit_logs WHERE action='permission_denied' AND user_id=?`, [salesman.id]))[0].n)).toBe(7)
+
+  const { pull } = await import('@/lib/server/pull')
+  const mine = await pull(salesman)
+  if ('unchanged' in mine) throw new Error('first pull must bring data')
+  expect(mine.products.find((x) => x.uuid === p)!.costPaise).toBe(0)
+  expect(JSON.stringify(mine)).not.toMatch(/"(costPaise|lineCostPaise)":9000/)
+  expect(mine.ref.profit).toBeNull()
+  expect([mine.suppliers.length, mine.supplierLedger.length, mine.purchases.length, mine.bankTxns.length]).toEqual([0, 0, 0, 0])
+  expect(mine.sales.length).toBe(0) // the bill is somebody else's
+  const all = await pull(t.owner)
+  if ('unchanged' in all) throw new Error('first pull must bring data')
+  expect(all.products.find((x) => x.uuid === p)!.costPaise).toBe(9000)
+  expect(all.sales[0].costPaise).toBe(9000)
+  expect(await pull(t.owner, all.rev)).toEqual({ rev: all.rev, unchanged: true })
+})
+
+test('16 a salesman cannot lower the price or give a discount without the right', async () => {
+  const p = await t.product('भाव वाली चीनी', 4500, 4000, 20000)
+  const r = await t.run('sale.create', { lines: [t.line(p, 1000, 1000)], payments: [t.cash(1000)] }, salesman)
+  const bill = r.ok ? (await t.q('SELECT total_paise FROM sales WHERE uuid=?', [r.id]))[0].total_paise : null
+  expect(bill === null || bill === 4500).toBe(true)
+})
+
+test('16 API: login needed, other sites refused, reports and files follow the role', async () => {
+  const report = (await import('@/app/api/report/route')).GET
+  const command = (await import('@/app/api/command/route')).POST
+  const query = (await import('@/app/api/query/route')).GET
+  expect((await report(get('/api/report?key=pnl'))).status).toBe(401)
+  await as(salesman)
+  expect((await report(get('/api/report?key=pnl'))).status).toBe(403)
+  expect((await report(get('/api/report?key=constructor'))).status).toBe(400)
+  expect((await query(get('/api/query?kind=roles'))).status).toBe(403)
+  expect((await query(get('/api/query?kind=backups'))).status).toBe(403)
+  await as(t.owner)
+  for (const kind of ['integrity', 'accounts', 'periods', 'roles', 'backups', 'devices']) expect((await query(get(`/api/query?kind=${kind}`))).status, kind).toBe(200)
+  expect((await command(send('/api/command', { commands: [] }, 'https://evil.test'))).status).toBe(403)
+  expect((await command(send('/api/command', { commands: 'x' }))).status).toBe(400)
+  const made = await (await command(send('/api/command', { commands: [{ id: randomUUID(), type: 'customer.save', payload: { name: '=HYPERLINK("x")', type: 'udhar', openingPaise: 5000 }, at: Date.now() }] }))).json()
+  expect(made.results[0].ok).toBe(true)
+  const csv = await (await report(get('/api/report?key=dues&format=csv'))).text()
+  expect(csv).toContain(`"'=HYPERLINK(""x"")"`)
+  const xlsx = await report(get('/api/report?key=dues&format=xlsx'))
+  expect(Buffer.from(await xlsx.arrayBuffer()).subarray(0, 2).toString()).toBe('PK')
+})
+
+test('21 uploads: real type is checked and customer papers are for allowed people only', async () => {
+  const { saveFile, openFile } = await import('@/lib/server/files')
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+  await expect(saveFile(t.owner, 'product', new File(['<script>'], 'a.png', { type: 'image/png' }))).rejects.toThrow()
+  const pic = await saveFile(t.owner, 'product', new File([png], 'a.png', { type: 'image/png' }))
+  expect((await openFile(salesman, pic.id)).data.length).toBeGreaterThan(20)
+  const svc = (await t.q('SELECT id FROM service_catalog LIMIT 1'))[0].id
+  const job = await t.ok('job.create', { serviceId: svc, applicant: 'गीता', govtFeePaise: 0, portalPaise: 0, chargePaise: 5000, otherPaise: 0 })
+  const doc = await saveFile(t.owner, 'document', new File([png], 'aadhaar.png', { type: 'image/png' }), { uuid: job.id, name: 'आधार' })
+  const operator = await t.user('csc_operator')
+  const denied = async () => Number((await t.q(`SELECT COUNT(*) n FROM audit_logs WHERE action='permission_denied' AND entity_type='attachment' AND entity_id=?`, [doc.id]))[0].n)
+  await expect(openFile(salesman, doc.id)).rejects.toThrow()
+  await expect(openFile(operator, doc.id)).rejects.toThrow() // has the right to see papers, but this is not his work
+  expect(await denied()).toBe(2)
+  await t.ok('job.update', { jobUuid: job.id, assignedTo: operator.id })
+  expect((await openFile(operator, doc.id)).type).toBe('image/png')
+  expect((await openFile(t.owner, doc.id)).type).toBe('image/png')
+  const [row] = await t.q('SELECT * FROM attachments WHERE id=?', [doc.id])
+  expect((await readFile(path.join(process.env.STORAGE_DIR!, row.storage_key))).includes(png)).toBe(true)
+})
+
+test('login: wrong passwords lock the account, the right one opens it, logout ends it', async () => {
+  const { login, logout, setupOwner } = await import('@/app/actions/auth')
+  const { getMe } = await import('@/lib/server/auth')
+  const { createStaff, resetStaffPassword, setStaffActive } = await import('@/app/actions/staff')
+  const form = (o: Record<string, string>) => { const f = new FormData(); for (const k in o) f.set(k, o[k]); return f }
+  expect((await setupOwner({}, form({ name: 'चोर', mobile: '9999999999', password: 'lambaPass12', confirm: 'lambaPass12' }))).error).toMatch(/पहले से/)
+  expect(await createStaff({ name: 'क', mobile: '9812345678', password: 'lambaPass12', role: 'salesman' })).toMatchObject({ ok: false })
+  await as(t.owner)
+  expect(await createStaff({ name: 'मोहन', mobile: '9812345678', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
+  await as(null)
+  await expect(login({}, form({ mobile: '9812345678', password: 'lambaPass12' }))).rejects.toThrow('/')
+  const me = (await getMe())!
+  expect(me.name).toBe('मोहन')
+  await expect(logout()).rejects.toThrow('/login')
+  for (let i = 0; i < 5; i++) expect((await login({}, form({ mobile: '9812345678', password: 'galat' }))).error).toMatch(/गलत/)
+  expect((await login({}, form({ mobile: '9812345678', password: 'lambaPass12' }))).error).toMatch(/मिनट/)
+  await as(t.owner)
+  expect(await resetStaffPassword(me.id, 'nayaPass345')).toEqual({ ok: true })
+  await as(me)
+  expect((await getMe())!.id).toBe(me.id)
+  const phone = jar.get('ad_session')!
+  await as(t.owner)
+  expect(await setStaffActive(me.id, false)).toEqual({ ok: true })
+  jar.set('ad_session', phone)
+  expect(await getMe()).toBeNull()
+  expect(JSON.stringify(await t.q('SELECT * FROM users WHERE id=?', [me.id]))).not.toMatch(/Pass/)
+})
+
+test('old phone books come in once, as opening balances', async () => {
+  const load = { products: [{ nameHi: 'पुराना आटा', category: 'अन्य सामान', mode: 'weight', pricePaise: 3500, costPaise: 3000, stock: 10000, minStock: 0 }], customers: [{ name: 'पुराने काका', type: 'monthly', balancePaise: 45000 }, { name: 'जमा वाले', type: 'udhar', balancePaise: -2000 }], suppliers: [{ name: 'पुराना थोक', balancePaise: 30000 }] }
+  const sales = await t.gl('4000')
+  await t.ok('legacy.import', load)
+  expect((await t.run('legacy.import', load)).ok).toBe(false)
+  expect((await t.q(`SELECT balance_paise b, monthly_balance_paise m FROM customers WHERE name='पुराने काका'`))[0]).toMatchObject({ b: 45000, m: 45000 })
+  expect(await t.gl('4000')).toBe(sales)
+  expect(await t.sound()).toEqual([])
+})
+
+test('daily work runs once a day and reminds; cron needs its secret', async () => {
+  await t.ok('product.save', { nameHi: 'कम वाला', mode: 'packed', pricePaise: 1000, costPaise: 800, openingStock: 2, minStock: 5 })
+  const { POST } = await import('@/app/api/cron/route')
+  const call = (auth: string) => POST(new Request(`${HOST}/api/cron`, { method: 'POST', headers: { authorization: auth } }))
+  expect((await call('Bearer nope')).status).toBe(401)
+  const first = await (await call(`Bearer ${process.env.CRON_SECRET}`)).json()
+  expect(first).toMatchObject({ ok: true, ran: true })
+  expect(first.backup).toBeTruthy()
+  expect(await (await call(`Bearer ${process.env.CRON_SECRET}`)).json()).toMatchObject({ ran: false })
+  const notes = await t.q('SELECT kind FROM notifications')
+  expect(notes.map((n) => n.kind)).toContain('low_stock')
+  const { pull } = await import('@/lib/server/pull')
+  const mine = await pull(salesman)
+  expect('ref' in mine && !!mine.ref && mine.ref.notifications.some((n) => n.kind === 'low_stock')).toBe(salesman.permissions.includes('product.manage'))
+})
+
+test('24 a backup restores into an empty database with the same books, and refuses the wrong key or a damaged file', async () => {
+  const { makeBackup } = await import('@/lib/server/daily')
+  const { restore, verify } = await import('../scripts/backup-lib.mjs')
+  const b = await makeBackup()
+  const file = path.join(process.env.BACKUP_DIR!, b.name)
+  expect(await verify(file, process.env.BACKUP_KEY!)).toBe(b.rows)
+  await expect(verify(file, 'some-other-key-000000')).rejects.toThrow()
+  expect((await readFile(file)).includes(Buffer.from('पुराने काका'))).toBe(false)
+  const broken = `${file}.bad`
+  const bytes = await readFile(file)
+  bytes[bytes.length - 40] ^= 1
+  await writeFile(broken, bytes)
+  await expect(verify(broken, process.env.BACKUP_KEY!)).rejects.toThrow()
+
+  const uri = t.uri.replace(/ad_test_access$/, 'ad_test_restored')
+  const admin = await mysql.createConnection(process.env.TEST_DATABASE_URL!)
+  await admin.query('DROP DATABASE IF EXISTS ad_test_restored')
+  await admin.query('CREATE DATABASE ad_test_restored CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
+  await admin.end()
+  await expect(restore({ uri: t.uri, secret: process.env.BACKUP_KEY!, file })).rejects.toThrow()
+  await restore({ uri, secret: process.env.BACKUP_KEY!, file, storage: path.join(dir, 'files2') })
+  const copy = mysql.createPool({ uri, timezone: 'Z', decimalNumbers: true, dateStrings: ['DATE'] })
+  const { checkIntegrity } = await import('@/lib/server/integrity')
+  expect((await checkIntegrity(copy)).filter((c) => !c.ok)).toEqual([])
+  const sums = 'SELECT (SELECT SUM(total_paise) FROM sales) s, (SELECT SUM(balance_paise) FROM customers) c, (SELECT SUM(value_paise) FROM inventory_balances) i, (SELECT COUNT(*) FROM journal_lines) j, (SELECT COUNT(*) FROM audit_logs) a'
+  const [old, now] = [(await t.q(sums))[0], ((await copy.query(sums)) as unknown as [Record<string, unknown>[]])[0][0]]
+  expect({ ...now, a: 0 }).toEqual({ ...old, a: 0 })
+  await copy.end()
+})
+
+test('23 books are sound after everything above', async () => expect(await t.sound()).toEqual([]))

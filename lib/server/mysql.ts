@@ -20,11 +20,15 @@ export function getPool() {
   if (!globalForPool.adPool) {
     globalForPool.adPool = mysql.createPool({
       uri,
-      connectionLimit: 5,
+      connectionLimit: Number(process.env.DATABASE_POOL ?? 8),
       timezone: 'Z',
       charset: 'utf8mb4',
+      decimalNumbers: true,
+      dateStrings: ['DATE'],
       ...(process.env.DATABASE_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {}),
     })
+    // CURRENT_TIMESTAMP defaults must be UTC whatever the server's own zone is.
+    globalForPool.adPool.pool.on('connection', (c: { query: (sql: string) => void }) => c.query("SET time_zone = '+00:00'"))
   }
   return globalForPool.adPool
 }

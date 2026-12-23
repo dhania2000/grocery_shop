@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Baloo_2, Mukta } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
@@ -22,7 +21,8 @@ export const metadata: Metadata = {
   applicationName: 'Apni Dukaan',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'अपनी दुकान', statusBarStyle: 'default' },
-  icons: { icon: '/icon-512.png', apple: '/icon-512.png' },
+  icons: { icon: '/icon-192.png', apple: '/apple-icon.png' },
+  robots: { index: false, follow: false },
 }
 
 export const viewport: Viewport = {
@@ -43,7 +43,6 @@ export default function RootLayout({
         {children}
         <Toaster position="top-center" richColors />
         <ServiceWorkerRegister />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

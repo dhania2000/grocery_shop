@@ -1,0 +1,42 @@
+# Known limits, outside links, and backlog
+
+## Limits
+
+- One shop per installation. Hindi only.
+- Phones need HTTPS. Voice needs Chrome (or another browser with speech) and internet.
+- Closing the drawer, returns, settlements, imports, reports and staff changes need internet.
+- The phone downloads its whole allowed copy when something changes (about 3 MB before compression for a very big shop).
+- The phone holds 45 days of bills (up to 1,500) and 180 days of khata (up to 6,000 lines). Reports have everything.
+- PDF is made with the browser's "Save as PDF".
+- GST pages are summaries for an accountant, not a return.
+- Sample items and prices come with a new shop so that billing can be tried at once. Change or switch them off.
+- Accessibility was built in (large text, 48 px buttons, labels, keyboard) but not tested with a screen reader.
+
+## Outside links that are not connected
+
+Nothing in the app pretends to be connected. Each has a hand-written record in its place.
+
+| Link | Works today | Needed to connect |
+|---|---|---|
+| E-Mitra, CSC | Job card with application number and status by hand | Official kiosk/VLE API permission and documents from the department |
+| AEPS, DMT, recharge, bill payment | Entry after doing it on the company's portal | Contract and KYC with a licensed provider, its API keys, a fixed server address, certified device |
+| Commission feed | Rates and settlement by hand | The provider's settlement report API |
+| Bank | CSV/Excel statement upload | Account aggregator or bank API contract |
+| UPI payment check | "UPI" is chosen by hand | Payment gateway account and its webhook |
+| WhatsApp | Opens WhatsApp with the text ready | Business API account and approved templates |
+| SMS | – | SMS company, DLT registration, templates |
+| Push notices | Inside the app | VAPID keys and a sending job |
+| Bill reading (OCR) | Photo is kept with the purchase | An OCR service and the owner's consent to send bills |
+
+## Backlog, in suggested order
+
+1. Trial in the real shop for two weeks on the cheapest phone in use; fix what people find hard.
+2. UPI QR with the amount on the bill.
+3. Automatic second copy of the backup in other storage.
+4. Download only what changed instead of the whole copy.
+5. Bluetooth thermal printing.
+6. Push notices; then SMS/WhatsApp when an account exists.
+7. Fingerprint login.
+8. Bill reading from a photo.
+9. GST return files, checked with an accountant.
+10. More than one shop, more than one language.

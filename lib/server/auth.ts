@@ -1,24 +1,31 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
 import type { RowDataPacket } from 'mysql2/promise'
 import type { Me, Permission } from '@/lib/permissions'
+import { AuthError } from './errors'
+import { sha256 } from './hash'
 import { SHOP_ID, getPool, isDbConfigured } from './mysql'
 
 export const SESSION_COOKIE = 'ad_session'
 const SESSION_DAYS = 30
 
-export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
+/**
+ * Whoever makes the owner account owns the shop, so on a live server that needs the key from the server's own settings.
+ * 'missing' = a live server without a key: nobody can become the owner until it is set.
+ */
+export function setupKey(): 'none' | 'missing' | 'needed' {
+  if ((process.env.SETUP_KEY?.length ?? 0) >= 8) return 'needed'
+  return process.env.NODE_ENV === 'production' ? 'missing' : 'none'
+}
 
 function cookieOptions(expires: Date) {
   return {
     httpOnly: true,
     path: '/',
     expires,
-    // The v0 preview renders the app in a cross-site iframe; it needs SameSite=None in development.
-    ...(process.env.NODE_ENV === 'development'
-      ? { sameSite: 'none' as const, secure: true }
-      : { sameSite: 'lax' as const, secure: true }),
+    sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
   }
 }
 
@@ -96,7 +103,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
   }
 })
 
-export class AuthError extends Error {}
+export { AuthError }
 
 export async function requirePermission(permission: Permission) {
   const me = await getMe()

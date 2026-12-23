@@ -1,0 +1,28 @@
+# Security
+
+**Never stored:** OTP, UPI or ATM PIN, bank passwords, fingerprints, full Aadhaar. AEPS records take at most the last 4 digits. The app has no field for the others.
+
+| Risk | What the app does |
+|---|---|
+| A stranger claims a new shop | On a live server the owner account needs `SETUP_KEY`; only one can ever be made; tries are limited |
+| Guessing passwords | scrypt hashes; 5 wrong tries lock the account for 15 minutes; 20 from one address stop that address |
+| Stolen session | Random token kept only as a hash, `HttpOnly` + `Secure` + `SameSite=Lax` cookie, 30 days; owner or user can end other phones |
+| Another site using the cookie | Every write checks `Origin`; 403 otherwise |
+| Staff asking the API directly | Permission is checked on the server for each command, report, query and file. Cost and profit are not sent to phones that may not see them. Refusals are logged and shown to the owner |
+| Bad input | zod on every command, parameterised SQL everywhere, request size and rate limits |
+| Files | Stored outside the public folder with random names; real content decides the type (JPG, PNG, WebP, PDF, 5 MB); an operator can open papers of his own jobs only; each opening is logged; removed after 180 days (setting) |
+| Formula in an Excel/CSV export | Neutralised in CSV |
+| Page injection | Content-Security-Policy, no framing, `nosniff`, no HTML from data |
+| Backups | AES-256-GCM with `BACKUP_KEY`; a changed file or a wrong key is refused |
+| Lost phone | Optional PIN (5 wrong tries → login again); logout clears the phone's copy; the owner can end the session remotely |
+
+## Know this
+
+- The PIN stops a passer-by. It does not encrypt the data on the phone; use the phone's own screen lock as well.
+- A phone that is offline keeps its copy until it next connects, even if its session was ended.
+- Rate limits live in the server's memory: right for one server, not for several.
+- The app trusts `X-Forwarded-For` from its proxy. Do not expose the Node port directly to the internet.
+- Voice uses the browser's own speech service, which may send the sound to its maker (Google for Chrome).
+- No outside security audit has been done.
+
+If a phone is lost: Settings → PIN और पासवर्ड → end other phones, then change the password. If `BACKUP_KEY` leaks, change it and take a new backup; old files still open only with the old key.

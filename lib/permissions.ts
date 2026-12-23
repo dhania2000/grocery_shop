@@ -27,6 +27,12 @@ export type Permission =
   | 'user.manage'
   | 'audit.view'
   | 'data.export'
+  | 'document.view'
+  | 'backup.manage'
+  | 'accounting.manage'
+  | 'cash.approve'
+  | 'service.view_all'
+  | 'account.manage'
 
 export type Me = {
   id: number
@@ -41,18 +47,26 @@ export type Me = {
 export const ROUTE_PERMISSIONS: Record<Route['name'], Permission[]> = {
   home: [],
   more: [],
+  search: [],
+  sync: [],
+  notices: [],
+  settings: [],
   pos: ['sale.create'],
+  sales: ['sale.create', 'report.view'],
   khata: ['customer.manage', 'credit.create', 'credit.collect'],
   customer: ['customer.manage', 'credit.create', 'credit.collect'],
   services: ['service.manage'],
-  stock: ['product.manage', 'purchase.manage', 'product.view_cost'],
-  'add-product': ['product.manage'],
+  job: ['service.manage'],
+  stock: ['product.manage', 'purchase.manage', 'product.view_cost', 'stock.adjust'],
+  product: ['product.manage'],
   expense: ['expense.create'],
   today: ['report.view'],
-  banking: ['banking.manage'],
+  banking: ['banking.manage', 'settlement.manage'],
   suppliers: ['supplier.pay', 'purchase.manage'],
   purchase: ['purchase.manage'],
-  galla: ['cash.open_close'],
+  galla: ['cash.open_close', 'cash.approve'],
+  accounts: ['account.manage'],
+  reports: ['report.view', 'report.profit', 'accounting.manage', 'audit.view', 'settlement.manage', 'product.manage', 'supplier.pay'],
   staff: ['user.manage'],
 }
 

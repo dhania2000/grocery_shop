@@ -7,40 +7,44 @@ import { lineTotal, qtyForAmount, qtyLabel, rupees, toPaise, unitLabel } from '@
 import { cn } from '@/lib/utils'
 import { BigButton, Numpad, Sheet } from '../shared'
 
-const WEIGHTS = [100, 250, 500, 1000, 2000, 5000]
-const AMOUNTS = [10, 20, 50, 100, 200, 500]
+const WEIGHTS = [50, 100, 250, 500, 750, 1000, 1500, 2000, 5000]
+const AMOUNTS = [5, 10, 20, 50, 100, 200]
 
 export function QuantitySheet({
   product,
+  pricePaise,
+  precision,
   onClose,
   onAdd,
 }: {
   product: Product | null
+  pricePaise: number
+  precision: number
   onClose: () => void
-  onAdd: (p: Product, qtyBase: number) => void
+  onAdd: (p: Product, qtyBase: number, byAmount: boolean) => void
 }) {
   return (
     <Sheet open={!!product} onClose={onClose} title={product?.nameHi ?? ''}>
-      {product && <Body key={product.id} product={product} onAdd={onAdd} />}
+      {product && <Body key={product.uuid} product={product} price={pricePaise} precision={precision} onAdd={onAdd} />}
     </Sheet>
   )
 }
 
-function Body({ product, onAdd }: { product: Product; onAdd: (p: Product, qtyBase: number) => void }) {
+function Body({ product, price, precision, onAdd }: { product: Product; price: number; precision: number; onAdd: (p: Product, qtyBase: number, byAmount: boolean) => void }) {
   const loose = product.mode !== 'packed'
   const [tab, setTab] = useState<'qty' | 'amount'>('qty')
   const [qty, setQty] = useState(loose ? 1000 : 1)
   const [amount, setAmount] = useState('')
 
-  const qtyBase = tab === 'amount' ? qtyForAmount(toPaise(amount), product.pricePaise, product.mode) : qty
-  const total = lineTotal(product.pricePaise, qtyBase, product.mode)
+  const qtyBase = tab === 'amount' ? qtyForAmount(toPaise(amount), price, product.mode, precision) : qty
+  const total = lineTotal(price, qtyBase, product.mode)
   const step = loose ? 50 : 1
   const unit = product.mode === 'volume' ? 'मिली' : 'ग्राम'
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-lg text-muted-foreground">
-        भाव: <strong className="text-foreground">{rupees(product.pricePaise)}</strong> / {unitLabel(product)}
+        भाव: <strong className="text-foreground">{rupees(price)}</strong> / {unitLabel(product)}
       </p>
 
       {loose && (
@@ -79,6 +83,11 @@ function Body({ product, onAdd }: { product: Product; onAdd: (p: Product, qtyBas
               ))}
             </div>
           )}
+          {product.packQty && product.packLabel ? (
+            <button type="button" onClick={() => setQty(product.packQty!)} className={cn('min-h-14 rounded-2xl border-2 text-lg font-bold', qty === product.packQty ? 'border-primary bg-secondary' : 'bg-card')}>
+              1 {product.packLabel} ({qtyLabel(product, product.packQty)})
+            </button>
+          ) : null}
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted p-2">
             <button
               type="button"
@@ -88,9 +97,16 @@ function Body({ product, onAdd }: { product: Product; onAdd: (p: Product, qtyBas
             >
               <Minus className="size-7" aria-hidden="true" />
             </button>
-            <output aria-live="polite" className="font-heading text-3xl font-bold tabular">
-              {qtyLabel(product, qty)}
-            </output>
+            <label className="flex min-w-0 flex-1 flex-col items-center">
+              <input
+                inputMode="decimal"
+                aria-label={loose ? `मात्रा (${unit})` : 'कितने पीस'}
+                value={qty || ''}
+                onChange={(e) => setQty(Math.min(1e6, Number(e.target.value.replace(/[^\d.]/g, '')) || 0))}
+                className="w-full bg-transparent text-center font-heading text-3xl font-bold tabular outline-none"
+              />
+              <span aria-live="polite" className="text-base text-muted-foreground">{qtyLabel(product, qty)}</span>
+            </label>
             <button
               type="button"
               aria-label="बढ़ाएँ"
@@ -133,7 +149,7 @@ function Body({ product, onAdd }: { product: Product; onAdd: (p: Product, qtyBas
         </p>
       )}
 
-      <BigButton disabled={qtyBase <= 0 || total <= 0} onClick={() => onAdd(product, qtyBase)}>
+      <BigButton disabled={qtyBase <= 0 || total <= 0} onClick={() => onAdd(product, qtyBase, tab === 'amount')}>
         {`बिल में जोड़ें · ${rupees(total)}`}
       </BigButton>
     </div>

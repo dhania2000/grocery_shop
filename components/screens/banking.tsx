@@ -1,282 +1,168 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { toast } from 'sonner'
-import { BANK_STATUS, BANK_TYPES, db, type BankTxn, type BankTxnType } from '@/lib/db'
-import { addBankTxn, markSettled, setBankStatus } from '@/lib/finance'
-import { rupees, timeHi, toPaise, todayStart } from '@/lib/money'
-import { speak } from '@/lib/voice'
-import { cn } from '@/lib/utils'
-import { BigButton, Field, Numpad, ScreenHeader, Sheet, inputClass } from '../shared'
+import { commissionFor, istDate } from '@/lib/core'
+import { BANK_NEXT, BANK_STATUS, BANK_TYPES, db, type BankTxn, type BankTxnType } from '@/lib/db'
+import { addBankTxn, type Method } from '@/lib/actions'
+import { dateHi, fromPaise, rupees, timeHi, toPaise } from '@/lib/money'
+import { search } from '@/lib/search'
+import { post, useShop } from '@/lib/sync'
+import { Card, Check, Chips, Confirm, Empty, MethodPicker, Mobile, More, Note, Page, Row, Rs, SearchBox, Select, Text, useRun } from '../kit'
+import { useMe } from '../me'
+import { BigButton, Numpad, ScreenHeader, Sheet } from '../shared'
 
-const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : 'सेव नहीं हुआ')
+const waits = (t: BankTxn) => t.status === 'success' && ['aeps_withdrawal', 'micro_atm'].includes(t.type) && t.settledPaise < t.principalPaise
+type Tab = 'today' | 'stuck' | 'wait' | 'all'
 
 export function BankingScreen() {
-  const [type, setType] = useState<BankTxnType>('aeps_withdraw')
-  const [amount, setAmount] = useState('')
-  const [charge, setCharge] = useState('')
-  const [commission, setCommission] = useState('')
-  const [provider, setProvider] = useState('AEPS')
-  const [name, setName] = useState('')
-  const [last4, setLast4] = useState('')
-  const [settleTarget, setSettleTarget] = useState<BankTxn | null>(null)
-
-  const today = useLiveQuery(() => db.bankTxns.where('createdAt').aboveOrEqual(todayStart()).reverse().toArray(), [])
-  const unsettled = useLiveQuery(
-    () => db.bankTxns.filter((t) => t.status === 'success' && !t.settled && t.type === 'aeps_withdraw').toArray(),
-    [],
-  )
-
-  const cfg = BANK_TYPES[type]
-  const principal = type === 'balance' ? 0 : toPaise(amount)
-  const chargePaise = toPaise(charge)
-
-  const save = async (status: 'success' | 'pending') => {
-    try {
-      await addBankTxn({
-        type,
-        provider,
-        customerName: name,
-        refLast4: last4 || undefined,
-        principalPaise: principal,
-        chargePaise,
-        expectedCommissionPaise: toPaise(commission),
-        status,
-      })
-      if (status === 'success' && cfg.cash === 'out') {
-        toast.success(`ग्राहक को ${rupees(principal)} नकद दें`)
-        speak(`ग्राहक को ${Math.round(principal / 100)} रुपये दें`)
-      } else if (status === 'success' && cfg.cash === 'in') {
-        toast.success(`ग्राहक से ${rupees(principal + chargePaise)} लें`)
-        speak(`ग्राहक से ${Math.round((principal + chargePaise) / 100)} रुपये लें`)
-      } else {
-        toast.success(status === 'pending' ? 'रुका हुआ लिख लिया — पक्का होने पर बदलें' : 'लिख लिया')
-      }
-      setAmount('')
-      setCharge('')
-      setCommission('')
-      setName('')
-      setLast4('')
-    } catch (e) {
-      fail(e)
-    }
-  }
-
+  const list = useLiveQuery(() => db.bankTxns.orderBy('createdAt').reverse().toArray(), [])
+  const { can } = useMe()
+  const [q, setQ] = useState('')
+  const [tab, setTab] = useState<Tab>('today')
+  const [view, setView] = useState<'new' | 'settle' | 'rates' | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const today = istDate(Date.now())
+  const shown = useMemo(() => search((list ?? []).filter((t) => q || tab === 'all' || (tab === 'today' ? istDate(t.createdAt) === today : tab === 'stuck' ? ['pending', 'disputed', 'refund_pending'].includes(t.status) : waits(t))), q, (t) => [t.txnNo, t.rrn, t.customerName, t.mobile, t.refLast4]), [list, q, tab, today])
+  const due = (list ?? []).filter(waits).reduce((s, t) => s + t.principalPaise - t.settledPaise, 0)
+  const one = list?.find((t) => t.uuid === open)
   return (
-    <div className="flex flex-col">
-      <ScreenHeader title="पैसे निकालें / बैंक सेवा" back={{ name: 'home' }} />
-      <div className="flex flex-col gap-4 px-4 pt-4">
-        <p className="rounded-2xl bg-muted p-3 text-base leading-relaxed text-muted-foreground">
-          पहले बैंक पोर्टल पर लेन-देन करें। यहाँ सिर्फ हिसाब लिखा जाता है — असली पैसा पोर्टल से ही जाता है।
-        </p>
-
-        {unsettled && unsettled.length > 0 && (
-          <section className="rounded-3xl bg-accent p-5 text-accent-foreground">
-            <p>बैंक / पोर्टल से पैसा आना बाकी</p>
-            <p className="font-heading text-4xl font-extrabold tabular">
-              {rupees(unsettled.reduce((s, t) => s + t.principalPaise, 0))}
-            </p>
-            <p className="text-sm">{unsettled.length} लेन-देन</p>
-          </section>
-        )}
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {(Object.keys(BANK_TYPES) as BankTxnType[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={type === t}
-              onClick={() => setType(t)}
-              className={cn(
-                'min-h-14 rounded-2xl border-2 p-2 text-lg font-semibold leading-tight',
-                type === t ? 'border-primary bg-secondary' : 'bg-card',
-              )}
-            >
-              {BANK_TYPES[t].label}
-            </button>
-          ))}
-        </div>
-
-        {type !== 'balance' && (
-          <Numpad
-            label={cfg.cash === 'out' ? 'ग्राहक ने कितने निकाले?' : 'कितने रुपये का काम?'}
-            value={amount}
-            onChange={setAmount}
-          />
-        )}
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="ग्राहक से फीस (₹)">
-            <input
-              className={inputClass}
-              inputMode="decimal"
-              value={charge}
-              onChange={(e) => setCharge(e.target.value.replace(/[^\d.]/g, ''))}
-            />
-          </Field>
-          <Field label="मिलने वाला कमीशन (₹)">
-            <input
-              className={inputClass}
-              inputMode="decimal"
-              value={commission}
-              onChange={(e) => setCommission(e.target.value.replace(/[^\d.]/g, ''))}
-            />
-          </Field>
-          <Field label="ग्राहक का नाम">
-            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
-          </Field>
-          <Field label="आधार/खाते के आखिरी 4 अंक">
-            <input
-              className={inputClass}
-              inputMode="numeric"
-              value={last4}
-              maxLength={4}
-              onChange={(e) => setLast4(e.target.value.replace(/\D/g, ''))}
-            />
-          </Field>
-          <Field label="पोर्टल / कंपनी">
-            <input className={inputClass} value={provider} onChange={(e) => setProvider(e.target.value)} maxLength={60} />
-          </Field>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <BigButton disabled={type !== 'balance' && principal <= 0} onClick={() => save('success')}>
-            हो गया
-          </BigButton>
-          <BigButton variant="outline" disabled={type !== 'balance' && principal <= 0} onClick={() => save('pending')}>
-            रुका हुआ है
-          </BigButton>
-        </div>
-
-        {today && today.length > 0 && (
-          <section aria-labelledby="bank-today">
-            <h2 id="bank-today" className="mb-2 font-heading text-xl font-bold">
-              आज के लेन-देन
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {today.map((t) => (
-                <BankRow key={t.id} t={t} onSettle={() => setSettleTarget(t)} />
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {unsettled && unsettled.some((t) => t.createdAt < todayStart()) && (
-          <section aria-labelledby="bank-old">
-            <h2 id="bank-old" className="mb-2 font-heading text-xl font-bold">
-              पुराने — पैसा आना बाकी
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {unsettled
-                .filter((t) => t.createdAt < todayStart())
-                .map((t) => (
-                  <BankRow key={t.id} t={t} onSettle={() => setSettleTarget(t)} />
-                ))}
-            </ul>
-          </section>
-        )}
-      </div>
-
-      <Sheet open={!!settleTarget} onClose={() => setSettleTarget(null)} title="पोर्टल से पैसा आ गया">
-        {settleTarget && (
-          <SettleForm key={settleTarget.id} t={settleTarget} onDone={() => setSettleTarget(null)} />
-        )}
-      </Sheet>
+    <div>
+      <ScreenHeader title="पैसे निकालें / बैंक" back={{ name: 'home' }} />
+      <Page>
+        <Note>पैसे का असली लेन-देन कंपनी के पोर्टल पर करें। यहाँ सिर्फ उसका हिसाब लिखें।</Note>
+        {can('banking.manage') && <BigButton onClick={() => setView('new')}>+ लेन-देन लिखें</BigButton>}
+        {can('settlement.manage') && <section className="flex items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-sm"><div><p className="text-muted-foreground">कंपनी से आना बाकी</p><p className="font-heading text-3xl font-extrabold tabular">{rupees(due)}</p></div><BigButton variant="accent" disabled={!due} onClick={() => setView('settle')}>पैसा आ गया</BigButton></section>}
+        <SearchBox value={q} onChange={setQ} placeholder="नाम, RRN या नंबर" />
+        <Chips label="कौन से" options={[['today', 'आज'], ['stuck', 'रुके / शिकायत'], ['wait', 'पैसा आना बाकी'], ['all', 'सब']]} value={tab} onChange={setTab} />
+        <More list={shown}>{(t) => <Row key={t.uuid} title={BANK_TYPES[t.type].label} sub={[t.txnNo ?? 'भेजना बाकी', t.customerName, t.refLast4 && `••${t.refLast4}`, timeHi(t.createdAt)].filter(Boolean).join(' · ')} right={rupees(t.principalPaise)} rightSub={`${BANK_STATUS[t.status]}${waits(t) ? ' · पैसा बाकी' : ''}`} tone={['failed', 'disputed', 'refund_pending'].includes(t.status) ? 'bad' : undefined} onClick={() => setOpen(t.uuid)} />}</More>
+        {list && !shown.length && <Empty>यहाँ कोई लेन-देन नहीं</Empty>}
+        {can('settlement.manage') && <BigButton variant="outline" onClick={() => setView('rates')}>कंपनियाँ और कमीशन</BigButton>}
+      </Page>
+      <Sheet open={view === 'new'} onClose={() => setView(null)} title="लेन-देन लिखें">{view === 'new' && <New onDone={() => setView(null)} />}</Sheet>
+      <Sheet open={view === 'settle'} onClose={() => setView(null)} title="कंपनी से पैसा आया">{view === 'settle' && <Settle list={(list ?? []).filter((t) => waits(t) && t.txnNo)} onDone={() => setView(null)} />}</Sheet>
+      <Sheet open={view === 'rates'} onClose={() => setView(null)} title="कंपनियाँ और कमीशन">{view === 'rates' && <Rates />}</Sheet>
+      <Sheet open={!!one} onClose={() => setOpen(null)} title={one ? BANK_TYPES[one.type].label : ''}>{one && <Detail t={one} />}</Sheet>
     </div>
   )
 }
 
-function BankRow({ t, onSettle }: { t: BankTxn; onSettle: () => void }) {
-  const change = async (s: 'success' | 'failed' | 'reversed') => {
-    try {
-      await setBankStatus(t.id!, s)
-      toast.success(`${t.txnNo}: ${BANK_STATUS[s]}`)
-    } catch (e) {
-      fail(e)
-    }
-  }
+function New({ onDone }: { onDone: () => void }) {
+  const shop = useShop()
+  const [type, setType] = useState<BankTxnType>('aeps_withdrawal')
+  const [amount, setAmount] = useState('')
+  const [charge, setCharge] = useState('')
+  const [com, setCom] = useState<string | null>(null)
+  const [prov, setProv] = useState('')
+  const [name, setName] = useState('')
+  const [mobile, setMobile] = useState('')
+  const [last4, setLast4] = useState('')
+  const [rrn, setRrn] = useState('')
+  const [status, setStatus] = useState<'success' | 'pending' | 'failed'>('success')
+  const [via, setVia] = useState<'cash' | 'upi'>('cash')
+  const [busy, run] = useRun()
+  const providers = (shop?.providers ?? []).filter((p) => p.active)
+  const best = [...providers].sort((a, b) => { const o = (x: { type: string }) => { const i = BANK_TYPES[type].providers.indexOf(x.type); return i < 0 ? 99 : i }; return o(a) - o(b) })
+  const provider = providers.find((p) => String(p.id) === prov) ?? best[0]
+  const p = toPaise(amount)
+  const auto = provider && shop ? commissionFor(shop.rates, provider.id, type, p, istDate(Date.now())) : null
+  const commission = com !== null ? toPaise(com) : auto ?? 0
+  const dir = BANK_TYPES[type].cash
+  if (shop && !provider) return <Empty>पहले "कंपनियाँ और कमीशन" में कंपनी जोड़ें</Empty>
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-card p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-lg font-semibold">
-            {BANK_TYPES[t.type].label}
-            {t.customerName && ` · ${t.customerName}`}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {t.txnNo} · {timeHi(t.createdAt)}
-            {t.refLast4 && ` · XXXX${t.refLast4}`} · खुद लिखा
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="font-heading text-xl font-bold tabular">{rupees(t.principalPaise)}</p>
-          <p
-            className={cn(
-              'text-sm font-bold',
-              t.status === 'success' && 'text-primary',
-              (t.status === 'failed' || t.status === 'reversed') && 'text-destructive',
-              t.status === 'pending' && 'text-accent-foreground',
-            )}
-          >
-            {BANK_STATUS[t.status]}
-            {t.settled && ' · पैसा आ गया'}
-          </p>
-        </div>
-      </div>
-      {t.status === 'pending' && (
-        <div className="grid grid-cols-2 gap-2">
-          <BigButton className="min-h-12 text-lg" onClick={() => change('success')}>
-            हो गया
-          </BigButton>
-          <BigButton variant="danger" className="min-h-12 text-lg" onClick={() => change('failed')}>
-            फेल हुआ
-          </BigButton>
-        </div>
-      )}
-      {t.status === 'success' && !t.settled && t.type === 'aeps_withdraw' && (
-        <div className="grid grid-cols-2 gap-2">
-          <BigButton variant="accent" className="min-h-12 text-lg" onClick={onSettle}>
-            पैसा आ गया
-          </BigButton>
-          <BigButton variant="outline" className="min-h-12 text-lg" onClick={() => change('reversed')}>
-            वापस हुआ
-          </BigButton>
-        </div>
-      )}
-    </li>
+    <div className="flex flex-col gap-4">
+      <Chips label="क्या काम" options={(Object.keys(BANK_TYPES) as BankTxnType[]).map((t) => [t, BANK_TYPES[t].label] as const)} value={type} onChange={(t) => { setType(t); setProv('') }} />
+      {type !== 'aeps_balance' && <Numpad label="रकम" value={amount} onChange={setAmount} />}
+      <Chips label="हुआ या नहीं" options={[['success', 'हो गया'], ['pending', 'रुका हुआ'], ['failed', 'फेल']]} value={status} onChange={setStatus} />
+      <Text label="RRN / रसीद नंबर" value={rrn} onChange={(v) => setRrn(v.replace(/[^A-Za-z0-9-]/g, '').slice(0, 40))} />
+      <Text label="आधार / खाते के आखिरी 4 अंक" inputMode="numeric" value={last4} onChange={(v) => setLast4(v.replace(/\D/g, '').slice(0, 4))} />
+      <Rs label="ग्राहक से फीस ली" value={charge} onChange={setCharge} />
+      <details className="rounded-2xl border-2 p-3"><summary className="min-h-10 cursor-pointer text-lg font-semibold">और जानकारी</summary><div className="mt-3 flex flex-col gap-4">
+        <Select label="कंपनी" value={String(provider?.id ?? '')} onChange={setProv}>{best.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
+        <Rs label={`कमीशन (अंदाज़ा${auto !== null ? ', रेट से' : ''})`} value={com ?? fromPaise(auto)} onChange={setCom} />
+        <Text label="ग्राहक का नाम" value={name} onChange={setName} mic /><Mobile value={mobile} onChange={setMobile} />
+        {dir !== 'none' && <Chips label="ग्राहक ने पैसे" options={[['cash', 'नकद'], ['upi', 'UPI']]} value={via} onChange={setVia} />}
+      </div></details>
+      {status === 'success' && p > 0 && <p className="text-lg">{dir === 'out' ? `गल्ले से ${rupees(p)} जाएगा और कंपनी से वापस आएगा।` : dir === 'in' ? `ग्राहक से ${rupees(p + toPaise(charge))} मिलेगा, ${rupees(p)} वॉलेट से घटेगा।` : ''} कमाई सिर्फ फीस और कमीशन है।</p>}
+      <p className="text-sm text-muted-foreground">OTP, PIN, अंगूठे का निशान या पूरा आधार नंबर कभी न लिखें।</p>
+      <BigButton disabled={busy || (type !== 'aeps_balance' && p <= 0)} onClick={async () => { if (await run(() => addBankTxn({ type, providerId: provider!.id, provider: provider!.name, customerName: name, mobile, refLast4: last4, rrn, principalPaise: p, chargePaise: toPaise(charge), expectedCommissionPaise: commission, status, paidVia: via }), 'लिख लिया')) onDone() }}>सेव करें</BigButton>
+    </div>
   )
 }
 
-function SettleForm({ t, onDone }: { t: BankTxn; onDone: () => void }) {
-  const [commission, setCommission] = useState(String(t.expectedCommissionPaise / 100))
+const WORD = { success: 'हो गया', failed: 'फेल हुआ', reversed: 'पैसा वापस आ गया (रिवर्स)', disputed: 'शिकायत दर्ज की', refunded: 'ग्राहक को लौटा दिया' } as const
+function Detail({ t }: { t: BankTxn }) {
+  const [to, setTo] = useState<keyof typeof WORD | null>(null)
+  const [note, setNote] = useState('')
+  const next = BANK_NEXT[t.status] as (keyof typeof WORD)[]
   return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={async (e) => {
-        e.preventDefault()
-        try {
-          await markSettled(t.id!, toPaise(commission))
-          toast.success('पैसा आने का हिसाब हो गया')
-          onDone()
-        } catch (err) {
-          fail(err)
-        }
-      }}
-    >
-      <p className="text-lg">
-        {t.txnNo} — {rupees(t.principalPaise)} बैंक / वॉलेट में आ गए?
-      </p>
-      <Field label="असल में मिला कमीशन (₹)">
-        <input
-          autoFocus
-          className={inputClass}
-          inputMode="decimal"
-          value={commission}
-          onChange={(e) => setCommission(e.target.value.replace(/[^\d.]/g, ''))}
-        />
-      </Field>
-      <BigButton type="submit">हाँ, पैसा आ गया</BigButton>
-    </form>
+    <div className="flex flex-col gap-3">
+      <p className="font-heading text-4xl font-extrabold tabular">{rupees(t.principalPaise)}</p>
+      <p className="text-lg">{BANK_STATUS[t.status]} · {t.provider} · {timeHi(t.createdAt)}</p>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-lg"><dt>नंबर</dt><dd className="text-right">{t.txnNo ?? 'भेजना बाकी'}</dd>{t.rrn && <><dt>RRN</dt><dd className="break-all text-right">{t.rrn}</dd></>}<dt>ग्राहक फीस</dt><dd className="text-right">{rupees(t.chargePaise)}</dd><dt>कमीशन (अंदाज़ा)</dt><dd className="text-right">{rupees(t.expectedCommissionPaise)}</dd><dt>कमीशन मिला</dt><dd className="text-right">{t.actualCommissionPaise === null ? 'अभी नहीं' : rupees(t.actualCommissionPaise)}</dd>{waits(t) && <><dt>पैसा आना बाकी</dt><dd className="text-right font-bold">{rupees(t.principalPaise - t.settledPaise)}</dd></>}</dl>
+      {t.note && <Note>{t.note}</Note>}
+      <p className="text-sm text-muted-foreground">यह कर्मचारी का लिखा हुआ है, कंपनी से अपने-आप जाँचा हुआ नहीं।</p>
+      {t.txnNo && next.map((s) => <BigButton key={s} variant={s === 'success' ? 'primary' : 'outline'} onClick={() => setTo(s)}>{WORD[s]}</BigButton>)}
+      <Confirm open={!!to} onClose={() => setTo(null)} title={to ? WORD[to] : ''} yes="हाँ, पक्का" onYes={() => post('banking.status', { txnUuid: t.uuid, status: to!, note: note || null })}><Text label="नोट (शिकायत नंबर आदि)" value={note} onChange={setNote} /></Confirm>
+    </div>
+  )
+}
+
+function Settle({ list, onDone }: { list: BankTxn[]; onDone: () => void }) {
+  const providers = [...new Map(list.map((t) => [t.providerId, t.provider]))]
+  const [prov, setProv] = useState(String(providers[0]?.[0] ?? ''))
+  const mine = list.filter((t) => String(t.providerId) === prov)
+  const [off, setOff] = useState<Record<string, boolean>>({})
+  const [paid, setPaid] = useState<Record<string, string>>({})
+  const [m, setM] = useState<Method>({ method: 'upi' })
+  const [com, setCom] = useState<string | null>(null)
+  const [tds, setTds] = useState('')
+  const [cut, setCut] = useState('')
+  const [ref, setRef] = useState('')
+  const [busy, run] = useRun()
+  const chosen = mine.filter((t) => !off[t.uuid])
+  const principal = (t: BankTxn) => (paid[t.uuid] === undefined ? t.principalPaise - t.settledPaise : Math.min(toPaise(paid[t.uuid]), t.principalPaise - t.settledPaise))
+  const expected = chosen.reduce((s, t) => s + (t.actualCommissionPaise ? 0 : t.expectedCommissionPaise), 0)
+  const commission = com === null ? expected : toPaise(com)
+  const total = chosen.reduce((s, t) => s + principal(t), 0) + commission - toPaise(tds) - toPaise(cut)
+  /** Commission arrives as one sum; share it by expected amounts so every record knows its own part. */
+  const items = () => { let left = commission; return chosen.map((t, i) => { const c = i === chosen.length - 1 ? left : Math.min(left, Math.floor(expected ? (commission * (t.actualCommissionPaise ? 0 : t.expectedCommissionPaise)) / expected : commission / chosen.length)); left -= c; return { txnUuid: t.uuid, principalPaise: principal(t), commissionPaise: c } }) }
+  return (
+    <div className="flex flex-col gap-4">
+      {providers.length > 1 && <Chips label="कंपनी" options={providers.map(([i, n]) => [String(i), n] as const)} value={prov} onChange={setProv} />}
+      <p className="text-lg">जिनका पैसा आया, उन पर निशान रखें।</p>
+      {mine.map((t) => <div key={t.uuid} className="rounded-2xl border-2 p-3"><Check label={`${t.txnNo} · ${dateHi(t.createdAt)} · ${rupees(t.principalPaise - t.settledPaise)}`} checked={!off[t.uuid]} onChange={(v) => setOff({ ...off, [t.uuid]: !v })} />{!off[t.uuid] && <Rs label="इसमें से आया" value={paid[t.uuid] ?? fromPaise(t.principalPaise - t.settledPaise)} onChange={(v) => setPaid({ ...paid, [t.uuid]: v })} />}</div>)}
+      <div className="grid grid-cols-2 gap-3"><Rs label="कमीशन मिला" value={com ?? fromPaise(expected)} onChange={setCom} /><Rs label="TDS कटा" value={tds} onChange={setTds} /><Rs label="दूसरा कटा" value={cut} onChange={setCut} /></div>
+      <MethodPicker label="कहाँ आया" value={m} onChange={setM} only={['upi', 'bank', 'wallet']} />
+      <Text label="UTR / रेफरेंस" value={ref} onChange={setRef} />
+      <p className="flex justify-between font-heading text-2xl font-bold"><span>खाते में आया</span><span className="tabular">{rupees(total)}</span></p>
+      <BigButton disabled={busy || !chosen.length || total < 0} onClick={async () => { if (await run(() => post('banking.settle', { items: items(), account: m as Method & { method: 'upi' | 'bank' | 'wallet' }, chargesPaise: toPaise(cut), tdsPaise: toPaise(tds), referenceNo: ref || null }), 'हिसाब हो गया')) onDone() }}>हाँ, इतना आ गया</BigButton>
+    </div>
+  )
+}
+
+type PType = 'aeps' | 'dmt' | 'micro_atm' | 'bill_pay' | 'recharge' | 'csc_wallet' | 'emitra_wallet' | 'other'
+const PTYPE: Record<string, string> = { aeps: 'AEPS', dmt: 'पैसे भेजना', micro_atm: 'माइक्रो ATM', bill_pay: 'बिल', recharge: 'रिचार्ज', csc_wallet: 'CSC वॉलेट', emitra_wallet: 'ई-मित्र वॉलेट', other: 'दूसरा' }
+function Rates() {
+  const shop = useShop()
+  const [name, setName] = useState('')
+  const [type, setType] = useState('aeps')
+  const [r, setR] = useState({ prov: '', type: 'aeps_withdrawal', min: '', max: '', fixed: '', pct: '', cap: '' })
+  const [busy, run] = useRun()
+  const set = (k: keyof typeof r) => (v: string) => setR({ ...r, [k]: v })
+  const names = new Map(shop?.providers.map((p) => [p.id, p.name]))
+  const today = istDate(Date.now())
+  return (
+    <div className="flex flex-col gap-4">
+      <Card title="कंपनियाँ">{shop?.providers.map((p) => <Row key={p.id} title={p.name} sub={PTYPE[p.type]} right={<span className="text-base">{p.active ? 'चालू' : 'बंद'}</span>} onClick={() => void run(() => post('provider.save', { id: p.id, name: p.name, type: p.type as PType, active: !p.active }), 'बदल गया')} />)}
+        <Text label="नई कंपनी" value={name} onChange={setName} /><Select label="किस काम की" value={type} onChange={setType}>{Object.entries(PTYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select><BigButton variant="outline" disabled={busy || !name.trim()} onClick={async () => { if (await run(() => post('provider.save', { name, type: type as PType }), 'जुड़ गई')) setName('') }}>जोड़ें</BigButton></Card>
+      <Card title="कमीशन के रेट">
+        {shop?.rates.filter((x) => !x.validTo || x.validTo >= today).map((x) => <Row key={x.id} title={`${names.get(x.providerId)} · ${BANK_TYPES[x.txnType as BankTxnType]?.label ?? x.txnType}`} sub={`${rupees(x.minPaise)} से ${x.maxPaise ? rupees(x.maxPaise) : 'ऊपर'} · ${dateHi(x.validFrom)} से`} right={[x.fixedPaise ? rupees(x.fixedPaise) : '', x.rateBp ? `${x.rateBp / 100}%` : ''].filter(Boolean).join(' + ')} rightSub={x.capPaise ? `${rupees(x.capPaise)} तक` : undefined} />)}
+        <Select label="कंपनी" value={r.prov} onChange={set('prov')}><option value="">चुनें</option>{shop?.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
+        <Select label="काम" value={r.type} onChange={set('type')}>{Object.entries(BANK_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select>
+        <div className="grid grid-cols-2 gap-3"><Rs label="कम से कम रकम" value={r.min} onChange={set('min')} /><Rs label="ज़्यादा से ज़्यादा" value={r.max} onChange={set('max')} placeholder="कोई सीमा नहीं" /><Rs label="हर बार" value={r.fixed} onChange={set('fixed')} /><Text label="प्रतिशत %" inputMode="decimal" value={r.pct} onChange={(v) => set('pct')(v.replace(/[^\d.]/g, ''))} /><Rs label="अधिकतम कमीशन" value={r.cap} onChange={set('cap')} placeholder="कोई सीमा नहीं" /></div>
+        <BigButton disabled={busy || !r.prov || (!toPaise(r.fixed) && !Number(r.pct))} onClick={async () => { if (await run(() => post('rate.save', { providerId: Number(r.prov), txnType: r.type, minPaise: toPaise(r.min), maxPaise: toPaise(r.max) || null, fixedPaise: toPaise(r.fixed), rateBp: Math.round(Number(r.pct || 0) * 100), capPaise: toPaise(r.cap) || null, validFrom: today }), 'रेट सेव हो गया')) setR({ ...r, min: '', max: '', fixed: '', pct: '', cap: '' }) }}>रेट जोड़ें</BigButton>
+      </Card>
+    </div>
   )
 }

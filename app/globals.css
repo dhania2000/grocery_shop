@@ -81,3 +81,51 @@
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* High contrast and "no movement", chosen in Settings or by the phone itself. */
+.contrast {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0 0 0);
+  --muted-foreground: oklch(0.25 0 0);
+  --border: oklch(0.35 0 0);
+  --input: oklch(0.3 0 0);
+  --primary: oklch(0.33 0.09 162);
+  --destructive: oklch(0.42 0.19 27);
+}
+.still *,
+.still *::before {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Only the receipt or report goes to the printer. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    margin: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

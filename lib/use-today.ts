@@ -1,92 +1,34 @@
 'use client'
 
 import { useLiveQuery } from 'dexie-react-hooks'
+import { istDate, JOB_CLOSED } from './core'
 import { db } from './db'
-import { bankCash } from './finance'
-import { todayStart } from './money'
+import { getRef } from './sync'
 
+/** Today at a glance. Counts come from this phone; profit is what the server's books say. */
 export function useTodaySummary() {
   return useLiveQuery(async () => {
-    const since = todayStart()
-    const [sales, expenses, services, ledger, customers, products, bank, purchases, supplierLedger, suppliers, session, allBank] =
-      await Promise.all([
-        db.sales.where('createdAt').aboveOrEqual(since).toArray(),
-        db.expenses.where('createdAt').aboveOrEqual(since).toArray(),
-        db.services.where('createdAt').aboveOrEqual(since).toArray(),
-        db.ledger.where('createdAt').aboveOrEqual(since).toArray(),
-        db.customers.toArray(),
-        db.products.toArray(),
-        db.bankTxns.where('createdAt').aboveOrEqual(since).toArray(),
-        db.purchases.where('createdAt').aboveOrEqual(since).toArray(),
-        db.supplierLedger.where('createdAt').aboveOrEqual(since).toArray(),
-        db.suppliers.toArray(),
-        db.cashSessions.where('day').equals(since).first(),
-        db.bankTxns.toArray(),
-      ])
-    const sum = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((s, x) => s + f(x), 0)
-
-    const salesPaise = sum(sales, (s) => s.totalPaise)
-    const grossProfitPaise = sum(sales, (s) =>
-      s.items.reduce((t, l) => t + (l.lineCostPaise === null ? 0 : l.linePaise - l.lineCostPaise), 0),
-    )
-    const unverified = sales.some((s) => s.hasUnverifiedCost)
-    const serviceIncomePaise = sum(services, (j) => j.chargePaise)
-    const okBank = bank.filter((t) => t.status === 'success')
-    const bankChargePaise = sum(okBank, (t) => t.chargePaise)
-    const commissionConfirmedPaise = sum(okBank, (t) => t.actualCommissionPaise ?? 0)
-    const businessExpensePaise = sum(expenses.filter((e) => !e.personal), (e) => e.amountPaise)
-    const personalExpensePaise = sum(expenses.filter((e) => e.personal), (e) => e.amountPaise)
-    const collections = ledger.filter((l) => l.kind === 'payment')
-    const supplierCashPaid = sum(
-      supplierLedger.filter((e) => e.kind === 'payment' && e.method === 'cash' && !e.purchaseId),
-      (e) => e.amountPaise,
-    )
-
-    const bankFlows = bank.map(bankCash)
-    const cashIn = {
-      sales: sum(sales, (s) => s.cashPaise),
-      collections: sum(collections.filter((l) => l.method === 'cash'), (l) => l.amountPaise),
-      services: sum(services, (j) => j.paidPaise),
-      bank: sum(bankFlows, (f) => f.in),
-    }
-    const cashOut = {
-      expenses: sum(expenses.filter((e) => e.method === 'cash'), (e) => e.amountPaise),
-      purchases: sum(purchases, (p) => p.cashPaise),
-      suppliers: supplierCashPaid,
-      bank: sum(bankFlows, (f) => f.out),
-    }
-    const cashInTotal = Object.values(cashIn).reduce((a, b) => a + b, 0)
-    const cashOutTotal = Object.values(cashOut).reduce((a, b) => a + b, 0)
-
-    const pendingSettle = allBank.filter((t) => t.status === 'success' && !t.settled && t.type === 'aeps_withdraw')
-
+    const day = istDate(Date.now())
+    const since = Date.parse(`${day}T00:00:00+05:30`)
+    const today = <T,>(t: { where: (k: string) => any }) => t.where('createdAt').aboveOrEqual(since).toArray() as Promise<T[]>
+    const [sales, expenses, ledger, customers, products, suppliers, bank, jobs, box, sessions, ref, purchases] = await Promise.all([
+      today<import('./db').Sale>(db.sales as any), today<import('./db').Expense>(db.expenses as any), today<import('./db').LedgerEntry>(db.ledger as any), db.customers.toArray(), db.products.toArray(), db.suppliers.toArray(), db.bankTxns.toArray(), db.services.toArray(), db.outbox.where('state').equals('pending').toArray(), db.cashSessions.toArray(), getRef(), today<import('./db').Purchase>(db.purchases as any),
+    ])
+    const sum = <T,>(l: T[], f: (x: T) => number) => l.reduce((s, x) => s + f(x), 0)
+    const live = sales.filter((s) => s.status !== 'voided')
+    const session = sessions.find((s) => s.day === day) ?? null
     return {
-      bills: sales.length,
-      salesPaise,
-      grossProfitPaise,
-      unverified,
-      serviceIncomePaise,
-      bankChargePaise,
-      commissionConfirmedPaise,
-      creditGivenPaise: sum(ledger.filter((l) => l.kind === 'credit'), (l) => l.amountPaise),
-      collectedPaise: sum(collections, (l) => l.amountPaise),
-      upiPaise: sum(sales, (s) => s.upiPaise) + sum(collections.filter((l) => l.method === 'upi'), (l) => l.amountPaise),
-      businessExpensePaise,
-      personalExpensePaise,
-      purchasePaise: sum(purchases, (p) => p.totalPaise),
-      netProfitPaise:
-        grossProfitPaise + serviceIncomePaise + bankChargePaise + commissionConfirmedPaise - businessExpensePaise,
-      cashIn,
-      cashOut,
-      cashNetPaise: cashInTotal - cashOutTotal,
-      session: session ?? null,
-      expectedCashPaise: session ? session.openingPaise + cashInTotal - cashOutTotal : null,
-      outstandingPaise: sum(customers.filter((c) => c.balancePaise > 0), (c) => c.balancePaise),
-      supplierDuePaise: sum(suppliers.filter((s) => s.balancePaise > 0), (s) => s.balancePaise),
-      pendingSettlePaise: sum(pendingSettle, (t) => t.principalPaise),
-      pendingBank: allBank.filter((t) => t.status === 'pending').length,
-      lowStock: products.filter((p) => p.stock <= p.minStock).length,
-      pendingServices: await db.services.where('status').notEqual('delivered').count(),
+      bills: live.length, salesPaise: sum(live, (s) => s.totalPaise), cashPaise: sum(live, (s) => s.cashPaise), upiPaise: sum(live, (s) => s.upiPaise), creditPaise: sum(live, (s) => s.creditPaise),
+      collectedPaise: sum(ledger.filter((l) => l.txnType === 'payment'), (l) => l.amountPaise), quickCreditPaise: sum(ledger.filter((l) => l.txnType === 'quick_credit'), (l) => l.amountPaise),
+      expensePaise: sum(expenses.filter((e) => e.kind === 'business'), (e) => e.amountPaise), personalPaise: sum(expenses.filter((e) => e.kind === 'personal'), (e) => e.amountPaise), purchasePaise: sum(purchases, (p) => p.totalPaise),
+      serviceIncomePaise: sum(jobs.filter((j) => j.createdAt >= since && !['cancelled', 'refunded'].includes(j.status)), (j) => j.chargePaise + j.otherPaise),
+      outstandingPaise: sum(customers, (c) => Math.max(0, c.balancePaise)), supplierDuePaise: sum(suppliers, (s) => Math.max(0, s.balancePaise)),
+      lowStock: products.filter((p) => p.active && p.minStock > 0 && p.stock <= p.minStock).length, expired: products.filter((p) => p.expiredQty > 0).length,
+      pendingJobs: jobs.filter((j) => !JOB_CLOSED.includes(j.status)).length, stuckBank: bank.filter((t) => ['pending', 'disputed', 'refund_pending'].includes(t.status)).length,
+      settlePaise: sum(bank.filter((t) => t.status === 'success' && ['aeps_withdrawal', 'micro_atm'].includes(t.type)), (t) => t.principalPaise - t.settledPaise),
+      session, sessionOpen: !!session && !session.closedAt,
+      cashNowPaise: ref?.cashNowPaise == null ? null : ref.cashNowPaise + sum(box, (o) => o.cash),
+      profit: ref?.profit?.day === day ? ref.profit : null, unsent: box.length, unread: ref?.notifications.filter((n) => !n.isRead).length ?? 0, reviews: ref?.reviews.length ?? 0,
     }
-  })
+  }, [])
 }

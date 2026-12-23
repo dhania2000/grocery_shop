@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { LoginForm, SetupOwnerForm } from '@/components/auth/auth-forms'
-import { getMe, ownerExists } from '@/lib/server/auth'
+import { getMe, ownerExists, setupKey } from '@/lib/server/auth'
 import { isDbConfigured } from '@/lib/server/mysql'
 
+export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'लॉगिन – अपनी दुकान' }
 
 export default async function LoginPage() {
@@ -30,9 +31,18 @@ export default async function LoginPage() {
         </p>
       </header>
       <section className="w-full max-w-md rounded-3xl bg-card p-6 shadow-sm">
-        {!configured || dbError ? <DbSetupHelp unreachable={dbError} /> : hasOwner ? <LoginForm /> : <SetupOwnerForm />}
+        {!configured || dbError ? <DbSetupHelp unreachable={dbError} /> : hasOwner ? <LoginForm /> : setupKey() === 'missing' ? <KeyHelp /> : <SetupOwnerForm needKey={setupKey() === 'needed'} />}
       </section>
     </main>
+  )
+}
+
+function KeyHelp() {
+  return (
+    <div className="flex flex-col gap-3 text-base leading-relaxed">
+      <p className="font-heading text-2xl font-bold">पहले सेटअप कोड रखें</p>
+      <p>ताकि कोई और आपकी दुकान का मालिक न बन जाए, सर्वर पर <code className="font-mono text-sm">SETUP_KEY</code> में अपना गुप्त कोड (8 या ज़्यादा अक्षर) रखें और ऐप दोबारा चालू करें।</p>
+    </div>
   )
 }
 
@@ -47,13 +57,13 @@ function DbSetupHelp({ unreachable }: { unreachable: boolean }) {
       </p>
       <ol className="flex list-decimal flex-col gap-2 pl-5">
         <li>
-          अपने MySQL में <code className="font-mono text-sm">database/apni_dukaan.sql</code> फ़ाइल Import करें।
-        </li>
-        <li>
           सर्वर पर <code className="font-mono text-sm">DATABASE_URL</code> सेट करें:
           <code className="mt-1 block break-all rounded-xl bg-muted p-2 font-mono text-sm">
             mysql://USER:PASSWORD@HOST:3306/DATABASE
           </code>
+        </li>
+        <li>
+          सर्वर पर <code className="font-mono text-sm">pnpm db:migrate</code> चलाएँ, इससे सारी टेबल बन जाएँगी।
         </li>
         <li>ऐप दोबारा चालू करें।</li>
       </ol>

@@ -38,13 +38,29 @@ export function Sheet({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
   useEffect(() => {
     if (!open) return
+    const from = document.activeElement as HTMLElement | null
     ref.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      const sheets = document.querySelectorAll('[role=dialog]')
+      if (sheets[sheets.length - 1] !== ref.current) return
+      if (e.key === 'Escape') return close.current()
+      if (e.key !== 'Tab') return
+      const items = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled),input,select,textarea,a[href]')].filter((x) => x.offsetParent)
+      const edge = e.shiftKey ? items[0] : items[items.length - 1]
+      if (document.activeElement === edge || (e.shiftKey && document.activeElement === ref.current)) { e.preventDefault(); (e.shiftKey ? items[items.length - 1] : items[0])?.focus() }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (document.querySelectorAll('[role=dialog]').length <= 1) document.body.style.overflow = ''
+      from?.focus?.()
+    }
+  }, [open])
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">

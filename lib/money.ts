@@ -63,3 +63,7 @@ export function timeHi(ts: number) {
     minute: '2-digit',
   })
 }
+
+export const priceUnit = (p: Pick<Product, 'mode'>) => (p.mode === 'packed' ? 'पीस' : p.mode === 'volume' ? 'लीटर' : 'किलो')
+export const dateHi = (d: string | number | null | undefined) => (d ? new Date(typeof d === 'string' ? `${d.slice(0, 10)}T12:00:00+05:30` : d).toLocaleDateString('hi-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }) : '')
+export const fromPaise = (p?: number | null) => (p ? String(p / 100) : '')

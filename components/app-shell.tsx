@@ -1,131 +1,128 @@
 'use client'
 
-import { useCallback, useState } from 'react'
-import { BookOpen, Home, LayoutGrid, Lock, Monitor, ShoppingBasket } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { BookOpen, Home, LayoutGrid, Lock, Mic, Monitor, ShoppingBasket } from 'lucide-react'
 import { canRoute, type Me } from '@/lib/permissions'
-import { NavContext, type Route } from './nav'
+import { loadPrefs } from '@/lib/prefs'
+import { startSync } from '@/lib/sync'
+import { cn } from '@/lib/utils'
+import { Assistant } from './assistant'
+import { PinLock } from './lock'
 import { MeContext } from './me'
-import { HomeScreen } from './screens/home'
-import { PosScreen } from './screens/pos'
-import { KhataScreen } from './screens/khata'
-import { CustomerScreen } from './screens/customer'
-import { ServicesScreen } from './screens/services'
-import { MoreScreen } from './screens/more'
-import { StockScreen } from './screens/stock'
-import { AddProductScreen } from './screens/add-product'
-import { ExpenseScreen } from './screens/expense'
-import { TodayScreen } from './screens/today'
+import { NavContext, type Route } from './nav'
+import { AccountsScreen } from './screens/accounts'
 import { BankingScreen } from './screens/banking'
-import { SuppliersScreen } from './screens/suppliers'
-import { PurchaseScreen } from './screens/purchase'
+import { CustomerScreen } from './screens/customer'
+import { ExpenseScreen } from './screens/expense'
 import { GallaScreen } from './screens/galla'
+import { HomeScreen, MoreScreen, SyncBadge } from './screens/home'
+import { NoticesScreen, SyncScreen } from './screens/inbox'
+import { KhataScreen } from './screens/khata'
+import { PosScreen } from './screens/pos'
+import { ProductScreen } from './screens/product'
+import { PurchaseScreen } from './screens/purchase'
+import { ReportsScreen } from './screens/reports'
+import { SalesScreen } from './screens/sales'
+import { SearchScreen } from './screens/search'
+import { JobScreen, ServicesScreen } from './screens/services'
+import { SettingsScreen } from './screens/settings'
 import { StaffScreen } from './screens/staff'
+import { StockScreen } from './screens/stock'
+import { SuppliersScreen } from './screens/suppliers'
+import { TodayScreen } from './screens/today'
 import { ScreenHeader } from './shared'
+import { keepForOffline } from './sw-register'
 
-const TABS = [
-  { name: 'home', label: 'होम', icon: Home, match: ['home', 'banking', 'galla'] },
-  { name: 'pos', label: 'बिक्री', icon: ShoppingBasket, match: ['pos'] },
-  { name: 'khata', label: 'खाते', icon: BookOpen, match: ['khata', 'customer'] },
-  { name: 'services', label: 'ऑनलाइन काम', icon: Monitor, match: ['services'] },
-  {
-    name: 'more',
-    label: 'अन्य',
-    icon: LayoutGrid,
-    match: ['more', 'stock', 'add-product', 'expense', 'today', 'suppliers', 'purchase', 'staff'],
-  },
-] as const
+const TABS: { name: 'home' | 'pos' | 'khata' | 'services' | 'more'; label: string; icon: typeof Home; also: Route['name'][] }[] = [
+  { name: 'home', label: 'होम', icon: Home, also: ['search', 'notices', 'sync'] },
+  { name: 'pos', label: 'बिक्री', icon: ShoppingBasket, also: ['sales'] },
+  { name: 'khata', label: 'खाते', icon: BookOpen, also: ['customer'] },
+  { name: 'services', label: 'ऑनलाइन काम', icon: Monitor, also: ['job'] },
+  { name: 'more', label: 'सारे काम', icon: LayoutGrid, also: ['stock', 'product', 'expense', 'today', 'banking', 'suppliers', 'purchase', 'galla', 'staff', 'accounts', 'reports', 'settings'] },
+]
+/** Screens without a button of their own at the bottom, where the round mic does not cover anything. */
+const MIC: Route['name'][] = ['home', 'more', 'khata', 'today', 'services', 'expense', 'notices']
+
+function Screen({ r }: { r: Route }) {
+  switch (r.name) {
+    case 'home': return <HomeScreen />
+    case 'pos': return <PosScreen say={r.say} />
+    case 'sales': return <SalesScreen id={r.id} />
+    case 'khata': return <KhataScreen intent={r.intent} />
+    case 'customer': return <CustomerScreen id={r.id} intent={r.intent} />
+    case 'services': return <ServicesScreen />
+    case 'job': return <JobScreen id={r.id} />
+    case 'more': return <MoreScreen />
+    case 'stock': return <StockScreen />
+    case 'product': return <ProductScreen id={r.id} />
+    case 'expense': return <ExpenseScreen />
+    case 'today': return <TodayScreen />
+    case 'banking': return <BankingScreen />
+    case 'suppliers': return <SuppliersScreen id={r.id} />
+    case 'purchase': return <PurchaseScreen />
+    case 'galla': return <GallaScreen />
+    case 'staff': return <StaffScreen />
+    case 'accounts': return <AccountsScreen />
+    case 'reports': return <ReportsScreen open={r.key} uuid={r.uuid} />
+    case 'settings': return <SettingsScreen />
+    case 'notices': return <NoticesScreen />
+    case 'search': return <SearchScreen />
+    case 'sync': return <SyncScreen />
+  }
+}
 
 export function AppShell({ me }: { me: Me }) {
-  const [route, setRoute] = useState<Route>({ name: 'home' })
-  const go = useCallback(
-    (r: Route) => {
-      setRoute(canRoute(me, r) ? r : { name: 'home' })
-      window.scrollTo({ top: 0 })
-    },
-    [me],
-  )
-  const tabs = TABS.filter((t) => canRoute(me, { name: t.name } as Route))
-  const allowed = canRoute(me, route)
+  const [at, setAt] = useState<{ r: Route; n: number }>({ r: { name: 'home' }, n: 0 })
+  const [talk, setTalk] = useState(false)
+  const now = useRef<Route>({ name: 'home' })
+  const show = useCallback((r: Route) => { now.current = canRoute(me, r) ? r : { name: 'home' }; setAt((x) => ({ r: now.current, n: x.n + 1 })); window.scrollTo({ top: 0 }) }, [me])
+  const go = useCallback((r: Route) => { show(r); history.pushState({ r: now.current }, '') }, [show])
 
+  useEffect(() => { loadPrefs(); return startSync(me.id) }, [me.id])
+  useEffect(() => { const t = setTimeout(() => void keepForOffline().catch(() => {}), 1000); return () => clearTimeout(t) }, [])
+  // The phone's back button closes an open sheet first, then goes back one screen.
+  useEffect(() => {
+    history.replaceState({ r: { name: 'home' } }, '')
+    const back = (e: PopStateEvent) => {
+      if (document.querySelector('[role=dialog]')) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+        return history.pushState({ r: now.current }, '')
+      }
+      show((e.state?.r as Route) ?? { name: 'home' })
+    }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [show])
+
+  const tabs = TABS.filter((t) => canRoute(me, { name: t.name }))
   return (
     <MeContext.Provider value={me}>
-      <NavContext.Provider value={{ route, go }}>
-        <div className="mx-auto flex min-h-dvh max-w-3xl flex-col md:flex-row md:max-w-6xl">
-          <nav
-            aria-label="मुख्य मेनू"
-            className="fixed inset-x-0 bottom-0 z-30 border-t bg-card md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:border-t-0 md:border-r"
-          >
-            <div className="hidden px-5 py-6 md:block">
-              <p className="font-heading text-2xl font-bold text-primary">अपनी दुकान</p>
-              <p className="text-sm text-muted-foreground">
-                {me.name} · {me.roleHi}
-              </p>
-            </div>
-            <ul
-              className="grid md:flex md:flex-col md:gap-1 md:px-3"
-              style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-            >
-              {tabs.map((t) => {
-                const active = (t.match as readonly string[]).includes(route.name)
-                const Icon = t.icon
-                return (
-                  <li key={t.name}>
-                    <button
-                      type="button"
-                      onClick={() => go({ name: t.name } as Route)}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base',
-                        active ? 'text-primary md:bg-secondary' : 'text-muted-foreground hover:text-foreground',
-                      )}
-                    >
-                      <Icon className="size-6" aria-hidden="true" />
-                      <span className="text-center leading-tight">{t.label}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-
-          <main className="flex-1 pb-24 md:pb-8">
-            {!allowed ? (
-              <NotAllowed />
-            ) : (
-              <>
-                {route.name === 'home' && <HomeScreen />}
-                {route.name === 'pos' && <PosScreen />}
-                {route.name === 'khata' && <KhataScreen intent={route.intent} />}
-                {route.name === 'customer' && <CustomerScreen id={route.id} intent={route.intent} />}
-                {route.name === 'services' && <ServicesScreen />}
-                {route.name === 'more' && <MoreScreen />}
-                {route.name === 'stock' && <StockScreen />}
-                {route.name === 'add-product' && <AddProductScreen />}
-                {route.name === 'expense' && <ExpenseScreen />}
-                {route.name === 'today' && <TodayScreen />}
-                {route.name === 'banking' && <BankingScreen />}
-                {route.name === 'suppliers' && <SuppliersScreen />}
-                {route.name === 'purchase' && <PurchaseScreen />}
-                {route.name === 'galla' && <GallaScreen />}
-                {route.name === 'staff' && <StaffScreen />}
-              </>
-            )}
-          </main>
-        </div>
+      <NavContext.Provider value={{ route: at.r, go }}>
+        <PinLock>
+          <div className="mx-auto flex min-h-dvh max-w-3xl flex-col md:max-w-6xl md:flex-row">
+            <nav aria-label="मुख्य मेनू" className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:border-r md:border-t-0">
+              <div className="hidden flex-col gap-3 px-5 py-6 md:flex">
+                <div><p className="font-heading text-2xl font-bold text-primary">अपनी दुकान</p><p className="text-sm text-muted-foreground">{me.name} · {me.roleHi}</p></div>
+                <SyncBadge />
+                <button type="button" onClick={() => setTalk(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground"><Mic className="size-5" aria-hidden="true" />बोलकर काम करें</button>
+              </div>
+              <ul className="grid md:flex md:flex-col md:gap-1 md:px-3" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+                {tabs.map((t) => {
+                  const active = t.name === at.r.name || t.also.includes(at.r.name)
+                  const Icon = t.icon
+                  return <li key={t.name}><button type="button" onClick={() => go({ name: t.name } as Route)} aria-current={active ? 'page' : undefined} className={cn('flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base', active ? 'text-primary md:bg-secondary' : 'text-muted-foreground')}><Icon className="size-6" aria-hidden="true" /><span className="text-center leading-tight">{t.label}</span></button></li>
+                })}
+              </ul>
+            </nav>
+            <main className="min-w-0 flex-1 pb-28 md:pb-10">{canRoute(me, at.r) ? <Screen key={at.n} r={at.r} /> : <NotAllowed />}</main>
+            {MIC.includes(at.r.name) && <button type="button" onClick={() => setTalk(true)} aria-label="बोलकर काम करें" className="fixed bottom-20 right-4 z-20 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background md:hidden"><Mic className="size-8" aria-hidden="true" /></button>}
+            <Assistant open={talk} onClose={() => setTalk(false)} />
+          </div>
+        </PinLock>
       </NavContext.Provider>
     </MeContext.Provider>
   )
 }
-
 function NotAllowed() {
-  return (
-    <div className="flex flex-col">
-      <ScreenHeader title="अनुमति नहीं" back={{ name: 'home' }} />
-      <div className="flex flex-col items-center gap-3 px-4 pt-10 text-center">
-        <Lock className="size-12 text-muted-foreground" aria-hidden="true" />
-        <p className="text-lg">यह काम आपके खाते में चालू नहीं है। दुकान मालिक से पूछें।</p>
-      </div>
-    </div>
-  )
+  return <div><ScreenHeader title="अनुमति नहीं" back={{ name: 'home' }} /><div className="flex flex-col items-center gap-3 px-4 pt-10 text-center"><Lock className="size-12 text-muted-foreground" aria-hidden="true" /><p className="text-lg">यह काम आपके खाते में चालू नहीं है। दुकान मालिक से पूछें।</p></div></div>
 }

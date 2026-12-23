@@ -71,7 +71,7 @@ export function LoginForm() {
   )
 }
 
-export function SetupOwnerForm() {
+export function SetupOwnerForm({ needKey }: { needKey: boolean }) {
   const [state, action, pending] = useActionState(setupOwner, {})
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -81,6 +81,11 @@ export function SetupOwnerForm() {
       <MobileInput />
       <PasswordInput name="password" label="नया पासवर्ड (कम से कम 8 अक्षर)" autoComplete="new-password" />
       <PasswordInput name="confirm" label="पासवर्ड फिर से डालें" autoComplete="new-password" />
+      {needKey && (
+        <Field label="सेटअप कोड (सर्वर की SETUP_KEY)">
+          <input name="key" required autoComplete="off" className={inputClass} />
+        </Field>
+      )}
       <ErrorText state={state} />
       <BigButton type="submit" disabled={pending}>
         {pending ? 'खाता बन रहा है…' : 'मालिक का खाता बनाएँ'}

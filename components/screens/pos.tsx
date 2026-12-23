@@ -1,239 +1,215 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import Image from 'next/image'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Mic, PauseCircle, PenLine, Plus, Star, Trash2, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
-import { Mic, Search, Trash2 } from 'lucide-react'
-import { db, type Product } from '@/lib/db'
-import type { CartLine } from '@/lib/actions'
-import { lineTotal, qtyForAmount, qtyLabel, rupees } from '@/lib/money'
-import { getRecognizer, parseVoice, speak } from '@/lib/voice'
+import { billTotals, lineAmount } from '@/lib/core'
+import { completeSale, roundsBill, type CartLine, type Tender } from '@/lib/actions'
+import { db, type Customer, type Product } from '@/lib/db'
+import { priceUnit, qtyForAmount, qtyLabel, rupees, toPaise } from '@/lib/money'
+import { productFields, search } from '@/lib/search'
+import { useShop } from '@/lib/sync'
+import { parseVoice, speak } from '@/lib/voice'
 import { cn } from '@/lib/utils'
+import { Check, Chips, CustomerPicker, Empty, More, Pic, Row, Rs, SearchBox, Text, useListen, useProducts, useRun } from '../kit'
+import { useMe } from '../me'
+import { useNav } from '../nav'
 import { QuantitySheet } from '../pos/quantity-sheet'
-import { CheckoutSheet } from '../pos/checkout-sheet'
-import { BigButton, ScreenHeader, Sheet } from '../shared'
+import { Receipt } from '../pos/receipt'
+import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 
-export function PosScreen() {
-  const products = useLiveQuery(() => db.products.toArray(), [])
+type Cart = { lines: CartLine[]; customerUuid?: string; discount: string }
+const EMPTY: Cart = { lines: [], discount: '' }
+
+export function PosScreen({ say }: { say?: string }) {
+  const products = useProducts()
+  const shop = useShop()
+  const { can } = useMe()
+  const { go } = useNav()
+  const held = useLiveQuery(() => db.carts.where('id').notEqual('now').reverse().sortBy('at'), [])
+  const [cart, setCartState] = useState<Cart>(EMPTY)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('सब')
   const [picked, setPicked] = useState<Product | null>(null)
-  const [lines, setLines] = useState<CartLine[]>([])
-  const [cartOpen, setCartOpen] = useState(false)
-  const [checkout, setCheckout] = useState(false)
-  const [listening, setListening] = useState(false)
+  const [choices, setChoices] = useState<{ list: Product[]; then: (p: Product) => void } | null>(null)
+  const [open, setOpen] = useState<'cart' | 'pay' | 'misc' | 'held' | null>(null)
+  const [editing, setEditing] = useState<CartLine | null>(null)
+  const [done, setDone] = useState<string | null>(null)
+  const customer = useLiveQuery(async () => (cart.customerUuid ? db.customers.get(cart.customerUuid) : undefined), [cart.customerUuid])
 
-  const categories = useMemo(() => ['सब', ...new Set((products ?? []).map((p) => p.category))], [products])
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return (products ?? [])
-      .filter((p) => category === 'सब' || p.category === category)
-      .filter((p) => !q || [p.nameHi, p.nameEn.toLowerCase(), ...p.aliases].some((a) => a.includes(q)))
-      .sort((a, b) => b.soldCount - a.soldCount)
-  }, [products, query, category])
+  // The open bill survives an app restart or a dead battery.
+  const setCart = (c: Cart) => { setCartState(c); void (c.lines.length ? db.carts.put({ id: 'now', label: '', at: Date.now(), data: c }) : db.carts.delete('now')) }
+  useEffect(() => { void db.carts.get('now').then((c) => c && setCartState(c.data as Cart)) }, [])
 
-  const total = lines.reduce((s, l) => s + l.linePaise, 0)
+  const priceFor = (p: Product, c?: Customer) => c?.prices[p.uuid] ?? (p.offerPaise && (p.offerUntil ?? 0) > Date.now() ? p.offerPaise : p.pricePaise)
+  const t = billTotals(cart.lines, toPaise(cart.discount), roundsBill(shop?.settings))
+  const categories = useMemo(() => ['सब', 'पसंद', ...(shop?.categories ?? []).filter((c) => products?.some((p) => p.category === c))], [products, shop])
+  const visible = useMemo(() => search((products ?? []).filter((p) => query || category === 'सब' || (category === 'पसंद' ? p.favorite : p.category === category)).sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.soldCount - a.soldCount), query, productFields), [products, query, category])
 
-  const addLine = (p: Product, qtyBase: number) => {
-    const linePaise = lineTotal(p.pricePaise, qtyBase, p.mode)
-    setLines((ls) => [
-      ...ls,
-      {
-        key: crypto.randomUUID(),
-        productId: p.id,
-        name: p.nameHi,
-        qtyBase,
-        qtyLabel: qtyLabel(p, qtyBase),
-        unitPricePaise: p.pricePaise,
-        linePaise,
-        lineCostPaise: p.costPaise > 0 ? lineTotal(p.costPaise, qtyBase, p.mode) : null,
-      },
-    ])
+  const add = (p: Product, qtyBase: number, byAmount = false) => {
+    const same = cart.lines.find((l) => l.productUuid === p.uuid && !l.byAmount && !byAmount && !l.discountPaise && !l.free && l.unitPricePaise === priceFor(p, customer))
+    const q = qtyBase + (same?.qtyBase ?? 0)
+    const line: CartLine = { key: same?.key ?? crypto.randomUUID(), productUuid: p.uuid, name: p.nameHi, mode: p.mode, qtyBase: q, qtyLabel: qtyLabel(p, q), byAmount, unitPricePaise: priceFor(p, customer), discountPaise: 0, free: false }
+    setCart({ ...cart, lines: same ? cart.lines.map((l) => (l === same ? line : l)) : [...cart.lines, line] })
     setPicked(null)
-    toast.success(`${p.nameHi} ${qtyLabel(p, qtyBase)} जुड़ा`, { duration: 1500 })
+    setQuery('')
+    toast.success(`${p.nameHi} जुड़ गया`, { duration: 1200 })
   }
+  const hear = (text: string) => {
+    const v = parseVoice(text, products ?? [])
+    if (v.kind === 'total') return speak(`कुल बिल ${t.total / 100} रुपये`)
+    if (v.kind === 'unknown') { setQuery(text.replace(/[।.]/g, '')); return toast.error(`"${text}" नहीं मिला`) }
+    const then = (p: Product) => {
+      setChoices(null)
+      const q = v.amountPaise ? qtyForAmount(v.amountPaise, priceFor(p, customer), p.mode, Number(shop?.settings.weighing_precision_g ?? 5)) : v.qtyBase
+      if (!q) return setPicked(p)
+      add(p, q, !!v.amountPaise)
+      speak(`${p.nameHi} ${qtyLabel(p, q)} जुड़ गया`)
+    }
+    if (v.matches.length > 1) setChoices({ list: v.matches, then })
+    else then(v.matches[0])
+  }
+  const [listening, listen] = useListen(hear)
+  const said = useRef(false)
+  useEffect(() => { if (say && products?.length && !said.current) { said.current = true; hear(say) } })
 
-  const listen = () => {
-    const r = getRecognizer()
-    if (!r) {
-      toast.error('इस फ़ोन पर आवाज़ से बिल नहीं चलता। Chrome में खोलें।')
-      return
-    }
-    setListening(true)
-    r.onresult = (e) => {
-      const text = e.results[0][0].transcript
-      const intent = parseVoice(text, products ?? [])
-      if (intent.kind === 'total') {
-        speak(`कुल बिल ${Math.round(total / 100)} रुपये`)
-        return
-      }
-      if (intent.kind === 'unknown') {
-        toast.error(`समझ नहीं आया: "${text}"`)
-        speak('समझ नहीं आया, फिर से बोलें')
-        return
-      }
-      const p = intent.matches[0]
-      if (intent.matches.length > 1 || (!intent.amountPaise && !intent.qtyBase)) {
-        setQuery(p.nameHi)
-        setPicked(intent.matches.length === 1 ? p : null)
-        return
-      }
-      const qty = intent.amountPaise ? qtyForAmount(intent.amountPaise, p.pricePaise, p.mode) : intent.qtyBase!
-      addLine(p, qty)
-      speak(`${p.nameHi} ${qtyLabel(p, qty)} जोड़ा`)
-    }
-    r.onerror = () => toast.error('आवाज़ सुनाई नहीं दी')
-    r.onend = () => setListening(false)
-    r.start()
+  const setCustomer = (c?: Customer) => setCart({ ...cart, customerUuid: c?.uuid, lines: cart.lines.map((l) => { const p = products?.find((x) => x.uuid === l.productUuid); return p && l.unitPricePaise === priceFor(p, customer) ? { ...l, unitPricePaise: priceFor(p, c) } : l }) })
+  const hold = async () => {
+    await db.carts.put({ id: crypto.randomUUID(), label: customer?.name ?? `${cart.lines[0].name}${cart.lines.length > 1 ? ` + ${cart.lines.length - 1}` : ''}`, at: Date.now(), data: cart })
+    setCart(EMPTY)
+    setOpen(null)
+    toast.success('बिल रोक लिया, अगला ग्राहक देखें')
   }
 
   return (
-    <div className="flex flex-col">
-      <ScreenHeader
-        title="सामान बेचें"
-        back={{ name: 'home' }}
-        action={
-          <button
-            type="button"
-            onClick={listen}
-            aria-label="बोलकर सामान जोड़ें"
-            className={cn(
-              'flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow',
-              listening && 'animate-pulse ring-4 ring-accent/40',
-            )}
-          >
-            <Mic className="size-7" aria-hidden="true" />
-          </button>
-        }
-      />
-
-      <div className="flex flex-col gap-3 px-4 pt-3">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="सामान खोजें: आटा, चीनी…"
-            aria-label="सामान खोजें"
-            className="min-h-14 w-full rounded-2xl border-2 bg-card pl-12 pr-4 text-lg outline-none focus:border-primary"
-          />
+    <div className="flex flex-col pb-24">
+      <ScreenHeader title="सामान बेचें" back={{ name: 'home' }} action={
+        <button type="button" onClick={() => setOpen('held')} className="flex min-h-12 items-center gap-2 rounded-full bg-card px-4 font-semibold shadow-sm"><PauseCircle className="size-6" aria-hidden="true" />{held?.length ? `${held.length} रुके` : 'रुके बिल'}</button>} />
+      <div className="flex flex-col gap-3 px-4 pt-4">
+        <SearchBox value={query} onChange={setQuery} placeholder="सामान खोजें" />
+        <Chips label="श्रेणी" options={categories.map((c) => [c, c] as const)} value={category} onChange={setCategory} />
+        <div className="grid grid-cols-2 gap-3">
+          <BigButton variant={listening ? 'danger' : 'accent'} onClick={listen}><Mic className="size-6" aria-hidden="true" />{listening ? 'सुन रहे हैं…' : 'बोलकर जोड़ें'}</BigButton>
+          <BigButton variant="outline" onClick={() => setOpen('misc')}><PenLine className="size-6" aria-hidden="true" />बिना सूची का</BigButton>
         </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCategory(c)}
-              aria-pressed={category === c}
-              className={cn(
-                'min-h-11 shrink-0 rounded-full border-2 px-4 font-semibold',
-                category === c ? 'border-primary bg-primary text-primary-foreground' : 'bg-card',
-              )}
-            >
-              {c}
-            </button>
-          ))}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <More list={visible} step={40}>{(p) => (
+            <button key={p.uuid} type="button" onClick={() => setPicked(p)} className="relative flex flex-col gap-2 rounded-3xl bg-card p-3 text-left shadow-sm active:scale-[0.98]">
+              <Pic src={p.image} alt={p.nameHi} className="h-24 w-full" />
+              {p.favorite && <Star className="absolute right-4 top-4 size-5 fill-accent text-accent" aria-hidden="true" />}
+              <span className="font-heading text-lg font-bold leading-tight">{p.nameHi}</span>
+              <span className="text-base"><strong className="tabular">{rupees(priceFor(p, customer))}</strong> / {priceUnit(p)}</span>
+              <span className={cn('text-sm', p.stock <= p.minStock ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{p.stock <= 0 ? 'माल खत्म' : `${qtyLabel(p, p.stock)} बचा`}</span>
+            </button>)}</More>
         </div>
-
-        <ul className="grid grid-cols-2 gap-3 pb-28 sm:grid-cols-3 lg:grid-cols-4">
-          {visible.map((p) => {
-            const low = p.stock <= p.minStock
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  onClick={() => setPicked(p)}
-                  className="flex w-full flex-col overflow-hidden rounded-3xl bg-card text-left shadow-sm active:scale-[0.98]"
-                >
-                  <div className="relative aspect-square w-full bg-muted">
-                    {p.image && (
-                      <Image src={p.image} alt="" fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
-                    )}
-                    {low && (
-                      <span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-destructive-foreground">
-                        कम स्टॉक
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-col p-3">
-                    <span className="font-heading text-xl font-bold leading-tight">{p.nameHi}</span>
-                    <span className="text-base text-muted-foreground tabular">
-                      {rupees(p.pricePaise)}/{p.mode === 'weight' ? 'किलो' : p.mode === 'volume' ? 'लीटर' : 'पीस'}
-                    </span>
-                  </div>
-                </button>
-              </li>
-            )
-          })}
-          {products && visible.length === 0 && (
-            <li className="col-span-full py-10 text-center text-lg text-muted-foreground">कोई सामान नहीं मिला</li>
-          )}
-        </ul>
+        {products && !visible.length && <Empty>{products.length ? 'यह सामान नहीं मिला' : 'अभी कोई सामान नहीं जोड़ा'}{can('product.manage') && <button type="button" onClick={() => go({ name: 'product' })} className="mx-auto mt-3 flex min-h-12 items-center gap-2 font-bold text-primary"><Plus className="size-6" aria-hidden="true" />नया सामान जोड़ें</button>}</Empty>}
       </div>
 
-      {lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-16 z-20 px-3 pb-3 md:bottom-0 md:left-56">
-          <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-3xl bg-foreground p-2 text-background shadow-xl">
-            <button type="button" onClick={() => setCartOpen(true)} className="flex-1 px-3 py-1 text-left">
-              <span className="block text-sm opacity-80">{lines.length} सामान · बिल देखें</span>
-              <span className="font-heading text-3xl font-extrabold tabular">{rupees(total)}</span>
-            </button>
-            <BigButton variant="accent" onClick={() => setCheckout(true)}>
-              पैसे लें
-            </BigButton>
-          </div>
+      {cart.lines.length > 0 && (
+        <div className="fixed inset-x-0 bottom-16 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56">
+          <BigButton className="w-full justify-between shadow-xl" onClick={() => setOpen('cart')}><span>{cart.lines.length} सामान</span><span className="text-2xl tabular">{rupees(t.total)}</span><span>बिल देखें</span></BigButton>
         </div>
       )}
 
-      <QuantitySheet product={picked} onClose={() => setPicked(null)} onAdd={addLine} />
-
-      <Sheet open={cartOpen} onClose={() => setCartOpen(false)} title="आपका बिल">
-        <ul className="flex flex-col divide-y">
-          {lines.map((l) => (
-            <li key={l.key} className="flex items-center gap-3 py-3">
-              <div className="flex-1">
-                <p className="text-lg font-semibold">{l.name}</p>
-                <p className="text-muted-foreground">{l.qtyLabel}</p>
-              </div>
-              <p className="font-heading text-xl font-bold tabular">{rupees(l.linePaise)}</p>
-              <button
-                type="button"
-                aria-label={`${l.name} हटाएँ`}
-                onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}
-                className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive"
-              >
-                <Trash2 className="size-5" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 flex items-center justify-between border-t pt-4">
-          <span className="text-lg">कुल</span>
-          <span className="font-heading text-3xl font-extrabold tabular">{rupees(total)}</span>
+      <QuantitySheet product={picked} pricePaise={picked ? priceFor(picked, customer) : 0} precision={Number(shop?.settings.weighing_precision_g ?? 5)} onClose={() => setPicked(null)} onAdd={add} />
+      <Sheet open={!!choices} onClose={() => setChoices(null)} title="कौन सा?"><div className="flex flex-col gap-2">{choices?.list.slice(0, 12).map((p) => <Row key={p.uuid} icon={<Pic src={p.image} alt={p.nameHi} className="size-12" />} title={p.nameHi} right={rupees(p.pricePaise)} onClick={() => choices.then(p)} />)}</div></Sheet>
+      <Sheet open={open === 'misc'} onClose={() => setOpen(null)} title="बिना सूची का सामान"><Misc onAdd={(l) => { setCart({ ...cart, lines: [...cart.lines, l] }); setOpen(null) }} /></Sheet>
+      <Sheet open={open === 'held'} onClose={() => setOpen(null)} title="रुके हुए बिल">
+        <div className="flex flex-col gap-2">
+          {held?.map((h) => <div key={h.id} className="flex gap-2"><div className="flex-1"><Row title={h.label} sub={`${(h.data as Cart).lines.length} सामान`} right={rupees(billTotals((h.data as Cart).lines, toPaise((h.data as Cart).discount)).total)} onClick={async () => { if (cart.lines.length) await hold(); await db.carts.delete(h.id); setCart(h.data as Cart); setOpen('cart') }} /></div>
+            <button type="button" aria-label={`${h.label} हटाएँ`} onClick={() => void db.carts.delete(h.id)} className="flex size-14 items-center justify-center self-center rounded-2xl bg-muted"><Trash2 className="size-6" aria-hidden="true" /></button></div>)}
+          {!held?.length && <Empty>कोई बिल रुका नहीं है</Empty>}
         </div>
-        <BigButton
-          className="mt-4 w-full"
-          onClick={() => {
-            setCartOpen(false)
-            setCheckout(true)
-          }}
-          disabled={lines.length === 0}
-        >
-          पैसे लें
-        </BigButton>
       </Sheet>
 
-      <CheckoutSheet
-        open={checkout}
-        lines={lines}
-        onClose={() => setCheckout(false)}
-        onDone={() => {
-          setCheckout(false)
-          setLines([])
-        }}
-      />
+      <Sheet open={open === 'cart'} onClose={() => setOpen(null)} title="बिल">
+        <div className="flex flex-col gap-3">
+          {cart.lines.map((l) => (
+            <div key={l.key} className="flex items-center gap-2 rounded-2xl border-2 p-2">
+              <button type="button" onClick={() => setEditing(l)} className="min-h-14 flex-1 text-left"><span className="block font-heading text-lg font-bold">{l.name}{l.free && ' (मुफ्त)'}</span><span className="text-muted-foreground">{l.qtyLabel} × {rupees(l.unitPricePaise)}{l.discountPaise > 0 && ` − ${rupees(l.discountPaise)}`}</span></button>
+              <span className="font-heading text-xl font-bold tabular">{rupees(lineAmount(l))}</span>
+              <button type="button" aria-label={`${l.name} हटाएँ`} onClick={() => setCart({ ...cart, lines: cart.lines.filter((x) => x.key !== l.key) })} className="flex size-12 items-center justify-center rounded-xl bg-muted"><Trash2 className="size-5" aria-hidden="true" /></button>
+            </div>
+          ))}
+          {can('sale.discount') && <Rs label="पूरे बिल पर छूट" value={cart.discount} onChange={(discount) => setCart({ ...cart, discount })} />}
+          <p className="flex justify-between font-heading text-3xl font-bold"><span>कुल</span><span className="tabular">{rupees(t.total)}</span></p>
+          <BigButton disabled={!cart.lines.length} onClick={() => setOpen('pay')}>पैसे लें</BigButton>
+          <div className="grid grid-cols-2 gap-3"><BigButton variant="outline" disabled={!cart.lines.length} onClick={() => void hold()}>बिल रोकें</BigButton><BigButton variant="outline" onClick={() => { setCart(EMPTY); setOpen(null) }}>बिल हटाएँ</BigButton></div>
+        </div>
+      </Sheet>
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing?.name ?? ''}>{editing && <EditLine line={editing} onSave={(l) => { setCart({ ...cart, lines: cart.lines.map((x) => (x.key === l.key ? l : x)) }); setEditing(null) }} />}</Sheet>
+      <Sheet open={open === 'pay'} onClose={() => setOpen('cart')} title="पैसे लें"><Checkout total={t.total} customer={customer} onCustomer={setCustomer} onPay={async (p) => { const id = await completeSale({ lines: cart.lines, billDiscountPaise: toPaise(cart.discount), customerUuid: cart.customerUuid, ...p }); setCart(EMPTY); setOpen(null); setDone(id) }} /></Sheet>
+      <Sheet open={!!done} onClose={() => setDone(null)} title="बिल बन गया">{done && <div className="flex flex-col gap-3"><Receipt id={done} /><BigButton onClick={() => setDone(null)}>अगला ग्राहक</BigButton></div>}</Sheet>
+    </div>
+  )
+}
+
+function Misc({ onAdd }: { onAdd: (l: CartLine) => void }) {
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
+  const [qty, setQty] = useState('1')
+  const [cost, setCost] = useState('')
+  const n = Math.round(Number(qty)) || 0
+  return (
+    <div className="flex flex-col gap-4">
+      <Text label="क्या बेचा" value={name} onChange={setName} mic />
+      <Rs label="एक का भाव" value={price} onChange={setPrice} />
+      <Text label="कितने" inputMode="numeric" value={qty} onChange={(v) => setQty(v.replace(/\D/g, '').slice(0, 4))} />
+      <Rs label="एक की खरीद (पता हो तो)" value={cost} onChange={setCost} placeholder="पता नहीं" />
+      <BigButton disabled={!name.trim() || toPaise(price) <= 0 || n < 1} onClick={() => onAdd({ key: crypto.randomUUID(), name: name.trim(), mode: 'packed', qtyBase: n, qtyLabel: `${n} पीस`, unitPricePaise: toPaise(price), discountPaise: 0, free: false, costPaise: cost === '' ? null : toPaise(cost) })}>बिल में जोड़ें · {rupees(toPaise(price) * n)}</BigButton>
+    </div>
+  )
+}
+
+function EditLine({ line, onSave }: { line: CartLine; onSave: (l: CartLine) => void }) {
+  const { can } = useMe()
+  const [qty, setQty] = useState(String(line.qtyBase))
+  const [price, setPrice] = useState(String(line.unitPricePaise / 100))
+  const [off, setOff] = useState(line.discountPaise ? String(line.discountPaise / 100) : '')
+  const [free, setFree] = useState(line.free)
+  const q = Number(qty) || 0
+  const next = { ...line, qtyBase: q, qtyLabel: qtyLabel(line, q), byAmount: line.byAmount && q === line.qtyBase, unitPricePaise: toPaise(price), discountPaise: toPaise(off), free }
+  return (
+    <div className="flex flex-col gap-4">
+      <Text label={line.mode === 'weight' ? 'मात्रा (ग्राम)' : line.mode === 'volume' ? 'मात्रा (मिली)' : 'कितने पीस'} inputMode="decimal" value={qty} onChange={(v) => setQty(v.replace(/[^\d.]/g, ''))} />
+      {can('sale.price_override') && <Rs label={`इस बिल का भाव / ${priceUnit(line)}`} value={price} onChange={setPrice} />}
+      {can('sale.discount') && <><Rs label="इस सामान पर छूट" value={off} onChange={setOff} /><Check label="मुफ्त दिया" checked={free} onChange={setFree} /></>}
+      <BigButton disabled={q <= 0 || (!free && toPaise(price) <= 0)} onClick={() => onSave(next)}>ठीक है · {rupees(lineAmount(next))}</BigButton>
+    </div>
+  )
+}
+
+function Checkout({ total, customer, onCustomer, onPay }: { total: number; customer?: Customer; onCustomer: (c?: Customer) => void; onPay: (p: { payments: Tender[]; cashReceivedPaise?: number; dueDate?: string | null; note?: string }) => Promise<void> }) {
+  const { can } = useMe()
+  const [mode, setMode] = useState<'cash' | 'upi' | 'credit' | 'mix'>('cash')
+  const [given, setGiven] = useState('')
+  const [cash, setCash] = useState('')
+  const [upi, setUpi] = useState('')
+  const [due, setDue] = useState('')
+  const [note, setNote] = useState('')
+  const [picking, setPicking] = useState(false)
+  const [busy, run] = useRun()
+  const payments: Tender[] = mode === 'cash' ? [{ method: 'cash', paise: total }] : mode === 'upi' ? [{ method: 'upi', paise: total }] : mode === 'credit' ? [] : [{ method: 'cash', paise: toPaise(cash) }, { method: 'upi', paise: toPaise(upi) }]
+  const credit = total - payments.reduce((s, p) => s + p.paise, 0)
+  const over = credit > 0 && customer && customer.balancePaise + credit > customer.creditLimitPaise
+  const change = toPaise(given) - total
+  if (picking) return <div className="flex flex-col gap-3"><CustomerPicker allowNew={can('customer.manage')} onPick={(c) => { onCustomer(c); setPicking(false) }} /><BigButton variant="outline" onClick={() => setPicking(false)}>वापस</BigButton></div>
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-center font-heading text-5xl font-extrabold tabular">{rupees(total)}</p>
+      <div className="grid grid-cols-2 gap-3">
+        {([['cash', 'नकद'], ['upi', 'UPI'], ...(can('credit.create') ? [['credit', 'उधार']] : []), ['mix', 'थोड़ा-थोड़ा']] as ['cash' | 'upi' | 'credit' | 'mix', string][]).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={cn('min-h-16 rounded-2xl border-2 font-heading text-xl font-bold', mode === k ? 'border-primary bg-primary text-primary-foreground' : 'bg-card')}>{l}</button>)}
+      </div>
+      {mode === 'cash' && <><div className="grid grid-cols-4 gap-2">{[100, 200, 500, 2000].filter((n) => n * 100 >= total).slice(0, 4).map((n) => <button key={n} type="button" onClick={() => setGiven(String(n))} className="min-h-12 rounded-xl border-2 bg-card font-bold">₹{n}</button>)}</div><Rs label="ग्राहक ने कितने दिए" value={given} onChange={setGiven} placeholder={String(total / 100)} />{given && <p className={cn('text-center font-heading text-2xl font-bold', change < 0 && 'text-destructive')}>{change < 0 ? `${rupees(-change)} कम हैं` : `वापस दें: ${rupees(change)}`}</p>}</>}
+      {mode === 'mix' && <div className="grid grid-cols-2 gap-3"><Rs label="नकद" value={cash} onChange={setCash} /><Rs label="UPI" value={upi} onChange={setUpi} /></div>}
+      {mode === 'mix' && credit < 0 && <p className="font-semibold text-destructive">पैसे बिल से {rupees(-credit)} ज़्यादा हैं</p>}
+      {credit > 0 && <p className="text-center text-xl font-bold text-destructive">उधार में जाएगा: {rupees(credit)}</p>}
+      <button type="button" onClick={() => setPicking(true)} className="flex min-h-16 items-center gap-3 rounded-2xl border-2 bg-card px-4 text-left text-lg"><UserRound className="size-7 text-primary" aria-hidden="true" /><span className="flex-1">{customer ? <><strong>{customer.name}</strong>{customer.balancePaise > 0 && ` · पहले से ${rupees(customer.balancePaise)} बाकी`}</> : credit > 0 ? 'ग्राहक चुनें (ज़रूरी)' : 'ग्राहक चुनें (ज़रूरी नहीं)'}</span></button>
+      {over && <p className="rounded-xl bg-destructive/10 p-3 font-semibold text-destructive">उधार की सीमा {rupees(customer.creditLimitPaise)} पार हो रही है</p>}
+      {credit > 0 && <Field label="कब तक देंगे (ज़रूरी नहीं)"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>}
+      <Text label="नोट (ज़रूरी नहीं)" value={note} onChange={setNote} />
+      <BigButton disabled={busy || credit < 0 || (credit > 0 && (!customer || !can('credit.create'))) || (mode === 'cash' && !!given && change < 0)} onClick={() => void run(() => onPay({ payments, cashReceivedPaise: mode === 'cash' && given ? toPaise(given) : undefined, dueDate: due || null, note }))}>{credit > 0 ? 'बिल और उधार सेव करें' : 'पैसे मिल गए'}</BigButton>
     </div>
   )
 }
