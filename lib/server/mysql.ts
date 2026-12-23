@@ -1,9 +1,10 @@
 import mysql from 'mysql2/promise'
+import { dbUrl } from '@/scripts/db-url.mjs'
 
 /**
  * Connection to the owner's self-hosted MySQL 8 / MariaDB 10.6+ database
  * (schema: database/apni_dukaan.sql). Configure with:
- *   DATABASE_URL=mysql://USER:PASSWORD@HOST:3306/DATABASE
+ *   DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME   (or one DATABASE_URL)
  */
 export const SHOP_ID = 1
 export const ORG_ID = 1
@@ -11,12 +12,12 @@ export const ORG_ID = 1
 const globalForPool = globalThis as unknown as { adPool?: mysql.Pool }
 
 export function isDbConfigured() {
-  return Boolean(process.env.DATABASE_URL)
+  return Boolean(dbUrl())
 }
 
 export function getPool() {
-  const uri = process.env.DATABASE_URL
-  if (!uri) throw new Error('DATABASE_URL is not set')
+  const uri = dbUrl()
+  if (!uri) throw new Error('DB_HOST, DB_USER and DB_NAME are not set')
   if (!globalForPool.adPool) {
     globalForPool.adPool = mysql.createPool({
       uri,

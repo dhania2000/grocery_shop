@@ -11,21 +11,24 @@
 
 | Name | Needed | Meaning |
 |---|---|---|
-| `DATABASE_URL` | yes | `mysql://user:password@host:3306/name` (write special characters in the password as `%40` and so on) |
+| `DB_HOST` | yes | database server, `127.0.0.1` when it is on the same machine, or the host the panel shows |
+| `DB_PORT` | no | 3306 if left out |
+| `DB_USER`, `DB_PASSWORD`, `DB_NAME` | yes | as made in the panel. The password may hold any character. One `DATABASE_URL` also works if no `DB_` value is set |
 | `SETUP_KEY` | first run | 8+ letters, asked when the owner account is made. May be removed afterwards |
 | `BACKUP_KEY` | yes | 16+ letters. **Without it no backup can be made or opened.** Keep a copy on paper |
 | `CRON_SECRET` | yes | 16+ letters for the daily job |
 | `STORAGE_DIR`, `BACKUP_DIR` | yes | the two folders |
 | `DATABASE_SSL`, `DATABASE_POOL` | no | `true` for a remote database; number of connections (8) |
+| `DB_PRIVATE_NETWORK` | no | `true` only when MySQL 8 is on another machine of your own closed network without TLS (the Docker file sets it) |
 
 Make a long random text: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
 ## 3a. Hostinger: Node.js web app
 
 1. hPanel → Databases → make a MySQL database and user.
-2. hPanel → Websites → Node.js app → connect this GitHub repository, branch `main`. Build `pnpm install && pnpm build`, start `pnpm start`, Node 22 or 24. The panel runs the pnpm version named in `package.json`; keep it on pnpm 10, because the panel cannot start pnpm 11 or 12.
+2. hPanel → Websites → Node.js app → connect this GitHub repository, branch `main`. The build uses Webpack because Turbopack needs a newer Linux than Hostinger's. Build `pnpm install && pnpm build`, start `pnpm start`, Node 22 or 24. The panel runs the pnpm version named in `package.json`; keep it on pnpm 10, because the panel cannot start pnpm 11 or 12.
 3. Put the settings above in the app's environment variables.
-4. Make the tables once, over SSH in the app folder: `DATABASE_URL=… pnpm db:migrate`. If there is no SSH, run it from your own computer with remote MySQL allowed for your address, then turn remote access off again.
+4. Make the tables once, over SSH in the app folder: `pnpm db:migrate` with the `DB_` values set. If there is no SSH, run it from your own computer with remote MySQL allowed for your address, then turn remote access off again.
 5. Turn on SSL for the domain, open it, and make the owner account **at once**.
 6. hPanel → Cron jobs, every 6 hours:
    `curl -fsS -X POST -H "Authorization: Bearer CRON_SECRET" https://your-domain/api/cron`
@@ -82,7 +85,7 @@ Restore only works into an **empty** database, so live data cannot be overwritte
 
 1. Check the file: `BACKUP_KEY=… pnpm restore file.adb --check`
 2. Make a new empty database and an empty `STORAGE_DIR`.
-3. `DATABASE_URL=…new… BACKUP_KEY=… STORAGE_DIR=… pnpm restore file.adb` (it makes the tables itself)
+3. `DB_NAME=…new… BACKUP_KEY=… STORAGE_DIR=… pnpm restore file.adb` (it makes the tables itself)
 4. Point the app to the new database, restart, then Reports → हिसाब की जाँच → जाँच करें. All must show ✓.
 
 Practise this once before going live, and every few months.

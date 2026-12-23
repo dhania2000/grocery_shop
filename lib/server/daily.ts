@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { readFile, rm } from 'node:fs/promises'
 import { backup } from '@/scripts/backup-lib.mjs'
+import { dbUrl } from '@/scripts/db-url.mjs'
 import { istDate } from '@/lib/core'
 import { UserError } from './errors'
 import { purgeExpired } from './files'
@@ -15,7 +16,7 @@ export async function makeBackup() {
   const db = getPool()
   const [r] = (await db.query(`INSERT INTO backup_metadata (shop_id, backup_type, storage_key, is_encrypted, status, started_at) VALUES (1,'full','',1,'running',UTC_TIMESTAMP())`)) as unknown as [{ insertId: number }]
   try {
-    const b = await backup({ uri: process.env.DATABASE_URL!, secret: process.env.BACKUP_KEY!, dir: dir(), storage: path.resolve(/* turbopackIgnore: true */ process.env.STORAGE_DIR || 'storage') })
+    const b = await backup({ uri: dbUrl()!, secret: process.env.BACKUP_KEY!, dir: dir(), storage: path.resolve(/* turbopackIgnore: true */ process.env.STORAGE_DIR || 'storage') })
     await db.query(`UPDATE backup_metadata SET storage_key=?, size_bytes=?, sha256=?, status='completed', finished_at=UTC_TIMESTAMP() WHERE id=?`, [b.name, b.size, b.sha256, r.insertId])
     const keep = Math.max(3, Number((await all(`SELECT setting_value v FROM shop_settings WHERE shop_id=1 AND setting_key='backup_keep'`))[0]?.v ?? 14))
     for (const old of await all(`SELECT id, storage_key FROM backup_metadata WHERE status='completed' ORDER BY id DESC LIMIT 1000 OFFSET ?`, [keep])) {

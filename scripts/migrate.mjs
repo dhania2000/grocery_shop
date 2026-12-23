@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import mysql from 'mysql2/promise'
+import { dbUrl, missingDb } from './db-url.mjs'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'database')
 
@@ -34,9 +35,9 @@ export async function migrate(uri, log = console.log) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!process.env.DATABASE_URL) {
-    console.error('DATABASE_URL is not set (see .env.example)')
+  if (!dbUrl()) {
+    console.error(`Not set: ${missingDb().join(', ')} (see .env.example)`)
     process.exit(1)
   }
-  migrate(process.env.DATABASE_URL).then(() => console.log('Database is up to date'), (e) => { console.error(e.message); process.exit(1) })
+  migrate(dbUrl()).then(() => console.log('Database is up to date'), (e) => { console.error(e.message); process.exit(1) })
 }

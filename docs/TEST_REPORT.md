@@ -5,7 +5,7 @@ Run on 23 December 2026, Windows 11, Node 24, MySQL 8.0, Microsoft Edge.
 | Check | Result |
 |---|---|
 | Type check (`pnpm typecheck`) | no errors |
-| Unit and database tests (`pnpm test`) | 77 of 77 passed |
+| Unit and database tests (`pnpm test`) | 79 of 79 passed |
 | Browser tests on the production build (`pnpm test:e2e`) | 6 of 6 passed |
 | Production build | passed |
 
