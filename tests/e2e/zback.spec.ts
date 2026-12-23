@@ -28,10 +28,12 @@ test("the phone's back button goes back one screen without loading the page agai
     await title('चीनी')
     await back(); await title('सामान की लाइब्रेरी')
     await back(); await title('दुकान का माल')
-    await menu('बिक्री')
+    await menu('सारे काम')
+    await page.locator('main').getByRole('button', { name: /^सामान बेचें/ }).click()
     await page.getByRole('button', { name: 'बिना सूची का' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await back(); await expect(page.getByRole('dialog')).toHaveCount(0) // an open sheet closes first
+    await back(); await title('सारे काम')
     await back(); await title('दुकान का माल')
     await back(); await expect(page.getByText('आज की बिक्री')).toBeVisible()
     await page.waitForTimeout(500)

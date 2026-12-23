@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { BookOpen, Home, LayoutGrid, Lock, Mic, Monitor, ShoppingBasket } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { BookOpen, Home, LayoutGrid, Lock, Mic, Monitor } from 'lucide-react'
 import { canRoute, type Me } from '@/lib/permissions'
 import { loadPrefs } from '@/lib/prefs'
 import { startSync } from '@/lib/sync'
@@ -34,15 +34,14 @@ import { TodayScreen } from './screens/today'
 import { ScreenHeader } from './shared'
 import { keepForOffline } from './sw-register'
 
-const TABS: { name: 'home' | 'pos' | 'khata' | 'services' | 'more'; label: string; icon: typeof Home; also: Route['name'][] }[] = [
-  { name: 'home', label: 'होम', icon: Home, also: ['search', 'notices', 'sync'] },
-  { name: 'pos', label: 'बिक्री', icon: ShoppingBasket, also: ['sales'] },
+const TABS: { name: 'home' | 'khata' | 'services' | 'more'; label: string; icon: typeof Home; also: Route['name'][] }[] = [
+  { name: 'home', label: 'होम', icon: Home, also: ['pos', 'sales', 'search', 'notices', 'sync'] },
   { name: 'khata', label: 'खाते', icon: BookOpen, also: ['customer'] },
   { name: 'services', label: 'ऑनलाइन काम', icon: Monitor, also: ['job'] },
   { name: 'more', label: 'सारे काम', icon: LayoutGrid, also: ['stock', 'product', 'library', 'expense', 'today', 'banking', 'suppliers', 'purchase', 'galla', 'staff', 'accounts', 'reports', 'settings'] },
 ]
-/** Screens without a button of their own at the bottom, where the round mic does not cover anything. */
-const MIC: Route['name'][] = ['home', 'more', 'khata', 'today', 'services', 'expense', 'notices']
+/** Tabs before the mic in the phone's bar. A computer has the mic above the list instead. */
+const BEFORE_MIC = 2
 
 /** Next.js keeps its own notes in the history state and reloads the whole page on "back" when they are missing, so they are always carried along. */
 const entry = (r: Route) => ({ ...history.state, r })
@@ -53,7 +52,7 @@ const SHORTCUTS: Record<string, Route> = { bill: { name: 'pos' }, credit: { name
 function Screen({ r }: { r: Route }) {
   switch (r.name) {
     case 'home': return <HomeScreen />
-    case 'pos': return <PosScreen say={r.say} calc={r.calc} />
+    case 'pos': return <PosScreen say={r.say} />
     case 'sales': return <SalesScreen id={r.id} />
     case 'khata': return <KhataScreen intent={r.intent} />
     case 'customer': return <CustomerScreen id={r.id} intent={r.intent} />
@@ -117,16 +116,15 @@ export function AppShell({ me }: { me: Me }) {
                 <SyncBadge />
                 <button type="button" onClick={() => setTalk(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground"><Mic className="size-5" aria-hidden="true" />बोलकर काम करें</button>
               </div>
-              <ul className="grid md:flex md:flex-col md:gap-1 md:px-3" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-                {tabs.map((t) => {
+              <ul className="grid md:flex md:flex-col md:gap-1 md:px-3" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
+                {tabs.map((t, i) => {
                   const active = t.name === at.r.name || t.also.includes(at.r.name)
                   const Icon = t.icon
-                  return <li key={t.name}><button type="button" onClick={() => go({ name: t.name } as Route)} aria-current={active ? 'page' : undefined} className={cn('flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base', active ? 'text-primary md:bg-secondary' : 'text-muted-foreground')}><Icon className="size-6" aria-hidden="true" /><span className="text-center leading-tight">{t.label}</span></button></li>
+                  return <Fragment key={t.name}>{i === Math.min(BEFORE_MIC, tabs.length - 1) && <li className="md:hidden"><button type="button" onClick={() => setTalk(true)} aria-label="बोलकर काम करें" className="flex min-h-16 w-full flex-col items-center justify-end gap-1 pb-2 text-xs font-semibold text-primary"><span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-card"><Mic className="size-7" aria-hidden="true" /></span><span className="leading-tight">बोलें</span></button></li>}<li><button type="button" onClick={() => go({ name: t.name } as Route)} aria-current={active ? 'page' : undefined} className={cn('flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base', active ? 'text-primary md:bg-secondary' : 'text-muted-foreground')}><Icon className="size-6" aria-hidden="true" /><span className="text-center leading-tight">{t.label}</span></button></li></Fragment>
                 })}
               </ul>
             </nav>
-            <main className="min-w-0 flex-1 pb-[calc(7rem+var(--keys,0px))] md:pb-[calc(2.5rem+var(--keys,0px))]">{canRoute(me, at.r) ? <Screen key={at.n} r={at.r} /> : <NotAllowed />}</main>
-            {MIC.includes(at.r.name) && <button type="button" onClick={() => setTalk(true)} aria-label="बोलकर काम करें" className="fixed bottom-20 right-4 z-20 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background md:hidden"><Mic className="size-8" aria-hidden="true" /></button>}
+            <main className="min-w-0 flex-1 pb-[calc(8rem+var(--keys,0px))] md:pb-[calc(2.5rem+var(--keys,0px))]">{canRoute(me, at.r) ? <Screen key={at.n} r={at.r} /> : <NotAllowed />}</main>
             <Assistant open={talk} onClose={() => setTalk(false)} />
           </div>
         </PinLock>

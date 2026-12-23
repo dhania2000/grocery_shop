@@ -47,10 +47,15 @@ test('a day in the shop: set up, add an item, bill, lose the internet, bill agai
   await expect(page.getByRole('button', { name: /देसी घी/ })).toBeVisible()
 
   const sell = async () => {
-    await page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: 'बिक्री' }).click()
+    await page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: 'होम' }).click()
+    await page.getByRole('button', { name: /^सामान बेचें/ }).click()
     await page.getByPlaceholder(/सामान/).fill('देसी घी')
     await page.getByRole('button', { name: /देसी घी/ }).first().click()
     await page.getByRole('dialog').getByRole('button', { name: /जोड़ें/ }).last().click()
+    // The mic stands out of the bar and must not cover the bill's total.
+    const [bill, mic] = await Promise.all([page.getByRole('button', { name: /बिल देखें/ }).boundingBox(), page.locator('nav button[aria-label="बोलकर काम करें"] > span').first().boundingBox()])
+    expect(bill!.y + bill!.height).toBeLessThanOrEqual(mic!.y - 4)
+    await shot(page, '02-bill-bar')
     await tap(page, /बिल देखें/)
     await tap(page, 'पैसे लें')
     await shot(page, '03-pay')
@@ -110,7 +115,6 @@ test('every screen opens on a phone without an error or sideways scroll', async 
     const small = await page.evaluate(() => [...document.querySelectorAll('main button, nav button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height < 44 }).map((b) => b.textContent))
     expect(small, `${n}: touch size`).toEqual([])
     await shot(page, `s${String(i).padStart(2, '0')}`)
-    if (n === 'कैलकुलेटर') await page.keyboard.press('Escape')
   }
   for (const s of ['दुकान की जानकारी', 'रसीद', 'हिसाब के नियम', 'दिखावट', 'PIN और पासवर्ड', 'बैकअप', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'ऐप का शॉर्टकट लगाएँ', 'बाहर निकलें']) {
     await more()

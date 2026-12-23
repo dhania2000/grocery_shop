@@ -47,7 +47,7 @@ function AskPrice({ p, onClose, onDone }: { p: Product; onClose: () => void; onD
   )
 }
 
-export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
+export function PosScreen({ say }: { say?: string }) {
   const everything = useProducts()
   // Everything the shop sells is shown. Without a price nobody can be billed for it, so the price is asked first.
   const products = useMemo(() => everything?.filter((p) => p.pricePaise > 0), [everything])
@@ -63,7 +63,7 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
   const [category, setCategory] = useState('सब')
   const [picked, setPicked] = useState<Product | null>(null)
   const [choices, setChoices] = useState<{ title?: string; list: Product[]; then: (p: Product) => void } | null>(null)
-  const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | null>(calc ? 'calc' : null)
+  const [open, setOpen] = useState<'calc' | 'cart' | 'pay' | 'misc' | 'held' | null>(null)
   const [editing, setEditing] = useState<CartLine | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const customer = useLiveQuery(async () => (cart.customerUuid ? db.customers.get(cart.customerUuid) : undefined), [cart.customerUuid])
@@ -171,7 +171,7 @@ export function PosScreen({ say, calc }: { say?: string; calc?: boolean }) {
       </div>
 
       {cart.lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-16 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56">
+        <div className="fixed inset-x-0 bottom-20 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56">
           <BigButton className="w-full justify-between shadow-xl" onClick={() => setOpen('cart')}><span>{cart.lines.length} सामान</span><span className="text-2xl tabular">{rupees(t.total)}</span><span>बिल देखें</span></BigButton>
         </div>
       )}

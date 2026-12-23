@@ -88,7 +88,8 @@ test('the product library: activate, create, sell by family, repack, offline', a
   await expect.poll(async () => (await pull(page)).products.find((p: any) => p.brand === 'मधुर')).toMatchObject({ netQty: 500, netUnit: 'g', stock: 5, pricePaise: 3000, image: expect.stringMatching(/files/) })
 
   // One bill: 250 g loose, 20 rupees' worth loose, and one packet
-  await page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: 'बिक्री' }).click()
+  await page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: 'होम' }).click()
+  await page.getByRole('button', { name: /^सामान बेचें/ }).click()
   const family = main(page).getByRole('button', { name: /^चीनी \d तरह का/ })
   await expect(family).toBeVisible()
   await shot(page, 'L9-pos')

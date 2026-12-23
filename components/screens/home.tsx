@@ -20,7 +20,6 @@ import { Results } from './search'
 type Tile = { label: string; hint: string; icon: LucideIcon; img?: string; to: Route; tone?: string; more?: boolean }
 export const TILES: Tile[] = [
   { label: 'सामान बेचें', img: 'sell', hint: 'बिल बनाएँ', icon: ShoppingBasket, to: { name: 'pos' }, tone: 'bg-accent text-accent-foreground' },
-  { label: 'कैलकुलेटर', hint: 'सामान चुनें, कुल अपने-आप', icon: Calculator, to: { name: 'pos', calc: true } },
   { label: 'उधार लिखें', img: 'khata', hint: 'किसने उधार लिया', icon: NotebookPen, to: { name: 'khata', intent: 'credit' }, tone: 'bg-destructive text-destructive-foreground' },
   { label: 'पैसे वापस लें', img: 'payment', hint: 'उधार का पैसा मिला', icon: HandCoins, to: { name: 'khata', intent: 'payment' }, tone: 'bg-secondary text-secondary-foreground' },
   { label: 'ग्राहक खाते', img: 'customers', hint: 'किससे कितना लेना है', icon: BookOpen, to: { name: 'khata' } },

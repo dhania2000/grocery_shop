@@ -46,6 +46,11 @@ test('calculator: tap items, the total adds itself, and it becomes a bill', asyn
   })
   await page.reload()
   await expect(page.getByPlaceholder('ग्राहक या सामान खोजें')).toBeVisible()
+  // The calculator is inside selling only; the bar at the bottom has the mic where the accounts were.
+  await expect(page.getByRole('button', { name: /^कैलकुलेटर/ })).toHaveCount(0)
+  expect(await page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('listitem').allInnerTexts()).toEqual(['होम', 'खाते', 'बोलें', 'ऑनलाइन काम', 'सारे काम'])
+  await shot(page, 'p2-home')
+  await page.getByRole('button', { name: /^सामान बेचें/ }).click()
   await page.getByRole('button', { name: /^कैलकुलेटर/ }).click()
   const box = page.getByRole('dialog').last()
   const total = page.getByTestId('calc-total')

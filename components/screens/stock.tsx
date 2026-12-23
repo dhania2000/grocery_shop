@@ -118,7 +118,7 @@ function Count({ products, onDone }: { products: Product[]; onDone: () => void }
         <More list={list}>{(p) => { const has = p.stock + p.expiredQty; const diff = n[p.uuid] ? Math.round(Number(n[p.uuid]) * unitsPer(p.mode)) - has : 0; return (
           <label key={p.uuid} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm"><span className="flex-1"><span className="block font-heading text-lg font-bold">{p.nameHi}</span><span className="text-muted-foreground">हिसाब में {qtyLabel(p, has)}</span>{diff !== 0 && <span className="block font-semibold text-destructive">{diff > 0 ? '+' : '−'}{qtyLabel(p, Math.abs(diff))}</span>}</span><input inputMode="decimal" aria-label={`${p.nameHi} गिना हुआ (${priceUnit(p)})`} placeholder={priceUnit(p)} value={n[p.uuid] ?? ''} onChange={(e) => setN({ ...n, [p.uuid]: e.target.value.replace(/[^\d.]/g, '') })} className={`${inputClass} max-w-32 text-right`} /></label>) }}</More>
       </Page>
-      <div className="fixed inset-x-0 bottom-16 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56"><BigButton className="w-full" disabled={busy || !items.length} onClick={async () => { if (await run(() => post('stock.count', { items }), 'गिनती सेव हो गई')) onDone() }}>{items.length} सामान की गिनती सेव करें</BigButton></div>
+      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56"><BigButton className="w-full" disabled={busy || !items.length} onClick={async () => { if (await run(() => post('stock.count', { items }), 'गिनती सेव हो गई')) onDone() }}>{items.length} सामान की गिनती सेव करें</BigButton></div>
     </div>
   )
 }

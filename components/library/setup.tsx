@@ -103,7 +103,7 @@ function Choose({ view, lib, pack, onBack, onDone }: { view: View; lib?: Library
         }}</More></Grid>
         {!list.length && <Empty>यहाँ कुछ नहीं</Empty>}
       </Page>
-      {on.size > 0 && <div className="fixed inset-x-0 bottom-16 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56"><BigButton className="w-full shadow-lg" onClick={() => setSure(true)}><PackageCheck className="size-7" aria-hidden="true" />{on.size} सामान दुकान में जोड़ें</BigButton></div>}
+      {on.size > 0 && <div className="fixed inset-x-0 bottom-20 z-20 mx-auto max-w-3xl p-3 md:bottom-0 md:left-56"><BigButton className="w-full shadow-lg" onClick={() => setSure(true)}><PackageCheck className="size-7" aria-hidden="true" />{on.size} सामान दुकान में जोड़ें</BigButton></div>}
       <Sheet open={!!sheet} onClose={() => setOpen(null)} title={sheet?.nameHi ?? ''}>
         <div className="flex flex-col gap-4">
           {sheet?.types.filter((t) => t.masters.length).map((t) => (
