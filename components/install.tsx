@@ -42,7 +42,7 @@ export function InstallCard() {
   return (
     <section aria-label="ऐप का शॉर्टकट" className="flex items-center gap-1 rounded-3xl border bg-card p-2">
       <button type="button" onClick={() => void add()} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 text-left">
-        <img src="/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-xl" />
+        <img src="/icon-basket-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-xl border" />
         <span><span className="block font-heading text-lg font-bold text-primary">ऐप का शॉर्टकट लगाएँ</span><span className="block text-base text-muted-foreground">एक बार दबाते ही दुकान खुलेगी</span></span>
       </button>
       <button type="button" onClick={installLater} aria-label="शॉर्टकट की याद हटाएँ" className="flex size-12 shrink-0 items-center justify-center rounded-full text-muted-foreground"><X className="size-5" aria-hidden="true" /></button>

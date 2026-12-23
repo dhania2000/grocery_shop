@@ -40,6 +40,7 @@ test('the app goes on the screen in one tap, or shows how, and its icon opens a 
 
   const m = await (await request.get('/manifest.webmanifest')).json()
   expect(m.shortcuts).toHaveLength(4)
+  for (const i of m.icons) expect((await request.get(i.src)).headers()['content-type'], i.src).toBe('image/png')
   const titles: string[] = []
   for (const s of m.shortcuts) {
     expect((await request.get(s.icons[0].src)).headers()['content-type']).toBe('image/png')

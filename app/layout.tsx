@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   applicationName: 'Apni Dukaan',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'अपनी दुकान', statusBarStyle: 'default' },
-  icons: { icon: '/icon-192.png', apple: '/apple-icon.png' },
+  icons: { icon: [{ url: '/icon-basket-32.png', sizes: '32x32' }, { url: '/icon-basket-192.png', sizes: '192x192' }], apple: '/apple-icon-basket.png' },
   robots: { index: false, follow: false },
 }
 
