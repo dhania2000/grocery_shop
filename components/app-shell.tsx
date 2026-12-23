@@ -56,7 +56,7 @@ function Screen({ r }: { r: Route }) {
     case 'sales': return <SalesScreen id={r.id} />
     case 'khata': return <KhataScreen intent={r.intent} />
     case 'customer': return <CustomerScreen id={r.id} intent={r.intent} />
-    case 'services': return <ServicesScreen />
+    case 'services': return <ServicesScreen write={r.write} />
     case 'job': return <JobScreen id={r.id} />
     case 'more': return <MoreScreen />
     case 'stock': return <StockScreen />

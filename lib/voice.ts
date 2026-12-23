@@ -54,7 +54,9 @@ export const qtyIn = (t: Tok[]) => {
 /** Words that are part of the sentence and never tell one item from another. */
 const FILLER = new Set(['का', 'की', 'के', 'को', 'में', 'और', 'वाला', 'वाली', 'वाले', 'पैकेट', 'पैकिट', 'ka', 'ki', 'ke', 'wala', 'packet'])
 /** Best matches for the words spoken; several equal ones mean the user has to choose. */
-export function findIn<T>(list: T[], text: string, fields: (x: T) => (string | undefined | null)[]): T[] {
+export const findIn = <T,>(list: T[], text: string, fields: (x: T) => (string | undefined | null)[]): T[] => ranked(list, text, fields).best
+/** The same with how sure it is: 60 or more means a whole word of the name was spoken. */
+function ranked<T>(list: T[], text: string, fields: (x: T) => (string | undefined | null)[]) {
   const words = tokens(text).flatMap((t) => (t.word ? [t.word] : []))
   const phrases = words.flatMap((w, i) => [w, ...(words[i + 1] ? [`${w} ${words[i + 1]}`] : [])]).filter((w) => soundKey(w).length >= 2 && !w.split(' ').every((x) => FILLER.has(x)))
   const scored = list.map((x) => {
@@ -70,7 +72,7 @@ export function findIn<T>(list: T[], text: string, fields: (x: T) => (string | u
     return { x, s }
   }).filter((r) => r.s > 0)
   const top = Math.max(0, ...scored.map((r) => r.s))
-  return scored.filter((r) => r.s === top).map((r) => r.x)
+  return { best: scored.filter((r) => r.s === top).map((r) => r.x), sure: scored.filter((r) => r.s >= 60).map((r) => r.x), top }
 }
 
 /** "एक किलो वाला" → 1000: the size spoken, in grams or ml. */
@@ -89,6 +91,10 @@ export function spokenQty(text: string, p: Product) {
   return n ? Math.max(1, Math.round(n)) : undefined
 }
 
+/** "एक किलो वाला चीनी का पैकेट": of several, the packet that holds this much. */
+const packetOf = (matches: Product[], text: string, size?: number) => (size && PACKET.test(text) && matches.length > 1 ? prefer(matches, (p) => p.mode === 'packed' && p.netQty === size) : matches)
+const prefer = (l: Product[], ok: (p: Product) => boolean) => { const good = l.filter(ok); return good.length ? good : l }
+
 export type VoiceIntent =
   | { kind: 'add'; matches: Product[]; amountPaise?: number; qtyBase?: number; spoken: string }
   | { kind: 'total' } | { kind: 'unknown'; spoken: string }
@@ -96,16 +102,148 @@ export type VoiceIntent =
 export function parseVoice(text: string, products: Product[]): VoiceIntent {
   if (/कुल|टोटल|total/i.test(text)) return { kind: 'total' }
   const t = tokens(text)
-  let matches = findIn(products, text, productFields)
+  const matches = packetOf(findIn(products, text, productFields), text, qtyIn(t))
   if (!matches.length) return { kind: 'unknown', spoken: text }
-  const size = qtyIn(t)
-  if (size && PACKET.test(text) && matches.length > 1) {
-    const fit = matches.filter((p) => p.mode === 'packed' && p.netQty === size)
-    if (fit.length) matches = fit
-  }
   const rs = before(t, RUPEE)
   if (rs) return { kind: 'add', matches, amountPaise: Math.round(rs * 100), spoken: text }
   return { kind: 'add', matches, qtyBase: spokenQty(text, matches[0]), spoken: text }
+}
+
+/** One item of "महिपाल के खाते में 5 किलो चीनी और 2 किलो चावल जोड़ो". No matches: the name was not understood. */
+export type GoodsItem = { spoken: string; matches: Product[]; amountPaise?: number }
+const set = (s: string) => new Set(s.normalize('NFC').split(' '))
+const KHATA = set('खाते खाता खातें खाते में khate khata khaate khaata khatey')
+KHATA.delete('में')
+const UDHAR = set('उधार उधारी udhar udhaar udhari')
+/** Said with "दो", these make "do it", not the number two. */
+const DOING = set('कर लिख जोड़ डाल दे चढ़ा बढ़ा लगा ऐड एड kar kr likh jod daal dal de chadha chada laga add')
+const EMPTY_WORDS = set('के की का को ने में मे पर से भी तो यह ये वो जी भाई है हैं था करो करदो करना कर लिखो लिखना लिख लिखदो जोड़ो जोड़ना जोड़ जोड़दो ऐड एड डालो डालना डाल डालदो चढ़ाओ चढ़ा चढ़ादो बढ़ाओ बढ़ा लगाओ लगा दे देना दिया दिये दिए दी दीजिए ले लिया लिये लिए ली गया गए गयी सामान माल नाम ke ki ka ko ne me mein mai main par se bhi hai karo kro karna kar kr krdo kardo likho likhna likh jodo jod add daalo dalo daal chadhao chadha chada chadao laga lagao de dena diya diye dedo le liya li gaya saman naam')
+const isUnit = (w?: string) => !!w && [KILO, GRAM, LITRE, ML, PIECE].some((r) => r.test(w))
+/** Takes out the "दो" of "जोड़ दो", which would otherwise count as two. */
+function withoutDo(text: string) {
+  const words = text.normalize('NFC').split(/\s+/).filter(Boolean)
+  const number = (w?: string) => !!w && (tokens(w)[0]?.num !== undefined || SCALE.has(w))
+  return words.filter((w, i) => {
+    if (!/^(दो|do)[।.!]?$/i.test(w)) return true
+    const next = words[i + 1]
+    if (isUnit(next?.toLowerCase()) || number(next)) return true
+    return !DOING.has((words[i - 1] ?? '').toLowerCase()) && !(i === words.length - 1 && words.some((x, n) => n !== i && number(x)))
+  }).join(' ')
+}
+/** Goods given on credit: whose account, and each item with how much of it. Undefined when the sentence says something else. */
+function goodsIn(text: string, products: Product[], customers: Customer[]): { customers: Customer[]; items: GoodsItem[] } | undefined {
+  // Every part keeps its commas and "और" as a border between two items.
+  const parts = withoutDo(text).split(/[,،;+](?!\d)|\s(?:और|तथा|एवं|aur|and)\s/i).map(tokens)
+  const all: Tok[] = parts.flatMap((p, i) => (i ? [{ word: '|' }, ...p] : p))
+  const w = all.map((x) => x.word ?? '')
+  if (!w.some((x) => KHATA.has(x) || UDHAR.has(x))) return
+  if (/वापस|जमा|लौटा|wapas|vapas|jama/i.test(text)) return
+  // The name stands before "के खाते", or before "को" / "ने".
+  const first = (ok: (x: string, i: number) => boolean) => w.findIndex((x, i) => i > 0 && ok(x, i))
+  const owner = first((x, i) => /^(के|का|की|ke|ka|ki)$/.test(x) && KHATA.has(w[i + 1] ?? ''))
+  const given = first((x) => /^(को|ने|ko|ne)$/.test(x))
+  const at = owner > 0 ? owner : given > 0 ? given : first((x) => KHATA.has(x) || UDHAR.has(x))
+  if (at < 0) return
+  const plain = (x: Tok) => x.num === undefined && x.word !== '|' && !isUnit(x.word) && !RUPEE.test(x.word!) && !UDHAR.has(x.word!) && !KHATA.has(x.word!)
+  const say = (l: Tok[]) => l.map((x) => x.word ?? String(x.num)).join(' ')
+  let from = at
+  while (from > 0 && plain(all[from - 1])) from--
+  let to = at
+  let who = findIn(customers, say(all.slice(from, to)), customerFields)
+  if (!who.length) {
+    // "महिपाल 5 किलो चीनी उधार": the name comes first of all.
+    let n = 0
+    while (n < at && plain(all[n])) n++
+    const start = n ? findIn(customers, say(all.slice(0, n)), customerFields) : []
+    if (start.length) { who = start; from = 0; to = n }
+    else if (from > 0) from = to // goods came first and nobody was recognised: all of it may be the goods
+  }
+  // "5 किलो चीनी महिपाल के खाते में": only the words of the name go, the goods before it stay.
+  if (from > 0 && who.length) { let n = to; while (n > from && findIn(who, all[n - 1].word!, customerFields).length) n--; from = n < to ? n : from }
+  const rest = [...all.slice(0, from), ...all.slice(to)].filter((x) => x.num !== undefined || !(EMPTY_WORDS.has(x.word!) || KHATA.has(x.word!) || UDHAR.has(x.word!)))
+
+  type Bit = { l: Tok[]; q: boolean; unit: boolean; rs: boolean }
+  const items: Bit[][] = []
+  let carry: Bit[] = []
+  for (const part of rest.reduce<Tok[][]>((o, x) => { if (x.word === '|') o.push([]); else o[o.length - 1].push(x); return o }, [[]])) {
+    const bits: Bit[] = []
+    for (let i = 0; i < part.length; i++) {
+      const last = bits[bits.length - 1]
+      if (part[i].num !== undefined) {
+        const next = part[i + 1]?.word
+        const unit = isUnit(next)
+        const rs = !!next && RUPEE.test(next)
+        const l = unit || rs ? [part[i], part[++i]] : [part[i]]
+        if (last?.unit && unit && !PIECE.test(next!) && !PIECE.test(last.l[last.l.length - 1].word!)) last.l.push(...l) // a kilo and 250 grams
+        else bits.push({ l, q: true, unit, rs })
+      } else if (last && (!last.q || isUnit(part[i].word) || RUPEE.test(part[i].word!))) last.l.push(part[i])
+      else bits.push({ l: [part[i]], q: false, unit: false, rs: false })
+    }
+    if (!bits.length) continue
+    // Only a quantity so far ("एक किलो और 250 ग्राम चीनी"): it belongs to what follows.
+    if (bits.every((b) => b.q)) { carry.push(...bits); continue }
+    const line = [...carry, ...bits]
+    carry = []
+    const lead = line[0].q
+    let one: Bit[] = []
+    line.forEach((b, i) => {
+      const done = lead ? b.q && one.some((x) => !x.q) && i < line.length - 1 : !b.q && one.some((x) => x.q)
+      if (done) { items.push(one); one = [] }
+      one.push(b)
+    })
+    items.push(one)
+  }
+  if (carry.length && items.length) items[items.length - 1].push(...carry)
+  if (!items.length) return
+  const bits = items.flat()
+  // Units are left out of the search: "किलो" is also in the name "चीनी 1 किलो पैकेट".
+  const name = (l: Bit[]) => ranked(products, say(l.filter((b) => !b.q).flatMap((b) => b.l).filter((x) => !isUnit(x.word) && !RUPEE.test(x.word!))), productFields)
+  const measured = bits.some((b) => b.unit)
+  if (!measured) {
+    if (bits.some((b) => b.rs) && /मिले|मिला|दिए|दिये|दिया|चुका|आए|mile|diye|diya/i.test(text)) return
+    if (!bits.some((b) => b.q) && !/जोड़|लिख|डाल|चढ़ा|ऐड|एड|दे|jod|likh|add|da+l|chad/i.test(text.normalize('NFC'))) return
+    // "200 पुराना लिखो" is money; only an item's real name turns it into goods.
+    if (!items.some((l) => name(l).top >= 60)) return
+  }
+  return {
+    customers: who,
+    items: items.map((l) => {
+      // Weighed goods get the shop's own price; a sum spoken beside the weight does not change the weight.
+      const spoken = say(l.filter((b) => !b.rs || !l.some((x) => x.unit)).flatMap((b) => b.l))
+      const t = tokens(spoken)
+      const [size, { best, sure }] = [qtyIn(t), name(l)]
+      // Asked for by packet, "चीनी" also means the item named "चीनी 1 किलो पैकेट".
+      const packets = size && PACKET.test(spoken) ? sure.filter((p) => p.mode === 'packed' && p.netQty === size) : []
+      let matches = prefer(prefer(packets.length ? packets : best, (p) => !p.offBill), (p) => p.pricePaise > 0)
+      if (size && !PACKET.test(spoken)) matches = prefer(matches, (p) => p.mode !== 'packed')
+      const rs = before(t, RUPEE)
+      return { spoken, matches, ...(rs ? { amountPaise: Math.round(rs * 100) } : {}) }
+    }),
+  }
+}
+
+type ServiceName = { id: number; name: string; nameEn?: string | null; active?: boolean }
+const ONLINE = /ऑनलाइन|ओनलाइन|ऑन लाइन|online|ई[ -]?मित्र|emitra|सीएससी|csc/i
+/** "नया ऑनलाइन काम जोड़ो", "महिपाल का पैन कार्ड का काम लिखो": opens the form, with whatever was named already filled in. */
+function jobIn(text: string, services: ServiceName[], customers: Customer[]): { service?: number; q?: string; customerUuid?: string } | undefined {
+  const said = text.normalize('NFC')
+  const words = tokens(said).flatMap((x) => (x.word ? [x.word] : []))
+  const work = words.some((x) => /^(काम|कार्य|kaam|kam|फॉर्म|फार्म|form|आवेदन)$/.test(x))
+  if (!/जोड़|लिख|डाल|चढ़ा|ऐड|एड|नया|नयी|नई|बना|भर|कर|jod|likh|add|naya|nayi|bana|bhar/i.test(said)) return
+  const plain = words.filter((x) => !EMPTY_WORDS.has(x) && !KHATA.has(x) && !UDHAR.has(x) && !ONLINE.test(x) && !/^(काम|कार्य|kaam|kam|नया|नयी|नई|naya|nayi|बनाना|बनाओ|बनवाना|भरना|भरो|banana|banao|bharna|bharo)$/.test(x))
+  const keys = plain.map(soundKey)
+  const scored = services.filter((s) => s.active !== false).map((s) => {
+    const names = [s.name, s.nameEn ?? ''].map((n) => soundKey(n).split(' ').filter(Boolean))
+    return { s, hit: Math.max(...names.map((n) => n.filter((x) => keys.includes(x)).length)), part: Math.max(...names.map((n) => (n.length ? n.filter((x) => keys.includes(x)).length / n.length : 0))) }
+  }).filter((r) => r.hit > 0 && r.part >= 0.5).sort((a, b) => b.hit - a.hit || b.part - a.part)
+  if (!(ONLINE.test(said) && work) && !(scored.length && (work || /बनाना|बनाओ|बनवा|भरना|भरो|banana|banwa/.test(said)))) return
+  const same = scored.filter((r) => r.hit === scored[0].hit && r.part === scored[0].part)
+  const used = new Set(scored.slice(0, 1).flatMap(({ s }) => soundKey(`${s.name} ${s.nameEn ?? ''}`).split(' ')))
+  const who = ranked(customers, plain.filter((x) => !used.has(soundKey(x))).join(' '), (c) => [c.name, c.nickname])
+  return {
+    ...(same.length === 1 ? { service: same[0].s.id } : same.length ? { q: plain.filter((x) => used.has(soundKey(x))).join(' ') } : {}),
+    ...(who.top >= 60 && who.best.length === 1 ? { customerUuid: who.best[0].uuid } : {}),
+  }
 }
 
 export type SpokenItem = { nameHi: string; mode?: Product['mode']; price?: number; cost?: number; stock?: number; min?: number }
@@ -128,6 +266,10 @@ export function parseItem(text: string): SpokenItem {
 
 export type Ask =
   | { kind: 'credit' | 'payment'; customers: Customer[]; paise: number; method: 'cash' | 'upi' }
+  /** Things given on credit. No customers: the name was not found, so it is asked. */
+  | { kind: 'goods'; customers: Customer[]; items: GoodsItem[] }
+  /** Start writing an online job. */
+  | { kind: 'job'; service?: number; q?: string; customerUuid?: string }
   | { kind: 'balance'; customers: Customer[] }
   | { kind: 'stock'; products: Product[] }
   | { kind: 'expense'; category: string; paise: number; note: string }
@@ -143,9 +285,10 @@ const SCREENS: [RegExp, string][] = [
   [/ग्राहक|खाते|खाता|उधार/, 'khata'], [/स्टॉक|माल/, 'stock'], [/खर्च/, 'expense'], [/बिल|बेच|बिक्री/, 'pos'], [/हिसाब/, 'today'],
 ]
 /** Understands one spoken sentence. Nothing is saved here: the assistant always shows it and asks first. */
-export function understand(text: string, data: { products: Product[]; customers: Customer[]; expenseCategories: string[]; groups?: Group[] }): Ask {
-  const t = tokens(text)
-  const rs = before(t, RUPEE) ?? t.find((x) => x.num !== undefined)?.num
+export function understand(text: string, data: { products: Product[]; customers: Customer[]; expenseCategories: string[]; groups?: Group[]; services?: ServiceName[] }): Ask {
+  const t = tokens(withoutDo(text))
+  // The five of "5 किलो" is never five rupees.
+  const rs = before(t, RUPEE) ?? t.find((x, i) => x.num !== undefined && !isUnit(t[i + 1]?.word))?.num
   const paise = rs ? Math.round(rs * 100) : 0
   const ask = /कितन|बताओ|बताइए|बता |क्या|बाकी है|kitna|kitne/i.test(text)
   const customers = findIn(data.customers, text, customerFields)
@@ -154,6 +297,8 @@ export function understand(text: string, data: { products: Product[]; customers:
     const c = findIn(data.expenseCategories, text.replace(/खर्चा?|खर्चे/g, ' '), (x) => [x])[0] ?? 'अन्य खर्च'
     return { kind: 'expense', category: c, paise, note: text }
   }
+  if (!ask && !/मिले|दिए|दिये|चुका/.test(text)) { const job = jobIn(text, data.services ?? [], data.customers); if (job) return { kind: 'job', ...job } }
+  if (!ask) { const goods = goodsIn(text, data.products, data.customers); if (goods) return { kind: 'goods', ...goods } }
   if (paise && customers.length && /उधार|udhar|खाते में|लिख/i.test(text) && !/मिले|वापस|जमा|दिए|दिये|चुका/.test(text)) return { kind: 'credit', customers, paise, method }
   if (paise && customers.length && /मिले|मिला|वापस|जमा|दिए|दिये|चुका|आए|mile|jama/i.test(text)) return { kind: 'payment', customers, paise, method }
   if (ask && /कुल.*(उधार|बाकी)|सब.*(उधार|बाकी)|लेना/.test(text)) return { kind: 'dues' }

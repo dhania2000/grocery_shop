@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Calculator as CalculatorIcon, CheckCircle2, Circle, Layers, ListX, Mic, PauseCircle, PenLine, Plus, RotateCcw, Star, Trash2, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { billTotals, lineAmount } from '@/lib/core'
-import { completeSale, fillProducts, roundsBill, type CartLine, type Tender } from '@/lib/actions'
+import { completeSale, priceFor, roundsBill, type CartLine, type Tender } from '@/lib/actions'
 import { db, type Customer, type Product } from '@/lib/db'
 import type { Group } from '@/lib/library'
 import { setOffBill, useGroups } from '@/lib/library-store'
@@ -19,6 +19,7 @@ import { Check, Chips, CustomerPicker, Empty, More, Pic, Row, Rs, SearchBox, Tex
 import { useMe } from '../me'
 import { useNav } from '../nav'
 import { VariantCard } from '../library/cards'
+import { AskPrice } from '../pos/ask-price'
 import { Calculator } from '../pos/calculator'
 import { OffBill } from '../pos/off-bill'
 import { QuantitySheet } from '../pos/quantity-sheet'
@@ -29,24 +30,6 @@ import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 type Tile = { p: Product; g?: undefined; all?: undefined } | { p?: undefined; g: Group; all: Product[] }
 type Cart = { lines: CartLine[]; customerUuid?: string; discount: string }
 const EMPTY: Cart = { lines: [], discount: '' }
-
-/** The first time an item is sold its price is written down, and the sale goes on. */
-function AskPrice({ p, onClose, onDone }: { p: Product; onClose: () => void; onDone: (p: Product) => void }) {
-  const { can } = useMe()
-  const [price, setPrice] = useState('')
-  const [busy, run] = useRun()
-  const paise = toPaise(price)
-  return (
-    <Sheet open onClose={onClose} title={p.nameHi}>
-      {can('product.manage') ? (
-        <div className="flex flex-col gap-4">
-          <Rs label={`बेचने का भाव (1 ${priceUnit(p)})`} value={price} onChange={setPrice} />
-          <BigButton disabled={busy || paise <= 0} onClick={async () => { if (await run(() => fillProducts([{ uuid: p.uuid, pricePaise: paise, stock: 0 }]))) onDone({ ...p, pricePaise: paise }) }}>भाव सेव करके बेचें</BigButton>
-        </div>
-      ) : <p className="text-lg">इसका भाव अभी नहीं लिखा है। मालिक से भाव लिखवाएँ।</p>}
-    </Sheet>
-  )
-}
 
 export function PosScreen({ say }: { say?: string }) {
   const all = useProducts()
@@ -79,7 +62,6 @@ export function PosScreen({ say }: { say?: string }) {
   const setCart = (c: Cart) => { setCartState(c); void (c.lines.length ? db.carts.put({ id: 'now', label: '', at: Date.now(), data: c }) : db.carts.delete('now')) }
   useEffect(() => { void db.carts.get('now').then((c) => c && setCartState(c.data as Cart)) }, [])
 
-  const priceFor = (p: Product, c?: Customer) => c?.prices[p.uuid] ?? (p.offerPaise && (p.offerUntil ?? 0) > Date.now() ? p.offerPaise : p.pricePaise)
   const t = billTotals(cart.lines, toPaise(cart.discount), roundsBill(shop?.settings))
   const categories = useMemo(() => ['सब', 'पसंद', ...(shop?.categories ?? []).filter((c) => everything?.some((p) => p.category === c))], [everything, shop])
   const visible = useMemo(() => search((everything ?? []).filter((p) => query || category === 'सब' || (category === 'पसंद' ? p.favorite : p.category === category)).sort((a, b) => Number(b.pricePaise > 0) - Number(a.pricePaise > 0) || Number(b.favorite) - Number(a.favorite) || b.soldCount - a.soldCount), query, productFields), [everything, query, category])

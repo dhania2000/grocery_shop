@@ -25,6 +25,8 @@ async function owe(customerUuid: string, paise: number, e: { txnType: string; no
   await db.ledger.add({ uuid: crypto.randomUUID(), customerUuid, kind: paise > 0 ? 'credit' : 'payment', txnType: e.txnType, khata, amountPaise: Math.abs(paise), openPaise: Math.max(0, paise), balanceAfterPaise: balance, method: e.method, note: e.note, saleUuid: e.saleUuid, dueDate: e.dueDate, createdAt: at })
 }
 
+/** This customer's own price, else a running offer, else the usual price. */
+export const priceFor = (p: Product, c?: Customer) => c?.prices?.[p.uuid] ?? (p.offerPaise && (p.offerUntil ?? 0) > Date.now() ? p.offerPaise : p.pricePaise)
 export const roundsBill = (settings?: Record<string, string>) => settings?.round_bill_to_rupee !== '0'
 
 export async function completeSale(i: { lines: CartLine[]; billDiscountPaise: number; payments: Tender[]; customerUuid?: string; dueDate?: string | null; note?: string; cashReceivedPaise?: number }) {

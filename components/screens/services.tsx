@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { istDate, JOB_CLOSED, JOB_NEXT, JOB_STATUS, type JobStatus } from '@/lib/core'
 import { db, type Customer, type JobDoc, type ServiceJob } from '@/lib/db'
@@ -10,7 +10,7 @@ import { search } from '@/lib/search'
 import { getJson, post, useShop } from '@/lib/sync'
 import { Card, Check, Chips, CustomerPicker, Empty, METHOD, MethodPicker, Mobile, More, Note, Page, PhotoButton, Row, Rs, SearchBox, Select, TenderEditor, Text, useRun } from '../kit'
 import { useMe } from '../me'
-import { useNav } from '../nav'
+import { useNav, type Route } from '../nav'
 import { openWhatsApp, printArea } from '../pos/receipt'
 import { toast } from 'sonner'
 import { RemoveButton } from '../remove'
@@ -19,16 +19,17 @@ import { BigButton, Field, ScreenHeader, Sheet, inputClass } from '../shared'
 export const jobDue = (j: ServiceJob) => Math.max(0, j.totalPaise - j.paidPaise - j.khataPaise)
 type Service = NonNullable<ReturnType<typeof useShop>>['services'][number]
 
-export function ServicesScreen() {
+type Write = Extract<Route, { name: 'services' }>['write']
+export function ServicesScreen({ write }: { write?: Write }) {
   const { go } = useNav()
   const jobs = useLiveQuery(() => db.services.orderBy('createdAt').reverse().toArray(), [])
   const { can } = useMe()
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<'open' | 'docs' | 'ready' | 'due' | 'late' | 'all'>('open')
-  const [view, setView] = useState<'new' | 'list' | null>(null)
+  const [view, setView] = useState<'new' | 'list' | null>(write ? 'new' : null)
   const today = istDate(Date.now())
   const list = useMemo(() => search((jobs ?? []).filter((j) => { const closed = JOB_CLOSED.includes(j.status); return q || tab === 'all' || (tab === 'open' ? !closed : tab === 'docs' ? j.status === 'documents_pending' || j.status === 'objection' : tab === 'ready' ? ['ready', 'completed', 'approved'].includes(j.status) : tab === 'due' ? jobDue(j) > 0 && !['cancelled', 'refunded'].includes(j.status) : !closed && [j.expectedDate, j.followupDate].some((d) => d && d <= today)) }).sort((a, b) => Number(b.urgent) - Number(a.urgent) || b.createdAt - a.createdAt), q, (j) => [j.applicant, j.jobNo, j.mobile, j.applicationNo, j.service]), [jobs, q, tab, today])
-  if (view === 'new') return <NewJob onDone={(id) => { setView(null); if (id) go({ name: 'job', id }) }} />
+  if (view === 'new') return <NewJob start={write} onDone={(id) => { setView(null); if (id) go({ name: 'job', id }) }} />
   if (view === 'list') return <Catalogue onDone={() => setView(null)} />
   return (
     <div>
@@ -45,11 +46,11 @@ export function ServicesScreen() {
   )
 }
 
-function NewJob({ onDone }: { onDone: (id?: string) => void }) {
+function NewJob({ start, onDone }: { start?: Write; onDone: (id?: string) => void }) {
   const shop = useShop()
   const { can } = useMe()
   const [svc, setSvc] = useState<Service | null>(null)
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(start?.q ?? '')
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [picking, setPicking] = useState(false)
   const [name, setName] = useState('')
@@ -69,6 +70,16 @@ function NewJob({ onDone }: { onDone: (id?: string) => void }) {
     setDocs(s.documents.split(/[,\n]/).map((d: string) => d.trim()).filter(Boolean).map((d: string) => ({ name: d, received: false })))
     setDate(s.days ? istDate(Date.now() + s.days * 86400000) : '')
   }
+  const takeCustomer = (c: Customer) => { setCustomer(c); setName((n) => n || c.name); setMobile((m) => m || c.mobile || '') }
+  // What was spoken is filled in once, when the lists are there.
+  const filled = useRef(false)
+  useEffect(() => {
+    if (!start || !shop || filled.current) return
+    filled.current = true
+    const s = shop.services.find((x) => x.id === start.service && x.active)
+    if (s) pick(s)
+    if (start.customerUuid) void db.customers.get(start.customerUuid).then((c) => c && takeCustomer(c))
+  })
   if (!svc) {
     const list = search((shop?.services ?? []).filter((s) => s.active), q, (s) => [s.name, s.nameEn, s.category])
     return <div><ScreenHeader title="कौन सा काम?" action={<BigButton variant="outline" onClick={() => onDone()}>वापस</BigButton>} /><Page><SearchBox value={q} onChange={setQ} placeholder="सेवा का नाम" />{list.map((s) => <Row key={s.id} title={s.name} sub={s.category} right={rupees(s.govtFeePaise + s.portalPaise + s.chargePaise)} onClick={() => pick(s)} />)}</Page></div>
@@ -89,16 +100,16 @@ function NewJob({ onDone }: { onDone: (id?: string) => void }) {
           <p className="flex justify-between font-heading text-2xl font-bold"><span>कुल</span><span>{rupees(total)}</span></p>
           <p className="text-muted-foreground">कमाई सिर्फ {rupees(p.chargePaise + p.otherPaise)} है। बाकी सरकार/पोर्टल को जाएगा।</p>
         </Card>
-        <Card title="अभी कितने मिले"><TenderEditor value={pay} onChange={setPay} total={total} />{left > 0 && <p className="font-semibold text-destructive">{rupees(left)} बाकी</p>}{left > 0 && customer && <Check label={`बाकी ${customer.name} के खाते में लिखें`} checked={khata} onChange={setKhata} />}</Card>
+        <Card title="अभी कितने मिले"><TenderEditor value={pay} onChange={setPay} total={total} />{left > 0 && <p className="font-semibold text-destructive">{rupees(left)} बाकी</p>}{left < 0 && <p className="font-semibold text-destructive">पैसे कुल से {rupees(-left)} ज़्यादा हैं</p>}{left > 0 && customer && <Check label={`बाकी ${customer.name} के खाते में लिखें`} checked={khata} onChange={setKhata} />}</Card>
         <Card title="दस्तावेज"><Docs docs={docs} onChange={setDocs} /></Card>
         <Field label="कब तक होगा"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></Field>
         <Select label="कौन करेगा" value={who} onChange={setWho}><option value="">मैं</option>{shop?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
         <Check label="जल्दी का काम" checked={urgent} onChange={setUrgent} />
         <Text label="नोट" value={note} onChange={setNote} mic />
         <Note>OTP, पासवर्ड या पूरा आधार नंबर यहाँ कभी न लिखें।</Note>
-        <BigButton disabled={busy || !name.trim() || left < 0} onClick={() => void run(async () => onDone(await addJob({ serviceId: svc.id, service: svc.name, applicant: name, mobile, customerUuid: customer?.uuid, ...p, payments: pay, toKhata: khata && !!customer, documents: docs, expectedDate: date || null, assignedTo: Number(who) || undefined, urgent, note, expectedCommissionPaise: svc.commissionPaise })), 'काम लिख लिया')}>काम सेव करें</BigButton>
+        <BigButton disabled={busy} onClick={() => void run(async () => onDone(await addJob({ serviceId: svc.id, service: svc.name, applicant: name, mobile, customerUuid: customer?.uuid, ...p, payments: pay, toKhata: khata && !!customer, documents: docs, expectedDate: date || null, assignedTo: Number(who) || undefined, urgent, note, expectedCommissionPaise: svc.commissionPaise })), 'काम लिख लिया')}>काम सेव करें</BigButton>
       </Page>
-      <Sheet open={picking} onClose={() => setPicking(false)} title="ग्राहक चुनें"><CustomerPicker allowNew={can('customer.manage')} onPick={(c) => { setCustomer(c); if (!name) setName(c.name); if (!mobile && c.mobile) setMobile(c.mobile); setPicking(false) }} /></Sheet>
+      <Sheet open={picking} onClose={() => setPicking(false)} title="ग्राहक चुनें"><CustomerPicker allowNew={can('customer.manage')} onPick={(c) => { takeCustomer(c); setPicking(false) }} /></Sheet>
     </div>
   )
 }
