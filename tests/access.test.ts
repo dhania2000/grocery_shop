@@ -116,16 +116,18 @@ test('login: wrong passwords lock the account, the right one opens it, logout en
   const { getMe } = await import('@/lib/server/auth')
   const { createStaff, resetStaffPassword, setStaffActive } = await import('@/app/actions/staff')
   const form = (o: Record<string, string>) => { const f = new FormData(); for (const k in o) f.set(k, o[k]); return f }
-  expect(await createStaff({ name: 'क', mobile: '9812345678', password: 'lambaPass12', role: 'salesman' })).toMatchObject({ ok: false })
+  expect(await createStaff({ name: 'क', email: 'u9812345678@test.in', password: 'lambaPass12', role: 'salesman' })).toMatchObject({ ok: false })
   await as(t.owner)
-  expect(await createStaff({ name: 'मोहन', mobile: '9812345678', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
+  expect(await createStaff({ name: 'मोहन', email: 'u9812345678@test.in', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
   await as(null)
-  await expect(login({}, form({ mobile: '9812345678', password: 'lambaPass12' }))).rejects.toThrow('/')
+  await expect(login({}, form({ email: 'u9812345678@test.in', password: 'lambaPass12' }))).rejects.toThrow('/')
   const me = (await getMe())!
-  expect(me.name).toBe('मोहन')
+  expect(me).toMatchObject({ name: 'मोहन', email: 'u9812345678@test.in' })
   await expect(logout()).rejects.toThrow('/login')
-  for (let i = 0; i < 5; i++) expect((await login({}, form({ mobile: '9812345678', password: 'galat' }))).error).toMatch(/गलत/)
-  expect((await login({}, form({ mobile: '9812345678', password: 'lambaPass12' }))).error).toMatch(/मिनट/)
+  await expect(login({}, form({ email: '  U9812345678@Test.IN ', password: 'lambaPass12' }))).rejects.toThrow('/') // capitals and spaces do not matter
+  await expect(logout()).rejects.toThrow('/login')
+  for (let i = 0; i < 5; i++) expect((await login({}, form({ email: 'u9812345678@test.in', password: 'galat' }))).error).toMatch(/गलत/)
+  expect((await login({}, form({ email: 'u9812345678@test.in', password: 'lambaPass12' }))).error).toMatch(/मिनट/)
   await as(t.owner)
   expect(await resetStaffPassword(me.id, 'nayaPass345')).toEqual({ ok: true })
   await as(me)
@@ -195,3 +197,30 @@ test('24 a backup restores into an empty database with the same books, and refus
 })
 
 test('23 books are sound after everything above', async () => expect(await t.sound()).toEqual([]))
+
+test('an older account without an email opens with its mobile number until it adds one', async () => {
+  const { login } = await import('@/app/actions/auth')
+  const { addEmail } = await import('@/app/actions/account')
+  const { createStaff } = await import('@/app/actions/staff')
+  const { hashPassword } = await import('@/lib/server/password')
+  const form = (email: string, password = 'lambaPass12') => { const f = new FormData(); f.set('email', email); f.set('password', password); return f }
+  const old = await t.user('salesman')
+  await t.q('UPDATE users SET mobile=?, password_hash=? WHERE id=?', ['9700000001', await hashPassword('lambaPass12'), old.id])
+  await as(null)
+  await expect(login({}, form('+91 97000 00001'))).rejects.toThrow('/')
+  expect(await addEmail('galat', 'lambaPass12')).toMatchObject({ ok: false })
+  expect(await addEmail('u9812345678@test.in', 'lambaPass12')).toMatchObject({ ok: false }) // someone else's
+  expect(await addEmail('purana@test.in', 'galatPass')).toMatchObject({ ok: false })
+  expect(await addEmail('purana@test.in', 'lambaPass12')).toEqual({ ok: true })
+  expect(await addEmail('dusra@test.in', 'lambaPass12')).toMatchObject({ ok: false })
+  await as(null)
+  expect((await login({}, form('9700000001'))).error).toMatch(/गलत/)
+  await expect(login({}, form('purana@test.in'))).rejects.toThrow('/')
+  // The stand-in number of a new account opens nothing.
+  await as(t.owner)
+  expect(await createStaff({ name: 'नया', email: 'naya@test.in', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
+  const [n] = await t.q(`SELECT mobile FROM users WHERE email='naya@test.in'`)
+  await as(null)
+  expect((await login({}, form(n.mobile))).error).toMatch(/गलत/)
+  for (const bad of ['', 'a@b', 'a b@c.in', 'é@test.in']) expect((await login({}, form(bad))).error, bad).toMatch(/गलत/)
+})

@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'लॉगिन – अपनी दुकान' }
 
 export default function LoginPage() {
-  return <AuthPage hint="अपने मोबाइल नंबर से लॉगिन करें"><LoginForm /></AuthPage>
+  return <AuthPage hint="अपने ईमेल से लॉगिन करें"><LoginForm /></AuthPage>
 }

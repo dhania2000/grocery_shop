@@ -40,7 +40,8 @@ export type Me = {
   shopId: number
   name: string
   photo?: string
-  mobile: string
+  /** Missing only on accounts made when the login was a mobile number. */
+  email?: string
   role: string
   roleHi: string
   permissions: Permission[]

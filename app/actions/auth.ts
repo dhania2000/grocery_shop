@@ -2,20 +2,20 @@
 
 import { redirect } from 'next/navigation'
 import type { RowDataPacket } from 'mysql2/promise'
+import { EMAIL_WRONG, emailOf } from '@/lib/email'
 import { limited } from '@/lib/server/api'
 import { clientIp, createSession, destroySession, getMe } from '@/lib/server/auth'
 import { saveFile } from '@/lib/server/files'
 import { audit, getPool, isDbConfigured } from '@/lib/server/mysql'
-import { mobileTaken, openShop } from '@/lib/server/new-shop'
+import { emailTaken, openShop } from '@/lib/server/new-shop'
 import { hashPassword, validatePassword, verifyPassword } from '@/lib/server/password'
 
 export type FormState = { error?: string }
 
 const MAX_FAILS = 5
 const LOCK_MINUTES = 15
-const GENERIC = 'मोबाइल नंबर या पासवर्ड गलत है'
+const GENERIC = 'ईमेल या पासवर्ड गलत है'
 
-const mobileOf = (v: FormDataEntryValue | null) => String(v ?? '').replace(/\D/g, '').slice(-10)
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? '').trim().slice(0, max)
 
 /** Makes a new, separate shop and signs its owner in. */
@@ -23,11 +23,11 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (!isDbConfigured()) return { error: 'डेटाबेस जुड़ा नहीं है' }
   const shopName = text(form.get('shop'), 150)
   const name = text(form.get('name'), 150)
-  const mobile = mobileOf(form.get('mobile'))
+  const email = emailOf(form.get('email'))
   const password = String(form.get('password') ?? '')
   if (!shopName) return { error: 'दुकान का नाम डालें' }
   if (!name) return { error: 'अपना नाम डालें' }
-  if (!/^[6-9]\d{9}$/.test(mobile)) return { error: 'सही 10 अंक का मोबाइल नंबर डालें' }
+  if (!email) return { error: EMAIL_WRONG }
   const pwErr = validatePassword(password)
   if (pwErr) return { error: pwErr }
   if (password !== String(form.get('confirm') ?? '')) return { error: 'दोनों पासवर्ड एक जैसे नहीं हैं' }
@@ -40,11 +40,11 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   let made: { userId: number; shopId: number }
   try {
     await conn.beginTransaction()
-    if (await mobileTaken(conn, mobile)) {
+    if (await emailTaken(conn, email)) {
       await conn.rollback()
-      return { error: 'इस मोबाइल नंबर से खाता पहले से है। लॉगिन करें।' }
+      return { error: 'इस ईमेल से खाता पहले से है। लॉगिन करें।' }
     }
-    made = await openShop(conn, { shopName, name, mobile, hash })
+    made = await openShop(conn, { shopName, name, email, hash })
     await audit(conn, { ...made, action: 'signup', entityType: 'user', entityId: made.userId, ip })
     await conn.commit()
   } catch (e) {
@@ -57,7 +57,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   // The account is what matters: a photo that cannot be saved is added later from Settings.
   const photo = form.get('photo')
   if (photo instanceof File && photo.size > 0) {
-    await saveFile({ id: made.userId, shopId: made.shopId, name, mobile, role: 'owner', roleHi: '', permissions: [] }, 'person', photo).catch((e) => console.error('[auth] photo not saved', e))
+    await saveFile({ id: made.userId, shopId: made.shopId, name, email, role: 'owner', roleHi: '', permissions: [] }, 'person', photo).catch((e) => console.error('[auth] photo not saved', e))
   }
   await createSession(made.userId)
   redirect('/')
@@ -65,9 +65,12 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
 
 export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!isDbConfigured()) return { error: 'डेटाबेस जुड़ा नहीं है' }
-  const mobile = mobileOf(form.get('mobile'))
+  const typed = text(form.get('email'), 200)
+  const email = emailOf(typed)
+  // Accounts made before emails came in have none: they still open with their mobile number until one is added.
+  const mobile = /^[+\d\s-]+$/.test(typed) ? typed.replace(/\D/g, '').slice(-10) : ''
   const password = String(form.get('password') ?? '')
-  if (mobile.length !== 10 || !password) return { error: GENERIC }
+  if ((!email && mobile.length !== 10) || !password) return { error: GENERIC }
 
   const pool = getPool()
   const ip = await clientIp()
@@ -80,8 +83,8 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   const [rows] = await pool.execute<RowDataPacket[]>(
     `SELECT id, password_hash, status, failed_login_count, locked_until > UTC_TIMESTAMP() AS locked,
             (SELECT MIN(shop_id) FROM role_assignments WHERE user_id = users.id) AS shop_id
-       FROM users WHERE mobile = ? AND deleted_at IS NULL LIMIT 1`,
-    [mobile],
+       FROM users WHERE ${email ? 'email = ?' : 'email IS NULL AND mobile = ?'} AND deleted_at IS NULL LIMIT 1`,
+    [email || mobile],
   )
   const u = rows[0]
   const ok = await verifyPassword(password, u?.password_hash ?? null)

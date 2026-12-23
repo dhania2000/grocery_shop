@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { changePassword, endSession, logoutOthers } from '@/app/actions/account'
+import { addEmail, changePassword, endSession, logoutOthers } from '@/app/actions/account'
+import { emailOf } from '@/lib/email'
 import { fromPaise, rupees, timeHi, toPaise } from '@/lib/money'
 import { install, useInstall } from '@/lib/install'
 import { readLegacy } from '@/lib/legacy'
@@ -26,7 +27,7 @@ export function SettingsScreen() {
     ['import', 'पुराने फ़ोन का हिसाब चढ़ाएँ', 'पहले वाले ऐप का माल और बाकी', own], ['install', 'फ़ोन में ऐप लगाएँ', 'होम स्क्रीन पर आइकन', true], ['logout', 'बाहर निकलें', me?.name ?? '', true],
   ]
   const t = list.find((x) => x[0] === tab)
-  if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page>{me && <MyPhoto name={me.name} role={me.roleHi} photo={me.photo} />}{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
+  if (!t) return <div><ScreenHeader title="सेटिंग" back={{ name: 'home' }} /><Page>{me && <MyPhoto name={me.name} role={me.roleHi} email={me.email} photo={me.photo} />}{list.filter((x) => x[3]).map(([k, l, h]) => <Row key={k} title={l} sub={h} onClick={() => setTab(k)} />)}</Page></div>
   const back = () => setTab(null)
   return (
     <div>
@@ -95,7 +96,15 @@ function Look() {
   const p = usePrefs()
   return <><p className="text-lg">यह सिर्फ इसी फ़ोन पर बदलेगा।</p><Chips label="अक्षर" options={[['normal', 'सामान्य'], ['big', 'बड़े अक्षर'], ['huge', 'बहुत बड़े']]} value={p.size} onChange={(size) => setPrefs({ size })} /><Check label="होम पर सारे काम दिखाएँ" checked={p.advanced} onChange={(advanced) => setPrefs({ advanced })} /><Check label="गहरे रंग (धूप में साफ दिखे)" checked={p.contrast} onChange={(contrast) => setPrefs({ contrast })} /><Check label="हिलना-डुलना कम करें" checked={p.still} onChange={(still) => setPrefs({ still })} /></>
 }
+/** Shown only to accounts that still sign in with a mobile number. */
+function AddEmail() {
+  const [f, setF] = useState({ email: '', password: '' })
+  const [busy, run] = useRun()
+  const { refresh } = useRouter()
+  return <Card title="लॉगिन के लिए ईमेल जोड़ें"><p>अभी आप मोबाइल नंबर से लॉगिन करते हैं। ईमेल जोड़ने के बाद ईमेल से लॉगिन होगा।</p><Text label="ईमेल" type="email" autoComplete="email" placeholder="naam@gmail.com" value={f.email} onChange={(email) => setF({ ...f, email })} /><Text label="आपका पासवर्ड" type="password" autoComplete="current-password" value={f.password} onChange={(password) => setF({ ...f, password })} /><BigButton disabled={busy || !emailOf(f.email) || !f.password} onClick={() => void run(async () => { const r = await addEmail(f.email, f.password); if (!r.ok) throw new Error(r.error); refresh() }, 'ईमेल जुड़ गया। अब ईमेल से लॉगिन करें।')}>ईमेल जोड़ें</BigButton></Card>
+}
 function Safety() {
+  const { me } = useMe()
   const pin = useLiveQuery(async () => !!(await getPin()), [])
   const [a, setA] = useState('')
   const [pw, setPw] = useState({ now: '', next: '', again: '' })
@@ -106,16 +115,17 @@ function Safety() {
   const name = (u: string | null) => `${/Android/.test(u ?? '') ? 'Android' : /iPhone|iPad/.test(u ?? '') ? 'iPhone' : /Windows/.test(u ?? '') ? 'Windows' : 'दूसरा'} · ${/Edg/.test(u ?? '') ? 'Edge' : /Chrome/.test(u ?? '') ? 'Chrome' : /Safari/.test(u ?? '') ? 'Safari' : 'ब्राउज़र'}`
   return (
     <>
+      {me && !me.email && <AddEmail />}
       <Card title="इस फ़ोन का PIN"><p>PIN लगाने पर ऐप खोलते समय पूछेगा। 5 बार गलत होने पर पासवर्ड माँगेगा।</p>{pin ? <BigButton variant="danger" onClick={() => void run(clearPin, 'PIN हट गया')}>PIN हटाएँ</BigButton> : <><Text label="4 से 6 अंक" type="password" inputMode="numeric" autoComplete="off" value={a} onChange={(v) => setA(v.replace(/\D/g, '').slice(0, 6))} /><BigButton disabled={busy || a.length < 4} onClick={() => void run(async () => { await setPin(a); setA('') }, 'PIN लग गया')}>PIN लगाएँ</BigButton></>}</Card>
       <Card title="पासवर्ड बदलें"><Text label="अभी का पासवर्ड" type="password" autoComplete="current-password" value={pw.now} onChange={(now) => setPw({ ...pw, now })} /><Text label="नया पासवर्ड" type="password" autoComplete="new-password" value={pw.next} onChange={(next) => setPw({ ...pw, next })} /><Text label="नया फिर से" type="password" autoComplete="new-password" value={pw.again} onChange={(again) => setPw({ ...pw, again })} /><BigButton disabled={busy || pw.next.length < 8 || pw.next !== pw.again} onClick={() => void run(async () => { const r = await changePassword(pw.now, pw.next); if (!r.ok) throw new Error(r.error); setPw({ now: '', next: '', again: '' }); load() }, 'पासवर्ड बदल गया, बाकी फ़ोन से निकल गए')}>बदलें</BigButton></Card>
       <Card title="कहाँ-कहाँ लॉगिन है">{devices?.map((d) => <Row key={d.id} title={name(d.agent)} sub={timeHi(+new Date(d.at))} />)}<BigButton variant="outline" disabled={busy || (devices?.length ?? 0) < 2} onClick={() => void run(async () => { const r = await logoutOthers(); if (!r.ok) throw new Error(r.error); load() }, 'बाकी सब फ़ोन से निकल गए')}>बाकी सब से निकलें</BigButton></Card>
     </>
   )
 }
-function MyPhoto({ name, role, photo }: { name: string; role: string; photo?: string }) {
+function MyPhoto({ name, role, email, photo }: { name: string; role: string; email?: string; photo?: string }) {
   const [src, setSrc] = useState(photo)
   const { refresh } = useRouter()
-  return <Card><div className="flex items-center gap-4"><Pic src={src} alt={name} className="size-20 rounded-full" /><p className="flex-1"><span className="block font-heading text-2xl font-bold">{name}</span><span className="text-lg">{role}</span></p><PhotoButton kind="person" label={src ? 'फोटो बदलें' : 'फोटो लगाएँ'} onDone={(f) => { setSrc(f.url); refresh() }} /></div></Card>
+  return <Card><div className="flex items-center gap-4"><Pic src={src} alt={name} className="size-20 rounded-full" /><p className="min-w-0 flex-1"><span className="block font-heading text-2xl font-bold">{name}</span><span className="text-lg">{role}</span>{email && <span className="block break-all text-muted-foreground">{email}</span>}</p><PhotoButton kind="person" label={src ? 'फोटो बदलें' : 'फोटो लगाएँ'} onDone={(f) => { setSrc(f.url); refresh() }} /></div></Card>
 }
 function Backup() {
   const [list, setList] = useState<{ id: number; type: string; size: number; encrypted: number; status: string; at: string }[] | null>(null)

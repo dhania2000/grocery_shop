@@ -7,9 +7,9 @@ const open = async (page: Page, name: string) => {
   await page.getByRole('navigation', { name: 'मुख्य मेनू' }).getByRole('button', { name: 'सारे काम' }).click()
   await page.locator('main button', { has: page.getByText(name, { exact: true }) }).click()
 }
-const login = async (page: Page, mobile: string, password: string) => {
+const login = async (page: Page, email: string, password: string) => {
   await page.goto('/login')
-  await page.getByLabel('मोबाइल नंबर').fill(mobile)
+  await page.getByLabel('ईमेल').fill(email)
   await page.getByLabel('पासवर्ड', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'लॉगिन करें' }).click()
   await expect(page.getByPlaceholder('ग्राहक या सामान खोजें')).toBeVisible()
@@ -17,7 +17,7 @@ const login = async (page: Page, mobile: string, password: string) => {
 const pull = (page: Page) => page.evaluate(async () => (await fetch('/api/pull')).json()) as Promise<any>
 
 test('cash box, purchase, item photo', async ({ page }) => {
-  await login(page, '9876543210', 'dukaanPass1')
+  await login(page, 'u9876543210@test.in', 'dukaanPass1')
   await open(page, 'गल्ले का हिसाब')
   await page.getByLabel('500 के कितने').fill('4')
   await page.getByRole('button', { name: 'गल्ला खोलें' }).click()
@@ -50,7 +50,7 @@ test('cash box, purchase, item photo', async ({ page }) => {
 })
 
 test('online work from entry to delivery, AEPS and its settlement', async ({ page }) => {
-  await login(page, '9876543210', 'dukaanPass1')
+  await login(page, 'u9876543210@test.in', 'dukaanPass1')
   await open(page, 'ऑनलाइन काम')
   await page.getByRole('button', { name: '+ नया काम लिखें' }).click()
   await page.locator('main button', { hasText: '₹' }).first().click()
@@ -91,7 +91,7 @@ test('online work from entry to delivery, AEPS and its settlement', async ({ pag
 })
 
 test('the assistant asks before it writes; reports open and download; the books agree', async ({ page }) => {
-  await login(page, '9876543210', 'dukaanPass1')
+  await login(page, 'u9876543210@test.in', 'dukaanPass1')
   const before = (await pull(page)).customers.find((c: any) => c.name === 'रमेश').balancePaise
   await page.locator('button[aria-label="बोलकर काम करें"]').click()
   await box(page).getByLabel('या यहाँ लिखें').fill('रमेश के खाते में 75 रुपये उधार लिखो')
@@ -115,11 +115,11 @@ test('the assistant asks before it writes; reports open and download; the books 
 })
 
 test('a salesman sees only his work; the PIN locks the phone; logout clears it', async ({ page, browser }) => {
-  await login(page, '9876543210', 'dukaanPass1')
+  await login(page, 'u9876543210@test.in', 'dukaanPass1')
   await open(page, 'कर्मचारी')
   await page.getByRole('button', { name: '+ नया कर्मचारी' }).click()
   await box(page).getByLabel('नाम', { exact: true }).fill('मोहन')
-  await box(page).getByLabel('मोबाइल नंबर').fill('9812345678')
+  await box(page).getByLabel('ईमेल').fill('u9812345678@test.in')
   await box(page).getByLabel('काम', { exact: true }).selectOption('salesman')
   await box(page).getByLabel(/पासवर्ड/).fill('mohanPass1')
   await box(page).getByRole('button', { name: 'जोड़ें' }).click()
@@ -127,7 +127,7 @@ test('a salesman sees only his work; the PIN locks the phone; logout clears it',
 
   const other = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const phone = await other.newPage()
-  await login(phone, '9812345678', 'mohanPass1')
+  await login(phone, 'u9812345678@test.in', 'mohanPass1')
   await expect(phone.getByText('आज की बिक्री')).toHaveCount(0)
   await expect(phone.getByRole('button', { name: 'माल खरीदें' })).toHaveCount(0)
   expect(await phone.evaluate(async () => (await fetch('/api/report?key=pnl')).status)).toBe(403)

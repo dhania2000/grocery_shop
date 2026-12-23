@@ -39,4 +39,4 @@ Nothing in the app pretends to be connected. Each has a hand-written record in i
 7. Fingerprint login.
 8. Bill reading from a photo.
 9. GST return files, checked with an accountant.
-10. One owner with several shops, more than one language, OTP check of the mobile number.
+10. One owner with several shops, more than one language, email verification and password reset by mail.

@@ -27,7 +27,7 @@ export async function setup(name: string) {
     const [u] = (await pool.query(`INSERT INTO users (organization_id, name, mobile) VALUES (1, ?, ?)`, [role, `9${Math.floor(Math.random() * 1e9)}`.padEnd(10, '0')])) as unknown as [{ insertId: number }]
     await pool.query('INSERT INTO role_assignments (user_id, shop_id, role_id) SELECT ?, 1, id FROM roles WHERE code=?', [u.insertId, role])
     const perms = await q('SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id JOIN roles r ON r.id=rp.role_id WHERE r.code=?', [role])
-    return { id: u.insertId, shopId: 1, name: role, mobile: '', role, roleHi: role, permissions: perms.map((p) => p.code as Permission) }
+    return { id: u.insertId, shopId: 1, name: role, role, roleHi: role, permissions: perms.map((p) => p.code as Permission) }
   }
   const owner = await user('owner')
   const run = (type: string, payload: unknown, me = owner, id = randomUUID(), at = Date.now()) => execute(me, { id, type, payload, at })

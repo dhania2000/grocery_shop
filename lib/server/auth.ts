@@ -55,7 +55,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
 
   const pool = getPool()
   const [users] = await pool.execute<RowDataPacket[]>(
-    `SELECT u.id, u.name, u.mobile, u.photo_url
+    `SELECT u.id, u.name, u.email, u.photo_url
        FROM user_sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > UTC_TIMESTAMP()
         AND u.status = 'active' AND u.deleted_at IS NULL
@@ -89,7 +89,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
     id: Number(u.id),
     shopId,
     name: String(u.name),
-    mobile: String(u.mobile),
+    email: u.email ?? undefined,
     photo: u.photo_url ?? undefined,
     role: String(roles[0].code),
     roleHi: String(roles[0].name_hi ?? roles[0].code),

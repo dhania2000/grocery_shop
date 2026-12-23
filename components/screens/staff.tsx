@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { createStaff, listStaff, resetStaffPassword, setStaffActive, type ActionResult, type StaffRow } from '@/app/actions/staff'
+import { emailOf } from '@/lib/email'
 import { timeHi } from '@/lib/money'
 import { getJson, post } from '@/lib/sync'
-import { Card, Check, Mobile, Note, Page, Row, Select, Spin, Text, useRun } from '../kit'
+import { Card, Check, Note, Page, Row, Select, Spin, Text, useRun } from '../kit'
 import { BigButton, ScreenHeader, Sheet } from '../shared'
 
 type Role = { code: string; name: string; fixed: number; permissions: string | null }
@@ -27,7 +28,7 @@ export function StaffScreen() {
         {error && <Note bad>{error}</Note>}
         {!staff && !error && <Spin />}
         <BigButton onClick={() => setOpen('new')}>+ नया कर्मचारी</BigButton>
-        {staff?.map((s) => <Row key={s.id} title={`${s.name}${s.isSelf ? ' (आप)' : ''}`} sub={`${s.roleHi} · ${s.mobile} · ${s.lastLoginAt ? timeHi(+new Date(s.lastLoginAt)) : 'अभी तक लॉगिन नहीं किया'}`} right={<span className="text-base">{s.status === 'active' ? 'चालू' : 'बंद'}</span>} tone={s.status === 'active' ? 'good' : 'bad'} onClick={s.isSelf || s.role === 'owner' ? undefined : () => setOpen(s)} />)}
+        {staff?.map((s) => <Row key={s.id} title={`${s.name}${s.isSelf ? ' (आप)' : ''}`} sub={`${s.roleHi} · ${s.login} · ${s.lastLoginAt ? timeHi(+new Date(s.lastLoginAt)) : 'अभी तक लॉगिन नहीं किया'}`} right={<span className="text-base">{s.status === 'active' ? 'चालू' : 'बंद'}</span>} tone={s.status === 'active' ? 'good' : 'bad'} onClick={s.isSelf || s.role === 'owner' ? undefined : () => setOpen(s)} />)}
         <Card title="किस काम वाले को क्या करने दें">
           {roles.filter((r) => r.code !== 'owner').map((r) => <Row key={r.code} title={r.name} sub={`${r.permissions?.split(',').length ?? 0} काम चालू`} onClick={() => setRole(r)} />)}
           <BigButton variant="outline" onClick={() => setRole('new')}>+ अपनी तरफ से नया</BigButton>
@@ -39,15 +40,15 @@ export function StaffScreen() {
   )
 }
 function Add({ roles, onDone }: { roles: Role[]; onDone: () => void }) {
-  const [f, setF] = useState({ name: '', mobile: '', password: '', role: '' })
+  const [f, setF] = useState({ name: '', email: '', password: '', role: '' })
   const [busy, run] = useRun()
-  return <div className="flex flex-col gap-4"><Text label="नाम" value={f.name} onChange={(name) => setF({ ...f, name })} mic /><Mobile value={f.mobile} onChange={(mobile) => setF({ ...f, mobile })} /><Select label="काम" value={f.role} onChange={(role) => setF({ ...f, role })}><option value="">चुनें</option>{roles.filter((r) => r.code !== 'owner').map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}</Select><Text label="पासवर्ड (कम से कम 8 अक्षर)" type="password" autoComplete="new-password" value={f.password} onChange={(password) => setF({ ...f, password })} /><BigButton disabled={busy || !f.name || !f.role || f.mobile.length !== 10 || f.password.length < 8} onClick={async () => { if (await run(() => must(createStaff(f)), 'कर्मचारी जुड़ गया')) onDone() }}>जोड़ें</BigButton></div>
+  return <div className="flex flex-col gap-4"><Text label="नाम" value={f.name} onChange={(name) => setF({ ...f, name })} mic /><Text label="ईमेल" type="email" autoComplete="off" placeholder="naam@gmail.com" value={f.email} onChange={(email) => setF({ ...f, email })} /><Select label="काम" value={f.role} onChange={(role) => setF({ ...f, role })}><option value="">चुनें</option>{roles.filter((r) => r.code !== 'owner').map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}</Select><Text label="पासवर्ड (कम से कम 8 अक्षर)" type="password" autoComplete="new-password" value={f.password} onChange={(password) => setF({ ...f, password })} /><BigButton disabled={busy || !f.name || !f.role || !emailOf(f.email) || f.password.length < 8} onClick={async () => { if (await run(() => must(createStaff(f)), 'कर्मचारी जुड़ गया')) onDone() }}>जोड़ें</BigButton></div>
 }
 function Change({ s, onDone }: { s: StaffRow; onDone: () => void }) {
   const [pw, setPw] = useState('')
   const [busy, run] = useRun()
   const on = s.status === 'active'
-  return <div className="flex flex-col gap-4"><p className="text-lg">{s.roleHi} · {s.mobile}</p><Text label="नया पासवर्ड दें" type="password" autoComplete="new-password" value={pw} onChange={setPw} /><BigButton disabled={busy || pw.length < 8} onClick={async () => { if (await run(() => must(resetStaffPassword(s.id, pw)), 'पासवर्ड बदल गया')) onDone() }}>पासवर्ड बदलें</BigButton><BigButton variant={on ? 'danger' : 'primary'} disabled={busy} onClick={async () => { if (await run(() => must(setStaffActive(s.id, !on)), on ? 'खाता बंद कर दिया' : 'खाता चालू कर दिया')) onDone() }}>{on ? 'खाता बंद करें (हर फ़ोन से निकल जाएगा)' : 'खाता चालू करें'}</BigButton></div>
+  return <div className="flex flex-col gap-4"><p className="text-lg">{s.roleHi} · {s.login}</p><Text label="नया पासवर्ड दें" type="password" autoComplete="new-password" value={pw} onChange={setPw} /><BigButton disabled={busy || pw.length < 8} onClick={async () => { if (await run(() => must(resetStaffPassword(s.id, pw)), 'पासवर्ड बदल गया')) onDone() }}>पासवर्ड बदलें</BigButton><BigButton variant={on ? 'danger' : 'primary'} disabled={busy} onClick={async () => { if (await run(() => must(setStaffActive(s.id, !on)), on ? 'खाता बंद कर दिया' : 'खाता चालू कर दिया')) onDone() }}>{on ? 'खाता बंद करें (हर फ़ोन से निकल जाएगा)' : 'खाता चालू करें'}</BigButton></div>
 }
 const MODULE: Record<string, string> = { sales: 'बिक्री', credit: 'उधार', customers: 'ग्राहक', products: 'सामान', inventory: 'माल', purchase: 'खरीद', suppliers: 'सप्लायर', services: 'ऑनलाइन काम', banking: 'बैंक सेवा', cash: 'गल्ला', expenses: 'खर्च', reports: 'रिपोर्ट', settings: 'सेटिंग', users: 'कर्मचारी' }
 function RoleForm({ r, perms, onDone }: { r?: Role; perms: Perm[]; onDone: () => void }) {

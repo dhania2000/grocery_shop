@@ -16,18 +16,11 @@ function ErrorText({ state }: { state: FormState }) {
   )
 }
 
-function MobileInput() {
+/** At login the box is plain text, because an older account without an email still opens with its mobile number. */
+function EmailInput({ strict }: { strict?: boolean }) {
   return (
-    <Field label="मोबाइल नंबर">
-      <input
-        name="mobile"
-        required
-        autoComplete="username"
-        inputMode="numeric"
-        maxLength={10}
-        pattern="[6-9][0-9]{9}"
-        className={`${inputClass} font-heading text-2xl tracking-wider`}
-      />
+    <Field label="ईमेल">
+      <input name="email" required type={strict ? 'email' : 'text'} inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={190} placeholder="naam@gmail.com" className={inputClass} />
     </Field>
   )
 }
@@ -60,9 +53,15 @@ function PasswordInput({ name, label, autoComplete }: { name: string; label: str
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, {})
+  // Sent by hand so that a wrong password does not empty the email box.
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    startTransition(() => action(form))
+  }
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <MobileInput />
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <EmailInput />
       <PasswordInput name="password" label="पासवर्ड" autoComplete="current-password" />
       <ErrorText state={state} />
       <BigButton type="submit" disabled={pending}>
@@ -93,7 +92,7 @@ export function SignupForm() {
       <Field label="आपका नाम">
         <input name="name" required maxLength={150} autoComplete="name" className={inputClass} />
       </Field>
-      <MobileInput />
+      <EmailInput strict />
       <PasswordInput name="password" label="नया पासवर्ड (कम से कम 8 अक्षर)" autoComplete="new-password" />
       <PasswordInput name="confirm" label="पासवर्ड फिर से डालें" autoComplete="new-password" />
       <ErrorText state={state} />

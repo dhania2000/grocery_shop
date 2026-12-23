@@ -1,16 +1,18 @@
 'use server'
 
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise'
+import { EMAIL_WRONG, emailOf } from '@/lib/email'
 import type { Me } from '@/lib/permissions'
 import { AuthError, clientIp, requirePermission } from '@/lib/server/auth'
 import { audit, getPool } from '@/lib/server/mysql'
-import { mobileTaken } from '@/lib/server/new-shop'
+import { emailTaken, noMobile } from '@/lib/server/new-shop'
 import { hashPassword, validatePassword } from '@/lib/server/password'
 
 export type StaffRow = {
   id: number
   name: string
-  mobile: string
+  /** Email, or the mobile number of an older account that has no email yet. */
+  login: string
   status: 'active' | 'inactive' | 'locked'
   role: string
   roleHi: string
@@ -29,7 +31,7 @@ const fail = (e: unknown): ActionResult => {
 export async function listStaff(): Promise<StaffRow[]> {
   const me = await requirePermission('user.manage')
   const [rows] = await getPool().execute<RowDataPacket[]>(
-    `SELECT u.id, u.name, u.mobile, u.status, u.last_login_at, r.code, r.name_hi
+    `SELECT u.id, u.name, COALESCE(u.email, u.mobile) login, u.status, u.last_login_at, r.code, r.name_hi
        FROM users u
        JOIN role_assignments ra ON ra.user_id = u.id AND ra.shop_id = ?
        JOIN roles r ON r.id = ra.role_id
@@ -40,7 +42,7 @@ export async function listStaff(): Promise<StaffRow[]> {
   return rows.map((r) => ({
     id: Number(r.id),
     name: String(r.name),
-    mobile: String(r.mobile),
+    login: String(r.login),
     status: r.status,
     role: String(r.code),
     roleHi: String(r.name_hi),
@@ -69,14 +71,14 @@ export async function listStaffRoles(): Promise<RoleOption[]> {
   return [...map.values()]
 }
 
-export async function createStaff(input: { name: string; mobile: string; password: string; role: string }): Promise<ActionResult> {
+export async function createStaff(input: { name: string; email: string; password: string; role: string }): Promise<ActionResult> {
   try {
     const me = await requirePermission('user.manage')
     const name = String(input.name ?? '').trim().slice(0, 150)
-    const mobile = String(input.mobile ?? '').replace(/\D/g, '').slice(-10)
+    const email = emailOf(input.email)
     const role = String(input.role ?? '')
     if (!name) return { ok: false, error: 'कर्मचारी का नाम डालें' }
-    if (!/^[6-9]\d{9}$/.test(mobile)) return { ok: false, error: 'सही 10 अंक का मोबाइल नंबर डालें' }
+    if (!email) return { ok: false, error: EMAIL_WRONG }
     const pwErr = validatePassword(String(input.password ?? ''))
     if (pwErr) return { ok: false, error: pwErr }
     if (role === 'owner') return { ok: false, error: 'दूसरा मालिक नहीं बनाया जा सकता' }
@@ -92,13 +94,13 @@ export async function createStaff(input: { name: string; mobile: string; passwor
     const conn = await pool.getConnection()
     try {
       await conn.beginTransaction()
-      if (await mobileTaken(conn, mobile)) {
+      if (await emailTaken(conn, email)) {
         await conn.rollback()
-        return { ok: false, error: 'इस मोबाइल नंबर से पहले ही खाता है' }
+        return { ok: false, error: 'इस ईमेल से पहले ही खाता है' }
       }
       const [res] = await conn.execute<ResultSetHeader>(
-        'INSERT INTO users (organization_id, name, mobile, password_hash) SELECT organization_id, ?, ?, ? FROM shops WHERE id = ?',
-        [name, mobile, hash, me.shopId],
+        'INSERT INTO users (organization_id, name, email, mobile, password_hash) SELECT organization_id, ?, ?, ?, ? FROM shops WHERE id = ?',
+        [name, email, noMobile(), hash, me.shopId],
       )
       await conn.execute('INSERT INTO role_assignments (user_id, shop_id, role_id, assigned_by) VALUES (?, ?, ?, ?)', [
         res.insertId,

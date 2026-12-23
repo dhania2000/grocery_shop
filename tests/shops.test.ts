@@ -18,7 +18,7 @@ let b: Me
 let dir: string
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const form = (o: Record<string, string | File>) => { const f = new FormData(); for (const k in o) f.set(k, o[k]); return f }
-const person = (shop: string, mobile: string, extra = {}) => form({ shop, name: `${shop} मालिक`, mobile, password: 'lambaPass12', confirm: 'lambaPass12', ...extra })
+const person = (shop: string, email: string, extra = {}) => form({ shop, name: `${shop} मालिक`, email, password: 'lambaPass12', confirm: 'lambaPass12', ...extra })
 const signup = async (f: FormData) => (await import('@/app/actions/auth')).signup({}, f)
 const now = async () => (await import('@/lib/server/auth')).getMe()
 const as = async (me: Me) => { jar.clear(); await (await import('@/lib/server/auth')).createSession(me.id) }
@@ -33,21 +33,21 @@ beforeAll(async () => {
 afterAll(async () => { await t.pool.end(); await rm(dir, { recursive: true, force: true }) })
 
 test('sign-up makes a separate shop, keeps the photo, and one number is one account', async () => {
-  await expect(signup(person('दूसरी दुकान', '9811111111', { photo: new File([PNG], 'me.png', { type: 'image/png' }) }))).rejects.toThrow('/')
+  await expect(signup(person('दूसरी दुकान', 'u9811111111@test.in', { photo: new File([PNG], 'me.png', { type: 'image/png' }) }))).rejects.toThrow('/')
   b = (await now())!
   expect(b).toMatchObject({ name: 'दूसरी दुकान मालिक', role: 'owner' })
   expect(b.shopId).not.toBe(1)
   expect(b.photo).toMatch(/^\/api\/files\/\d+$/)
   expect(b.permissions).toContain('user.manage')
   expect(b.permissions).not.toContain('backup.manage') // a backup holds every shop
-  expect((await signup(person('नकल', '9811111111'))).error).toMatch(/पहले से/)
+  expect((await signup(person('नकल', 'u9811111111@test.in'))).error).toMatch(/पहले से/)
   // A photo that is not a photo never blocks the account.
-  await expect(signup(person('तीसरी दुकान', '9822222222', { photo: new File(['<script>'], 'x.jpg', { type: 'image/jpeg' }) }))).rejects.toThrow('/')
+  await expect(signup(person('तीसरी दुकान', 'u9822222222@test.in', { photo: new File(['<script>'], 'x.jpg', { type: 'image/jpeg' }) }))).rejects.toThrow('/')
   expect((await now())!.photo).toBeUndefined()
   // Two people at the same moment with one number: one shop.
-  const twins = await Promise.allSettled([signup(person('क', '9833333333')), signup(person('ख', '9833333333'))])
+  const twins = await Promise.allSettled([signup(person('क', 'u9833333333@test.in')), signup(person('ख', 'u9833333333@test.in'))])
   expect(twins.filter((x) => x.status === 'rejected').length).toBe(1)
-  expect((await t.q(`SELECT COUNT(*) n FROM users WHERE mobile='9833333333'`))[0].n).toBe(1)
+  expect((await t.q(`SELECT COUNT(*) n FROM users WHERE email='u9833333333@test.in'`))[0].n).toBe(1)
 })
 
 test('a new shop starts with the same lists as the first one', async () => {
@@ -171,7 +171,7 @@ test('the second shop runs its own books, bill numbers, roles and staff', async 
   const perms = async (shop: number) => (await t.q(`SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id WHERE rp.role_id=(SELECT id FROM roles WHERE code='salesman' AND (shop_id=? OR shop_id IS NULL) ORDER BY shop_id DESC LIMIT 1) ORDER BY 1`, [shop])).map((r) => r.code)
   const first = await perms(1)
   await as(b)
-  expect(await createStaff({ name: 'सोहन', mobile: '9844444444', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
+  expect(await createStaff({ name: 'सोहन', email: 'u9844444444@test.in', password: 'lambaPass12', role: 'salesman' })).toEqual({ ok: true })
   await t.ok('role.save', { code: 'salesman', nameHi: 'सेल्सवाला', permissions: ['sale.create', 'expense.create'] }, b)
   await t.ok('role.save', { code: 'salesman', nameHi: 'सेल्सवाला', permissions: ['sale.create'] }, b)
   expect([await perms(1), await perms(b.shopId)]).toEqual([first, ['sale.create']])
@@ -187,7 +187,7 @@ test('the second shop runs its own books, bill numbers, roles and staff', async 
   expect((await setStaffActive(other.id, false)).ok).toBe(false)
   expect((await resetStaffPassword(other.id, 'lambaPass99')).ok).toBe(false)
   expect(await t.q('SELECT id, status, password_hash h FROM users WHERE id=?', [other.id])).toEqual([other])
-  expect(await createStaff({ name: 'x', mobile: '9822222222', password: 'lambaPass12', role: 'salesman' })).toMatchObject({ ok: false }) // owner of the third shop
+  expect(await createStaff({ name: 'x', email: 'u9822222222@test.in', password: 'lambaPass12', role: 'salesman' })).toMatchObject({ ok: false }) // owner of the third shop
 })
 
 test('daily reminders go to the shop they are about', async () => {
@@ -203,6 +203,6 @@ test('every report is tied to a shop, and the number of sign-ups is limited', as
   const { REPORTS } = await import('@/lib/server/reports')
   for (const [k, r] of Object.entries(REPORTS)) if (r.sql) expect(r.sql, k).toContain('{shop}')
   let last = ''
-  for (let n = 0; n < 12 && !/घंटे/.test(last); n++) last = await signup(person('भीड़', '9811111111')).then((r) => r.error ?? '', () => '')
+  for (let n = 0; n < 12 && !/घंटे/.test(last); n++) last = await signup(person('भीड़', 'u9811111111@test.in')).then((r) => r.error ?? '', () => '')
   expect(last).toMatch(/एक घंटे/)
 })
