@@ -87,7 +87,7 @@ export function SupplierForm({ s, name = '', onDone }: { s?: Supplier; name?: st
       <Text label="पता / शहर" value={f.village} onChange={set('village')} mic />
       <Text label="किससे बात करें" value={f.contact} onChange={set('contact')} />
       <Text label="कितने दिन में पैसे देने हैं" inputMode="numeric" value={f.terms} onChange={(v) => set('terms')(v.replace(/\D/g, '').slice(0, 3))} />
-      <Text label="GSTIN (हो तो)" value={f.gstin} onChange={(v) => set('gstin')(v.toUpperCase().slice(0, 15))} />
+      <Text lang="en" label="GSTIN (हो तो)" value={f.gstin} onChange={(v) => set('gstin')(v.toUpperCase().slice(0, 15))} />
       {!s && <Rs label="पुराना बाकी (हो तो)" value={opening} onChange={setOpening} />}
       <BigButton disabled={busy || !f.name.trim()} onClick={() => void run(async () => onDone(await saveSupplier({ uuid: s?.uuid, ...f, termsDays: Number(f.terms) || 0, openingPaise: toPaise(opening) })), 'सेव हो गया')}>सेव करें</BigButton>
     </div>

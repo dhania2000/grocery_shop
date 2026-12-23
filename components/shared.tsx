@@ -63,7 +63,7 @@ export function Sheet({
   }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center pb-[var(--keys,0px)] md:items-center">
       <button type="button" aria-label="बंद करें" className="absolute inset-0 bg-foreground/40" onClick={onClose} />
       <div
         ref={ref}
@@ -71,7 +71,7 @@ export function Sheet({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl outline-none animate-in slide-in-from-bottom-8 md:rounded-3xl"
+        className="relative max-h-[calc(92dvh-var(--keys,0px))] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl outline-none animate-in slide-in-from-bottom-8 md:rounded-3xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-heading text-2xl font-bold">{title}</h2>

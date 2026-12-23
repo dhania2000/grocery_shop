@@ -12,7 +12,7 @@
 - Sample items and prices come with a new shop so that billing can be tried at once. Change or switch them off.
 - Accessibility was built in (large text, 48 px buttons, labels, keyboard) but not tested with a screen reader.
 
-- Product library: 785 parents, 2,292 types and 6,466 sizes come with it (`CATALOG_REPORT.md`), but only 10 of the 2,918 photos exist (`IMAGE_MANIFEST.md`). The rest are marked as sample or pending in the app.
+- Product library: 785 parents, 2,292 types and 6,466 sizes come with it (`CATALOG_REPORT.md`), but only 100 of the 2,918 photos exist (`IMAGE_MANIFEST.md`). The rest are marked as sample or pending in the app.
 - The app has no "make a photo with AI" button: it needs an image service, its key and money for every photo. The library's own photos can be made in batches on a computer with `scripts/product-images.mjs`; its paid step has not been run or tested against the real service.
 - Deleting, bringing back, cancelling a khata entry, setting up from a starter pack and changing the drawer's sum need internet.
 - A brand has no record of its own. It is removed by clearing the brand on the item.

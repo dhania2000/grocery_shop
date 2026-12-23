@@ -220,8 +220,8 @@ function EditGroup({ g, view, busyWith, onDone }: { g: Group; view: View; busyWi
     <div className="flex flex-col gap-4">
       <PhotoChoice image={f.image} name={f.nameHi} onDone={(image) => setF((x) => ({ ...x, image }))} />
       <Text label="नाम" value={f.nameHi} onChange={(nameHi) => setF({ ...f, nameHi })} mic />
-      <Text label="अंग्रेज़ी नाम" value={f.nameEn} onChange={(nameEn) => setF({ ...f, nameEn })} />
-      <Text label="बोलचाल का नाम (अंग्रेज़ी अक्षरों में)" value={f.roman} onChange={(roman) => setF({ ...f, roman })} placeholder="cheeni" />
+      <Text lang="en" label="अंग्रेज़ी नाम" value={f.nameEn} onChange={(nameEn) => setF({ ...f, nameEn })} />
+      <Text lang="en" label="बोलचाल का नाम (अंग्रेज़ी अक्षरों में)" value={f.roman} onChange={(roman) => setF({ ...f, roman })} placeholder="cheeni" />
       <Text label="दूसरे नाम (कॉमा लगाकर)" value={f.aliases} onChange={(aliases) => setF({ ...f, aliases })} mic />
       {g.level === 'type' ? <Select label="किस मुख्य सामान में" value={f.parentUuid ?? ''} onChange={(parentUuid) => setF({ ...f, parentUuid })}>{view.parents.map((p) => <option key={p.uuid} value={p.uuid}>{p.nameHi}</option>)}</Select>
         : <Select label="श्रेणी" value={f.category} onChange={(category) => setF({ ...f, category })}>{cats.map((c) => <option key={c}>{c}</option>)}</Select>}

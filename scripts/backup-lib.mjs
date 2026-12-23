@@ -44,11 +44,12 @@ export async function backup({ uri, secret, dir, storage }) {
     yield `${JSON.stringify({ v: 1, at: new Date().toISOString() })}\n`
     for (const { t } of tables) {
       if (t === 'schema_migrations') continue
-      for (let from = 0; ; from += 1000) {
-        const [part] = await db.query(`SELECT * FROM \`${t}\` ORDER BY 1, 2 LIMIT 1000 OFFSET ${from}`)
+      const step = t === 'attachment_data' ? 20 : 1000 // photos are big: a few at a time
+      for (let from = 0; ; from += step) {
+        const [part] = await db.query(`SELECT * FROM \`${t}\` ORDER BY 1, 2 LIMIT ${step} OFFSET ${from}`)
         if (part.length) yield `${JSON.stringify({ t, r: part })}\n`
         rows += part.length
-        if (part.length < 1000) break
+        if (part.length < step) break
       }
     }
     for await (const f of walk(storage)) yield `${JSON.stringify({ f, d: (await readFile(path.join(storage, f))).toString('base64') })}\n`

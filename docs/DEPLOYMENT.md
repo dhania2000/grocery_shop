@@ -16,7 +16,8 @@
 | `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` | yes | full names as the panel shows them. The password may hold any character. A single `DATABASE_URL` is read only when no `DB_` value is set |
 | `BACKUP_KEY` | yes | 16+ letters. **Without it no backup can be made or opened.** Keep a copy on paper |
 | `CRON_SECRET` | yes | 16+ letters for the daily job |
-| `STORAGE_DIR`, `BACKUP_DIR` | yes | the two folders |
+| `BACKUP_DIR` | yes | folder for backups, outside the app folder |
+| `STORAGE_DIR` | no | only for photos added before December 2026. Photos and papers are now kept in the database, so a new version cannot wipe them |
 | `DATABASE_SSL`, `DATABASE_POOL` | no | `true` for a remote database; number of connections (8) |
 
 Make a long random text: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import mysql from 'mysql2/promise'
@@ -107,8 +107,24 @@ test('21 uploads: real type is checked and customer papers are for allowed peopl
   await t.ok('job.update', { jobUuid: job.id, assignedTo: operator.id })
   expect((await openFile(operator, doc.id)).type).toBe('image/png')
   expect((await openFile(t.owner, doc.id)).type).toBe('image/png')
-  const [row] = await t.q('SELECT * FROM attachments WHERE id=?', [doc.id])
-  expect((await readFile(path.join(process.env.STORAGE_DIR!, row.storage_key))).includes(png)).toBe(true)
+  // Kept in the database, not in a folder that a new version of the app may wipe
+  const { existsSync } = await import('node:fs')
+  expect(existsSync(process.env.STORAGE_DIR!)).toBe(false)
+  expect((await openFile(t.owner, doc.id)).data.equals(png)).toBe(true)
+  const big = Buffer.concat([png, Buffer.alloc(1_500_000, 7)])
+  const large = await saveFile(t.owner, 'person', new File([big], 'b.png', { type: 'image/png' }))
+  expect((await openFile(salesman, large.id)).data.equals(big)).toBe(true)
+  expect(Number((await t.q('SELECT COUNT(*) n FROM attachment_data WHERE attachment_id=?', [large.id]))[0].n)).toBeGreaterThan(1)
+  // One from before the change is taken over from the folder; one whose file is gone says so
+  await t.q('DELETE FROM attachment_data WHERE attachment_id=?', [pic.id])
+  await expect(openFile(t.owner, pic.id)).rejects.toThrow('फिर से जोड़ें')
+  const [row] = await t.q('SELECT * FROM attachments WHERE id=?', [pic.id])
+  const old = path.join(process.env.STORAGE_DIR!, row.storage_key)
+  await mkdir(path.dirname(old), { recursive: true })
+  await writeFile(old, png)
+  await openFile(t.owner, pic.id)
+  await rm(old)
+  expect((await openFile(t.owner, pic.id)).data.equals(png)).toBe(true)
 })
 
 test('login: wrong passwords lock the account, the right one opens it, logout ends it', async () => {
@@ -190,6 +206,8 @@ test('24 a backup restores into an empty database with the same books, and refus
   const copy = mysql.createPool({ uri, timezone: 'Z', decimalNumbers: true, dateStrings: ['DATE'] })
   const { checkIntegrity } = await import('@/lib/server/integrity')
   expect((await checkIntegrity(copy, 1)).filter((c) => !c.ok)).toEqual([])
+  const files = "SELECT COUNT(*) n, SUM(CRC32(data)) c FROM attachment_data"
+  expect(((await copy.query(files)) as unknown as [unknown[]])[0][0]).toEqual((await t.q(files))[0])
   const sums = 'SELECT (SELECT SUM(total_paise) FROM sales) s, (SELECT SUM(balance_paise) FROM customers) c, (SELECT SUM(value_paise) FROM inventory_balances) i, (SELECT COUNT(*) FROM journal_lines) j, (SELECT COUNT(*) FROM audit_logs) a'
   const [old, now] = [(await t.q(sums))[0], ((await copy.query(sums)) as unknown as [Record<string, unknown>[]])[0][0]]
   expect({ ...now, a: 0 }).toEqual({ ...old, a: 0 })
