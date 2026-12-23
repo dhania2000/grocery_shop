@@ -68,6 +68,21 @@ test('fill a shop from a starter pack, set prices, then delete items, customers,
   await btn(page, '2 सामान सेव करें')
   await expect.poll(async () => (await pull(page)).products.filter((p: any) => p.pricePaise === 11000 && p.costPaise === 10000).length).toBe(1)
 
+  // The sale screen shows what has no price too, and asks for it on the spot
+  await home(page)
+  await btn(page, /^सामान बेचें/)
+  await expect(page.getByRole('button', { name: /सामान के भाव बाकी हैं/ })).toBeVisible()
+  await flat(page)
+  await shot(page, 'S15-sell')
+  await page.getByPlaceholder('सामान खोजें').fill('सूजी')
+  await main(page).getByRole('button', { name: /सूजी.*भाव लिखें/ }).first().click()
+  await page.getByLabel(/^बेचने का भाव/).fill('48')
+  await shot(page, 'S16-ask')
+  await btn(page, 'भाव सेव करके बेचें')
+  await expect(page.getByRole('dialog', { name: /सूजी/ }).getByText(/₹48/).first()).toBeVisible()
+  await expect.poll(async () => (await pull(page)).products.filter((p: any) => /सूजी/.test(p.nameHi) && p.pricePaise === 4800).length).toBe(1)
+  await page.getByRole('dialog').getByRole('button', { name: 'बंद करें' }).click()
+
   // Deleting an item with stock left says so first
   await home(page)
   await btn(page, /^दुकान का माल/)
